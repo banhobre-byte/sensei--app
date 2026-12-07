@@ -646,10 +646,6 @@
         <input type="number" id="ciPeso" inputmode="decimal" step="0.1" placeholder="ej. 88.2">
       </div>
       <div class="ci-field">
-        <label>Cintura a la altura del ombligo (cm) — opcional</label>
-        <input type="number" id="ciCintura" inputmode="decimal" step="0.1" placeholder="ej. 92">
-      </div>
-      <div class="ci-field">
         <label>% de grasa (báscula Xiaomi) — opcional</label>
         <input type="number" id="ciGrasa" inputmode="decimal" step="0.1" placeholder="ej. 21.5">
         <div class="ci-hint">Solo vale como tendencia del mismo aparato · no cambia el semáforo</div>
@@ -1788,12 +1784,12 @@
     const tsb = tsbRaw === '' ? null : parseFloat(tsbRaw);
 
     const iso = todayISO();
-    let peso = null, cintura = null, grasa = null;
+    let peso = null, grasa = null;
     if(isFridayISO(iso)){
       const num = id => { const v = document.getElementById(id).value.trim(); return v === '' ? null : round1(parseFloat(v)); };
-      peso = num('ciPeso'); cintura = num('ciCintura'); grasa = num('ciGrasa');
+      peso = num('ciPeso'); grasa = num('ciGrasa');
       const msg = document.getElementById('ciCorporalMsg');
-      if(peso === null && (cintura !== null || grasa !== null)){
+      if(peso === null && grasa !== null){
         msg.textContent = '⚠️ Falta el peso en ayunas: es obligatorio si rellenas el bloque.';
         msg.style.color = 'var(--red)';
         return;
@@ -1809,7 +1805,7 @@
     document.getElementById('ciResultTitle').textContent = titulo;
     document.getElementById('ciResultJust').textContent = justificacion;
 
-    saveCheckin(iso, { vfc, fc, temp, tsb, sensacion, semaforo, justificacion, peso, cintura, grasa, ts: Date.now() });
+    saveCheckin(iso, { vfc, fc, temp, tsb, sensacion, semaforo, justificacion, peso, grasa, ts: Date.now() });
 
     updateCheckinHeader();
     renderCheckinHistory();
@@ -3252,7 +3248,6 @@
       document.getElementById('ciTsb').value = existing.tsb ?? '';
       document.getElementById('ciSensacion').value = existing.sensacion || 'buena';
       document.getElementById('ciPeso').value = existing.peso ?? '';
-      document.getElementById('ciCintura').value = existing.cintura ?? '';
       document.getElementById('ciGrasa').value = existing.grasa ?? '';
       const resultEl = document.getElementById('ciResult');
       resultEl.className = `ci-result show ${existing.semaforo}`;
@@ -3261,7 +3256,7 @@
         existing.semaforo === 'amarillo' ? '🟡 Luz amarilla — precaución' : '🔴 Luz roja — descanso';
       document.getElementById('ciResultJust').textContent = existing.justificacion;
     } else {
-      ['ciVfc','ciFc','ciTemp','ciTsb','ciPeso','ciCintura','ciGrasa'].forEach(id => document.getElementById(id).value = '');
+      ['ciVfc','ciFc','ciTemp','ciTsb','ciPeso','ciGrasa'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('ciSensacion').value = 'buena';
       document.getElementById('ciResult').className = 'ci-result';
     }
@@ -3309,7 +3304,7 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}${typeof c.cintura === 'number' ? ` · ${fmtDec(c.cintura)} cm` : ''}</div>`;
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
