@@ -1,79 +1,975 @@
 {
-  "updated": "2026-08-30",
-  "semana": "31 agosto - 6 septiembre 2026",
-  "notas_generales": "PRIMERA SEMANA DE SUPERÁVIT — fase Volumen. ~3150 kcal (+300 sobre mantenimiento), 191g proteína mantenida, extra viene de carbohidrato. Horas de comida calculadas dinámicamente por la app a partir de hora_entreno.",
+  "updated": "2026-12-07",
+  "semana": "7-13 diciembre 2026 · Consolidación",
+  "notas_generales": "Mantenimiento ~2.850 kcal, proteína 191 g, grasa ~80 g, hidratos ~345 g. Se come de 15:00 a 21:00. Con entreno entre 11:00 y 18:00, C1 3 h antes; antes de las 11:00, en ayunas y C1 después. C2 siempre a las 21:00. Proteínas de C2 intercambiables 1 a 1 por peso de etiqueta.",
+  "targetDiario": {
+    "kcal": 2850,
+    "proteina": 191,
+    "grasa": 80,
+    "carbohidrato": 345
+  },
   "days": {
     "0": {
-      "tipo": "descanso",
       "hora_entreno": null,
       "comidas": {
-        "comida1": ["3 huevos + 1 lata atún", "pan integral 3 rebanadas", "aceite oliva 1 cda", "1 pieza fruta"],
-        "comida2": ["250g pescado blanco o pollo", "2 puños arroz/patata", "verdura libre", "2 cda aceite oliva", "30g frutos secos"]
-      },
-      "notas": "Plantilla general de domingo. Ver override 2026-09-06 — esta semana el domingo es Empuje, no descanso."
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-pollo",
+            "texto": "1 táper de pollo (⅓ kg)",
+            "categoria": "proteina",
+            "kcal_aprox": 365,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero",
+              "rollitos de avena con pollo y queso",
+              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
+      }
     },
     "1": {
-      "tipo": "fuerza-pierna",
-      "hora_entreno": "19:00",
-      "comidas": {
-        "comida1": ["2 scoop whey", "2 plátanos", "90g avena", "1 cda mantequilla de cacahuete"],
-        "comida2": ["300g pollo", "3 puños arroz", "verdura libre", "2 cda aceite oliva", "30g frutos secos"]
-      },
-      "notas": "Entreno a las 19:00, media hora más tarde de lo habitual — comida1 y comida2 desplazadas en consecuencia."
-    },
-    "2": {
-      "tipo": "descanso",
       "hora_entreno": null,
       "comidas": {
-        "comida1": ["3 huevos + 1 lata atún", "pan integral 3 rebanadas", "aceite oliva 1 cda", "1 pieza fruta"],
-        "comida2": ["250g pescado blanco o pollo", "2 puños arroz/patata", "verdura libre", "2 cda aceite oliva", "30g frutos secos"]
+        "comida1": [
+          {
+            "id": "c1-batidos",
+            "texto": "2 batidos del Alcampo de 330 ml",
+            "categoria": "proteina",
+            "kcal_aprox": 450,
+            "equivalentes": [
+              "2 cacitos de whey"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g), en táper con leche",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-pollo",
+            "texto": "1 táper de pollo (⅓ kg)",
+            "categoria": "proteina",
+            "kcal_aprox": 365,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero",
+              "rollitos de avena con pollo y queso",
+              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
       },
-      "notas": "Hipopresivos + colgado no es entreno real — horario flexible, no aplica cálculo dinámico."
+      "notas": "Día de oficina: C1 para llevar."
+    },
+    "2": {
+      "hora_entreno": null,
+      "comidas": {
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-atun",
+            "texto": "Atún: ⅓ kg (fresco, o en lata contando el peso escurrido)",
+            "categoria": "proteina",
+            "kcal_aprox": 330,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
+      }
     },
     "3": {
-      "tipo": "cardio-z2",
-      "hora_entreno": "15:00",
+      "hora_entreno": null,
       "comidas": {
-        "comida1": ["2 scoop whey", "2 plátanos", "80g avena", "1 cda mantequilla de cacahuete"],
-        "comida2": ["250-300g pollo/pescado", "2 puños arroz o 2 patatas grandes", "verdura libre", "2 cda aceite oliva", "puñado frutos secos"]
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-pollo",
+            "texto": "1 táper de pollo (⅓ kg)",
+            "categoria": "proteina",
+            "kcal_aprox": 365,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero",
+              "rollitos de avena con pollo y queso",
+              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
       }
     },
     "4": {
-      "tipo": "cardio-z2",
-      "hora_entreno": "15:00",
+      "hora_entreno": null,
       "comidas": {
-        "comida1": ["2 scoop whey", "2 plátanos", "80g avena", "1 cda mantequilla de cacahuete"],
-        "comida2": ["250-300g pollo/pescado", "2 puños arroz o 2 patatas grandes", "verdura libre", "2 cda aceite oliva", "puñado frutos secos"]
+        "comida1": [
+          {
+            "id": "c1-batidos",
+            "texto": "2 batidos del Alcampo de 330 ml",
+            "categoria": "proteina",
+            "kcal_aprox": 450,
+            "equivalentes": [
+              "2 cacitos de whey"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g), en táper con leche",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-picada",
+            "texto": "Tacos: ⅓ kg de carne picada 5 % marinada",
+            "categoria": "proteina",
+            "kcal_aprox": 430,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero"
+            ]
+          },
+          {
+            "id": "c2-tortillas",
+            "texto": "5 tortillas de avena de Mercadona",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 860,
+            "equivalentes": [
+              "1 táper de arroz"
+            ]
+          },
+          {
+            "id": "c2-aceite1",
+            "texto": "1 cucharada de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 90
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
       },
-      "notas": "2º día seguido de running + reunión del colegio a las 16:30 justo después de comida2 — que sea rápida de preparar/llevar."
+      "notas": "Día de oficina: C1 para llevar."
     },
     "5": {
-      "tipo": "fuerza-traccion",
-      "hora_entreno": "15:00",
+      "hora_entreno": null,
       "comidas": {
-        "comida1": ["2 scoop whey", "2 plátanos", "90g avena", "1 cda mantequilla de cacahuete"],
-        "comida2": ["300g pollo o ternera magra", "3 puños arroz", "verdura libre", "2 cda aceite oliva", "30g frutos secos o queso"]
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-salmon",
+            "texto": "Poke: 1 lomo de salmón (~250 g) + 1 lata de atún",
+            "categoria": "proteina",
+            "kcal_aprox": 620,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
       }
     },
     "6": {
-      "tipo": "libre",
-      "hora_entreno": "09:00",
+      "hora_entreno": null,
       "comidas": {
-        "comida1": ["Libre — viaje a Ávila, Jornadas Medievales todo el día"],
-        "comida2": ["Libre — sin plan estructurado, comer lo disponible"]
-      },
-      "notas": "Día suelto por decisión consciente, no por descontrol. No compensar ni recortar el domingo por esto."
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-boquerones",
+            "texto": "Boquerones (~250 g escurridos) + 1 lata de anchoas",
+            "categoria": "proteina",
+            "kcal_aprox": 410,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero"
+            ]
+          },
+          {
+            "id": "c2-pan",
+            "texto": "1 barra de pan de 250 g, con tomate, ajo y pimienta",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 650,
+            "equivalentes": [
+              "1 táper de arroz"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
+      }
     }
   },
   "overrides": {
-    "2026-09-06": {
-      "tipo": "fuerza-empuje",
-      "hora_entreno": "09:00",
+    "2026-12-07": {
+      "hora_entreno": null,
       "comidas": {
-        "comida1": ["2 scoop whey", "2 plátanos", "80g avena"],
-        "comida2": ["300g pollo o pescado azul", "3 puños arroz", "verdura libre", "2 cda aceite oliva", "30g frutos secos"]
+        "comida1": [
+          {
+            "id": "c1-whey",
+            "texto": "2 cacitos de whey",
+            "categoria": "proteina",
+            "kcal_aprox": 240,
+            "equivalentes": [
+              "2 batidos del Alcampo 330 ml"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-cacahuete",
+            "texto": "1 cucharada de mantequilla de cacahuete",
+            "categoria": "grasa",
+            "kcal_aprox": 95,
+            "equivalentes": [
+              "1 puñado pequeño de cacahuetes"
+            ]
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-pollo",
+            "texto": "1 táper de pollo (⅓ kg)",
+            "categoria": "proteina",
+            "kcal_aprox": 365,
+            "equivalentes": [
+              "pollo",
+              "pavo",
+              "merluza",
+              "atún",
+              "tartar de atún o de ternera",
+              "pulled pork casero",
+              "rollitos de avena con pollo y queso",
+              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+            ]
+          },
+          {
+            "id": "c2-arroz",
+            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 900,
+            "equivalentes": [
+              "1 barra de pan de 250 g",
+              "5 tortillas de avena",
+              "1 kg de patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-aceite3",
+            "texto": "3 cucharadas de aceite de oliva",
+            "categoria": "grasa",
+            "kcal_aprox": 270,
+            "equivalentes": [
+              "½ aguacate + 1 cucharada de aceite"
+            ]
+          },
+          {
+            "id": "c2-huevos",
+            "texto": "2 huevos",
+            "categoria": "proteina",
+            "kcal_aprox": 140,
+            "equivalentes": [
+              "queso: 2 lonchas o 1 puñado de rallado",
+              "carpaccio de entrante"
+            ]
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa"
+            ]
+          }
+        ]
+      }
+    },
+    "2026-12-10": {
+      "hora_entreno": null,
+      "comidas": {
+        "comida1": [
+          {
+            "id": "c1-batidos",
+            "texto": "2 batidos del Alcampo de 330 ml",
+            "categoria": "proteina",
+            "kcal_aprox": 450,
+            "equivalentes": [
+              "2 cacitos de whey"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g), en táper con leche",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-cenafuera",
+            "texto": "Cena fuera (21:00): plato de proteína + guarnición, sin culpa",
+            "categoria": "proteina",
+            "kcal_aprox": null
+          }
+        ]
       },
-      "notas": "Excepción puntual — este domingo es Empuje matutino (patrón habitual de descanso dominical no aplica esta semana). Entreno en ayunas, comida1 post-entreno."
+      "notas": "Cena fuera sustituye a los tacos."
+    },
+    "2026-12-11": {
+      "hora_entreno": null,
+      "comidas": {
+        "comida1": [
+          {
+            "id": "c1-navidad",
+            "texto": "Comida de Navidad de la empresa (14:00): libre, sin compensar",
+            "categoria": "proteina",
+            "kcal_aprox": null
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-ligera",
+            "texto": "Después de la Tracción: carne o pescado + verdura",
+            "categoria": "proteina",
+            "kcal_aprox": 400
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ]
+      },
+      "notas": "Día libre parcial: el sábado no se compensa."
     }
   }
 }
