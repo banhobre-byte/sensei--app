@@ -639,6 +639,24 @@
       </select>
     </div>
 
+    <div id="ciCorporal" hidden>
+      <div class="ci-history-title" style="margin-top:4px;">Control corporal (Itamae) · viernes</div>
+      <div class="ci-field">
+        <label>Peso en ayunas (kg)</label>
+        <input type="number" id="ciPeso" inputmode="decimal" step="0.1" placeholder="ej. 88.2">
+      </div>
+      <div class="ci-field">
+        <label>Cintura a la altura del ombligo (cm) — opcional</label>
+        <input type="number" id="ciCintura" inputmode="decimal" step="0.1" placeholder="ej. 92">
+      </div>
+      <div class="ci-field">
+        <label>% de grasa (báscula Xiaomi) — opcional</label>
+        <input type="number" id="ciGrasa" inputmode="decimal" step="0.1" placeholder="ej. 21.5">
+        <div class="ci-hint">Solo vale como tendencia del mismo aparato · no cambia el semáforo</div>
+      </div>
+      <div class="ci-hint" id="ciCorporalMsg" style="margin-bottom:10px;">Foto: el primer viernes de cada mes, al chat de Itamae</div>
+    </div>
+
     <div class="ci-result" id="ciResult">
       <div class="ci-result-title" id="ciResultTitle"></div>
       <div class="ci-result-just" id="ciResultJust"></div>
@@ -1684,6 +1702,25 @@
     catch(e){ /* almacenamiento no disponible */ }
   }
 
+  // ---- Control corporal de los viernes (spec v1 de Itamae). No entra en el semáforo. ----
+  function isFridayISO(iso){ return new Date(iso + 'T12:00:00').getDay() === 5; }
+  function round1(v){ return v === null || isNaN(v) ? null : Math.round(v * 10) / 10; }
+  function fmtDec(v){ return String(v).replace('.', ','); }
+
+  // Media de peso de los viernes de las 3 últimas semanas (solo los que tienen peso)
+  function pesoMedia3Semanas(){
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() - 5 + 7) % 7)); // último viernes (hoy si es viernes)
+    const pesos = [];
+    for(let i = 0; i < 3; i++){
+      const c = loadCheckin(isoFromDate(d));
+      if(c && typeof c.peso === 'number') pesos.push(c.peso);
+      d.setDate(d.getDate() - 7);
+    }
+    if(!pesos.length) return null;
+    return { media: round1(pesos.reduce((a, b) => a + b, 0) / pesos.length), n: pesos.length };
+  }
+
   function computeSemaforo({vfc, fc, temp, tsb, sensacion}){
     let outOfRange = 0;
     const reasons = [];
@@ -1750,6 +1787,21 @@
     const temp = tempRaw === '' ? null : parseFloat(tempRaw);
     const tsb = tsbRaw === '' ? null : parseFloat(tsbRaw);
 
+    const iso = todayISO();
+    let peso = null, cintura = null, grasa = null;
+    if(isFridayISO(iso)){
+      const num = id => { const v = document.getElementById(id).value.trim(); return v === '' ? null : round1(parseFloat(v)); };
+      peso = num('ciPeso'); cintura = num('ciCintura'); grasa = num('ciGrasa');
+      const msg = document.getElementById('ciCorporalMsg');
+      if(peso === null && (cintura !== null || grasa !== null)){
+        msg.textContent = '⚠️ Falta el peso en ayunas: es obligatorio si rellenas el bloque.';
+        msg.style.color = 'var(--red)';
+        return;
+      }
+      msg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
+      msg.style.color = '';
+    }
+
     const { semaforo, titulo, justificacion } = computeSemaforo({vfc, fc, temp, tsb, sensacion});
 
     const resultEl = document.getElementById('ciResult');
@@ -1757,8 +1809,7 @@
     document.getElementById('ciResultTitle').textContent = titulo;
     document.getElementById('ciResultJust').textContent = justificacion;
 
-    const iso = todayISO();
-    saveCheckin(iso, { vfc, fc, temp, tsb, sensacion, semaforo, justificacion, ts: Date.now() });
+    saveCheckin(iso, { vfc, fc, temp, tsb, sensacion, semaforo, justificacion, peso, cintura, grasa, ts: Date.now() });
 
     updateCheckinHeader();
     renderCheckinHistory();
@@ -3165,6 +3216,17 @@
       </div>`;
       if(i < FASES.length - 1) html += `<div class="phase-connector"></div>`;
     });
+    const pm = pesoMedia3Semanas();
+    if(pm){
+      let objetivo = '';
+      try{
+        const athlete = JSON.parse(localStorage.getItem('senseicache_athlete'));
+        const hoy = todayISO();
+        const fase = athlete && (athlete.fases || []).find(f => f.desde <= hoy && hoy <= f.hasta);
+        if(fase && fase.peso) objetivo = ` · objetivo ${escapeHtml(fase.peso)}`;
+      }catch(e){ /* sin datos sincronizados */ }
+      html = `<div class="phase-card"><div class="phase-row"><span class="phase-row-label">Peso (media de ${pm.n === 3 ? 'las 3 últimas semanas' : `${pm.n} de las 3 últimas semanas`})</span><b>${fmtDec(pm.media)} kg${objetivo}</b></div></div><div class="phase-connector"></div>` + html;
+    }
     document.getElementById('progresoContent').innerHTML = html;
   }
 
@@ -3189,6 +3251,9 @@
       document.getElementById('ciTemp').value = existing.temp ?? '';
       document.getElementById('ciTsb').value = existing.tsb ?? '';
       document.getElementById('ciSensacion').value = existing.sensacion || 'buena';
+      document.getElementById('ciPeso').value = existing.peso ?? '';
+      document.getElementById('ciCintura').value = existing.cintura ?? '';
+      document.getElementById('ciGrasa').value = existing.grasa ?? '';
       const resultEl = document.getElementById('ciResult');
       resultEl.className = `ci-result show ${existing.semaforo}`;
       document.getElementById('ciResultTitle').textContent =
@@ -3196,10 +3261,14 @@
         existing.semaforo === 'amarillo' ? '🟡 Luz amarilla — precaución' : '🔴 Luz roja — descanso';
       document.getElementById('ciResultJust').textContent = existing.justificacion;
     } else {
-      ['ciVfc','ciFc','ciTemp','ciTsb'].forEach(id => document.getElementById(id).value = '');
+      ['ciVfc','ciFc','ciTemp','ciTsb','ciPeso','ciCintura','ciGrasa'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('ciSensacion').value = 'buena';
       document.getElementById('ciResult').className = 'ci-result';
     }
+    document.getElementById('ciCorporal').hidden = !isFridayISO(iso);
+    const ciMsg = document.getElementById('ciCorporalMsg');
+    ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
+    ciMsg.style.color = '';
     renderCheckinHistory();
     document.getElementById('checkinModal').classList.add('show');
   }
@@ -3240,7 +3309,7 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'} · TSB ${c.tsb ?? '-'}</div>`;
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}${typeof c.cintura === 'number' ? ` · ${fmtDec(c.cintura)} cm` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
@@ -3610,7 +3679,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v56'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v57'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
 
   loadWeek();
