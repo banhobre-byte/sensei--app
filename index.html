@@ -1429,15 +1429,58 @@
     const rowIdx = rows.indexOf(row);
 
     if(rowIdx < rows.length - 1){
-      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, crossesExercise: false };
+      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, crossesExercise: false, row: rows[rowIdx + 1] };
     }
     const allExercises = Array.from(document.querySelectorAll('.exercise'));
     const exIdx = allExercises.indexOf(exDiv);
     if(exIdx < allExercises.length - 1){
       const nextEx = allExercises[exIdx + 1];
-      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, crossesExercise: true };
+      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, crossesExercise: true, row: nextEx.querySelector('.set-row') };
     }
     return null; // era la última serie de la sesión
+  }
+
+  // Objetivo de una serie: carga y reps que tocan, para mostrarlo en el descanso y decirlo en voz alta
+  // al terminar. Se lee en el momento (si durante el descanso cambias el kg de la siguiente serie, cuenta).
+  // Carga: la escrita en la fila (la del plan) o, si no hay, la de la última vez.
+  // Reps: las escritas, si no las de la misma serie la última vez (la referencia a igualar o superar),
+  // si no el número que traiga el plan en la etiqueta (p. ej. «reps (15) por pierna»).
+  function getSetTarget(row){
+    if(!row) return null;
+    const inputs = row.querySelectorAll('input');
+    if(inputs.length < 2) return null;
+    const kgRaw = inputs[0].value !== '' ? inputs[0].value : (row.dataset.prevKg || '');
+    const kgNum = parseFloat(String(kgRaw).replace(',', '.'));
+    const bodyweight = (kgRaw === '' || kgNum === 0) && /peso|corp|—|pc/i.test(inputs[0].placeholder || 'peso');
+    const isTime = /seg/i.test(inputs[1].placeholder || '');
+    let reps = inputs[1].value !== '' ? inputs[1].value : String(row.dataset.prevReps || '').split('+')[0];
+    if(!reps){
+      const m = (inputs[1].placeholder || '').match(/\d+/);
+      reps = m ? m[0] : '';
+    }
+    const rirSel = row.querySelector('select');
+    const rir = rirSel && /RIR/.test(rirSel.value) ? rirSel.value : '';
+    const kgTxt = bodyweight ? 'peso corporal' : (!isNaN(kgNum) && kgNum > 0 ? String(kgNum).replace('.', ',') : '');
+    return { kg: kgTxt, reps: reps, isTime, rir, bodyweight };
+  }
+
+  function targetText(t){
+    if(!t) return '';
+    const parts = [];
+    if(t.kg) parts.push(t.bodyweight ? 'PC' : `${t.kg} kg`);
+    if(t.reps) parts.push(`${t.reps}${t.isTime ? ' s' : ''}`);
+    let txt = parts.join(' × ');
+    if(t.rir) txt += (txt ? ' · ' : '') + t.rir;
+    return txt;
+  }
+
+  function targetSpeech(t){
+    if(!t) return '';
+    const parts = [];
+    if(t.kg) parts.push(t.bodyweight ? 'peso corporal' : `${t.kg} kilos`);
+    if(t.reps) parts.push(`${t.reps} ${t.isTime ? 'segundos' : (t.reps === '1' ? 'repetición' : 'repeticiones')}`);
+    if(t.rir) parts.push(t.rir);
+    return parts.join(', ');
   }
 
   function startRestTimer(seconds, label, nextInfo){
@@ -1453,9 +1496,11 @@
     // durante el descanso sin perder de vista qué toca ahora.
     const crossing = nextInfo && nextInfo.crossesExercise;
     document.getElementById('restLabel').textContent = crossing ? nextInfo.name : label;
-    document.getElementById('restNext').textContent = !nextInfo
+    const tgt = nextInfo ? targetText(getSetTarget(nextInfo.row)) : '';
+    document.getElementById('restNext').textContent = (!nextInfo
       ? 'Última serie de la sesión'
-      : crossing ? `Serie ${nextInfo.setNum}` : `Siguiente: ${nextInfo.name} — serie ${nextInfo.setNum}`;
+      : crossing ? `Serie ${nextInfo.setNum}` : `Siguiente: ${nextInfo.name} — serie ${nextInfo.setNum}`)
+      + (tgt ? ` · ${tgt}` : '');
 
     document.getElementById('restBar').classList.add('show');
     requestWakeLock();
@@ -1485,9 +1530,11 @@
     restFinished = true;
     beep();
     if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
-    const msg = restNextInfo
-      ? `${restNextInfo.name}, serie ${restNextInfo.setNum}`
-      : 'Descanso terminado.';
+    let msg = 'Descanso terminado.';
+    if(restNextInfo){
+      const tgt = targetSpeech(getSetTarget(restNextInfo.row));
+      msg = `${restNextInfo.name}, serie ${restNextInfo.setNum}${tgt ? `: ${tgt}` : ''}`;
+    }
     setTimeout(() => speak(msg), 500);
     setTimeout(() => { document.getElementById('restBar').classList.remove('show'); releaseWakeLock(); }, 2200);
   }
@@ -3674,7 +3721,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v57'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v58'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
 
   loadWeek();
