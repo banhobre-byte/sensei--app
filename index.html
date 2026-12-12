@@ -610,17 +610,22 @@
     <div class="ci-field">
       <label>VFC promedio diario (ms)</label>
       <input type="number" id="ciVfc" inputmode="decimal" placeholder="ej. 108">
-      <div class="ci-hint">Objetivo &gt;68ms · media habitual 95-110ms</div>
+      <div class="ci-hint">Fuera de rango si &lt;90 ms · base 95-110 ms</div>
     </div>
     <div class="ci-field">
       <label>FC reposo (lpm)</label>
       <input type="number" id="ciFc" inputmode="decimal" placeholder="ej. 47">
-      <div class="ci-hint">Base 44-47 lpm · objetivo &lt;54</div>
+      <div class="ci-hint">Fuera de rango si ≥52 lpm · base 44-47 lpm</div>
     </div>
     <div class="ci-field">
       <label>Temperatura piel (°C)</label>
       <input type="number" id="ciTemp" inputmode="decimal" step="0.1" placeholder="ej. 35.4">
-      <div class="ci-hint">Base ~35.4°C · alerta si compensa &gt;±0.3°C</div>
+      <div class="ci-hint">Fuera de rango si se aleja más de 0,3 °C de la base (~35,4)</div>
+    </div>
+    <div class="ci-field">
+      <label>Sueño (horas)</label>
+      <input type="number" id="ciSueno" inputmode="decimal" step="0.1" placeholder="ej. 7.5">
+      <div class="ci-hint">Fuera de rango si &lt;7 h · base &gt;8 h</div>
     </div>
     <div class="ci-field">
       <label>TSB (Suunto) — opcional</label>
@@ -628,7 +633,7 @@
         <input type="number" id="ciTsb" inputmode="decimal" placeholder="ej. 6" style="flex:1;">
         <button type="button" onclick="toggleTsbSign()" style="flex:0 0 44px; background:var(--bg-card-2); border:1px solid var(--line); border-radius:7px; color:var(--gold-dim); font-weight:700;">±</button>
       </div>
-      <div class="ci-hint">Zona óptima -10 a +5 · escribe el número y pulsa ± para negativo · déjalo vacío si aún no tienes dato</div>
+      <div class="ci-hint">Fuera de rango si &lt;-10 · zona óptima -10 a +5 · escribe el número y pulsa ± para negativo · déjalo vacío si aún no tienes dato</div>
     </div>
     <div class="ci-field">
       <label>Sensación subjetiva</label>
@@ -1753,44 +1758,33 @@
     return { media: round1(pesos.reduce((a, b) => a + b, 0) / pesos.length), n: pesos.length };
   }
 
-  function computeSemaforo({vfc, fc, temp, tsb, sensacion}){
+  // Semáforo único del equipo (decisión D05). Calibración inicial; se revisa el 10/01/2027.
+  // Fuera de rango: VFC <90 ms · FC reposo ≥52 lpm · temp. piel a más de 0,3 °C de la base · sueño <7 h · TSB < -10.
+  // 🟢 0 fuera · 🟡 1-2 fuera (o sensación regular) · 🔴 3+ fuera o sensación mala.
+  const SEMAFORO = { vfcMin: 90, fcMax: 52, tempBase: 35.4, tempDelta: 0.3, suenoMin: 7, tsbMin: -10 };
+
+  function computeSemaforo({vfc, fc, temp, sueno = null, tsb, sensacion}){
+    const T = SEMAFORO;
     let outOfRange = 0;
     const reasons = [];
 
-    if(vfc !== null){
-      if(vfc <= 68){ outOfRange++; reasons.push(`VFC ${vfc}ms (objetivo >68ms)`); }
-    }
-    if(fc !== null){
-      if(fc >= 54){ outOfRange++; reasons.push(`FC reposo ${fc}lpm (objetivo <54)`); }
-    }
+    if(vfc !== null && vfc < T.vfcMin){ outOfRange++; reasons.push(`VFC ${vfc} ms (<${T.vfcMin})`); }
+    if(fc !== null && fc >= T.fcMax){ outOfRange++; reasons.push(`FC reposo ${fc} lpm (≥${T.fcMax})`); }
     if(temp !== null){
-      const diff = Math.abs(temp - 35.4);
-      if(diff > 0.2){ outOfRange++; reasons.push(`Temp piel ${temp}°C (base 35.4°C, Δ${diff.toFixed(1)}°C)`); }
+      const diff = Math.abs(temp - T.tempBase);
+      if(diff > T.tempDelta + 1e-9){ outOfRange++; reasons.push(`Temp. piel ${temp} °C (Δ${diff.toFixed(2)} °C sobre la base ${T.tempBase})`); }
     }
+    if(sueno !== null && sueno < T.suenoMin){ outOfRange++; reasons.push(`Sueño ${sueno} h (<${T.suenoMin} h)`); }
+    if(tsb !== null && tsb < T.tsbMin){ outOfRange++; reasons.push(`TSB ${tsb} (<${T.tsbMin})`); }
 
     let semaforo, titulo;
-    if(outOfRange >= 3 || sensacion === 'mala'){
-      semaforo = 'rojo';
-    } else if(outOfRange >= 1 || sensacion === 'regular'){
-      semaforo = 'amarillo';
-    } else {
-      semaforo = 'verde';
-    }
+    if(outOfRange >= 3 || sensacion === 'mala') semaforo = 'rojo';
+    else if(outOfRange >= 1 || sensacion === 'regular') semaforo = 'amarillo';
+    else semaforo = 'verde';
 
-    // Ajuste por TSB (fatiga acumulada que el check-in matutino no capta)
-    if(tsb !== null){
-      if(tsb < -15 && outOfRange >= 1){
-        semaforo = 'rojo';
-        reasons.push(`TSB ${tsb} muy negativo + fatiga acumulada`);
-      } else if(tsb < -10){
-        if(semaforo === 'verde') semaforo = 'amarillo';
-        reasons.push(`TSB ${tsb} fuera de zona óptima (-10/+5)`);
-      }
-    }
-
-    if(semaforo === 'verde'){ titulo = '🟢 Luz verde — entrena normal'; }
-    else if(semaforo === 'amarillo'){ titulo = '🟡 Luz amarilla — precaución'; }
-    else{ titulo = '🔴 Luz roja — descanso'; }
+    if(semaforo === 'verde'){ titulo = '🟢 Luz verde — fuerza normal; el running puede salir'; }
+    else if(semaforo === 'amarillo'){ titulo = '🟡 Luz amarilla — fuerza sin subir cargas (RIR 2); sin running, paseo de 30\' en llano'; }
+    else{ titulo = '🔴 Luz roja — descanso, movilidad y rehabilitación'; }
 
     const justificacion = reasons.length
       ? reasons.join(' · ')
@@ -1812,12 +1806,14 @@
     const fcRaw = document.getElementById('ciFc').value.trim();
     const tempRaw = document.getElementById('ciTemp').value.trim();
     const tsbRaw = document.getElementById('ciTsb').value.trim();
+    const suenoRaw = document.getElementById('ciSueno').value.trim();
     const sensacion = document.getElementById('ciSensacion').value;
 
     const vfc = vfcRaw === '' ? null : parseFloat(vfcRaw);
     const fc = fcRaw === '' ? null : parseFloat(fcRaw);
     const temp = tempRaw === '' ? null : parseFloat(tempRaw);
     const tsb = tsbRaw === '' ? null : parseFloat(tsbRaw);
+    const sueno = suenoRaw === '' ? null : parseFloat(suenoRaw);
 
     const iso = todayISO();
     let peso = null, grasa = null;
@@ -1834,14 +1830,14 @@
       msg.style.color = '';
     }
 
-    const { semaforo, titulo, justificacion } = computeSemaforo({vfc, fc, temp, tsb, sensacion});
+    const { semaforo, titulo, justificacion } = computeSemaforo({vfc, fc, temp, sueno, tsb, sensacion});
 
     const resultEl = document.getElementById('ciResult');
     resultEl.className = `ci-result show ${semaforo}`;
     document.getElementById('ciResultTitle').textContent = titulo;
     document.getElementById('ciResultJust').textContent = justificacion;
 
-    saveCheckin(iso, { vfc, fc, temp, tsb, sensacion, semaforo, justificacion, peso, grasa, ts: Date.now() });
+    saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, ts: Date.now() });
 
     updateCheckinHeader();
     renderCheckinHistory();
@@ -3282,17 +3278,18 @@
       document.getElementById('ciFc').value = existing.fc ?? '';
       document.getElementById('ciTemp').value = existing.temp ?? '';
       document.getElementById('ciTsb').value = existing.tsb ?? '';
+      document.getElementById('ciSueno').value = existing.sueno ?? '';
       document.getElementById('ciSensacion').value = existing.sensacion || 'buena';
       document.getElementById('ciPeso').value = existing.peso ?? '';
       document.getElementById('ciGrasa').value = existing.grasa ?? '';
       const resultEl = document.getElementById('ciResult');
       resultEl.className = `ci-result show ${existing.semaforo}`;
       document.getElementById('ciResultTitle').textContent =
-        existing.semaforo === 'verde' ? '🟢 Luz verde — entrena normal' :
-        existing.semaforo === 'amarillo' ? '🟡 Luz amarilla — precaución' : '🔴 Luz roja — descanso';
+        existing.semaforo === 'verde' ? '🟢 Luz verde — fuerza normal; el running puede salir' :
+        existing.semaforo === 'amarillo' ? '🟡 Luz amarilla — fuerza sin subir cargas (RIR 2); sin running, paseo de 30\' en llano' : '🔴 Luz roja — descanso, movilidad y rehabilitación';
       document.getElementById('ciResultJust').textContent = existing.justificacion;
     } else {
-      ['ciVfc','ciFc','ciTemp','ciTsb','ciPeso','ciGrasa'].forEach(id => document.getElementById(id).value = '');
+      ['ciVfc','ciFc','ciTemp','ciSueno','ciTsb','ciPeso','ciGrasa'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('ciSensacion').value = 'buena';
       document.getElementById('ciResult').className = 'ci-result';
     }
@@ -3340,7 +3337,7 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h` : ''} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
