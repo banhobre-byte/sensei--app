@@ -1426,6 +1426,40 @@
   }
 
 
+  // Repeticiones objetivo de la serie setIdx (0-based), sacadas del «Objetivo …» de la meta del ejercicio.
+  // «11-10-9» → por serie · «125 x 11-10 y 120 x 11-10» → 11,10,11,10 · «4x12» → 12 · «3x10-12» → «10 a 12».
+  function targetRepsFor(meta, setIdx){
+    meta = meta || '';
+    const objs = Array.from(meta.matchAll(/[Oo]bjetivo:?\s*(?!cumplid)([^.;)]+)/g));
+    if(!objs.length){
+      // Sin «Objetivo»: series x reps fijas al principio de la meta («3x10 FIJO», «3x15 por pierna»)
+      const ini = meta.match(/^\s*\d+\s*[x×]\s*(\d+)/);
+      return ini ? ini[1] : '';
+    }
+    const obj = objs[objs.length - 1][1];
+    const rango = obj.match(/\d+\s*[x×]\s*(\d+)\s*-\s*(\d+)(?!\s*-)/);
+    if(rango && Number(rango[1]) < Number(rango[2])) return `${rango[1]} a ${rango[2]}`; // rango ascendente = horquilla
+    const seqs = Array.from(obj.matchAll(/\d+(?:\s*-\s*\d+)+/g)).flatMap(m => m[0].split('-').map(n => n.trim()));
+    if(seqs.length) return seqs[setIdx] || seqs[seqs.length - 1];
+    const fijo = obj.match(/\d+\s*[x×]\s*(\d+)/);
+    return fijo ? fijo[1] : '';
+  }
+
+  // Peso y repeticiones objetivo de una fila de serie, en el formato que se lee en voz alta
+  function setTargetSpeech(exDiv, setIdx){
+    const rows = Array.from(exDiv.querySelectorAll('.set-row'));
+    const row = rows[setIdx];
+    if(!row) return '';
+    const kgRaw = row.querySelector('input[type="number"]').value.trim();
+    const kg = parseFloat(kgRaw.replace(',', '.'));
+    const partes = [];
+    partes.push(kg > 0 ? `${String(kg).replace('.', ' coma ')} kilos` : 'peso corporal');
+    const meta = (exDiv.querySelector('.ex-meta') || {}).textContent || '';
+    const reps = targetRepsFor(meta, setIdx) || (row.dataset.prevReps ? `${row.dataset.prevReps}, como la última vez` : '');
+    if(reps) partes.push(`objetivo ${reps} repeticiones`);
+    return partes.join(', ');
+  }
+
   // Averigua qué serie/ejercicio toca justo después de la que se acaba de marcar
   function computeNextSetLabel(btn){
     const exDiv = btn.closest('.exercise');
@@ -1434,13 +1468,13 @@
     const rowIdx = rows.indexOf(row);
 
     if(rowIdx < rows.length - 1){
-      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, crossesExercise: false };
+      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, crossesExercise: false, target: () => setTargetSpeech(exDiv, rowIdx + 1) };
     }
     const allExercises = Array.from(document.querySelectorAll('.exercise'));
     const exIdx = allExercises.indexOf(exDiv);
     if(exIdx < allExercises.length - 1){
       const nextEx = allExercises[exIdx + 1];
-      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, crossesExercise: true };
+      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, crossesExercise: true, target: () => setTargetSpeech(nextEx, 0) };
     }
     return null; // era la última serie de la sesión
   }
@@ -1490,8 +1524,10 @@
     restFinished = true;
     beep();
     if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
+    // El objetivo se lee al terminar (no al empezar el descanso) para recoger un peso cambiado durante la pausa
+    const target = restNextInfo && restNextInfo.target ? restNextInfo.target() : '';
     const msg = restNextInfo
-      ? `${restNextInfo.name}, serie ${restNextInfo.setNum}`
+      ? `${restNextInfo.name}, serie ${restNextInfo.setNum}${target ? `. ${target}` : ''}`
       : 'Descanso terminado.';
     setTimeout(() => speak(msg), 500);
     setTimeout(() => { document.getElementById('restBar').classList.remove('show'); releaseWakeLock(); }, 2200);
@@ -3671,7 +3707,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v58'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v59'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
 
   loadWeek();
