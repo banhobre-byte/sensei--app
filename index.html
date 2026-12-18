@@ -778,7 +778,6 @@
       <button class="modal-btn close" style="flex:1;" onclick="syncAllHistory()">Subir todo mi historial</button>
     </div>
     <div class="modal-title">intervals.icu (check-in automático)</div>
-    <div class="ci-hint" id="icuStatus" style="margin-bottom:10px;">—</div>
     <label for="icuAthleteInput" class="ci-hint" style="display:block; margin-bottom:6px;">Athlete ID (Ajustes → Developer Settings, empieza por «i»)</label>
     <input id="icuAthleteInput" type="text" autocomplete="off" autocapitalize="off" placeholder="i123456" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
     <label for="icuKeyInput" class="ci-hint" style="display:block; margin-bottom:6px;">API key (se guarda solo en este móvil)</label>
@@ -787,6 +786,7 @@
       <button class="modal-btn close" onclick="removeIcuConfig()">Quitar</button>
       <button class="modal-btn copy" onclick="saveIcuConfig()">Guardar y probar</button>
     </div>
+    <div class="ci-hint" id="icuStatus" style="margin:-8px 0 18px; font-weight:600;">—</div>
     <div class="modal-title">Historial de entrenamientos</div>
     <div class="ci-hint" style="margin-bottom:10px;">Antes de reinstalar la app (por una actualización de versión), pulsa <b>Copiar mi historial</b> y guarda ese texto en algún sitio — así puedes recuperarlo pegándolo aquí después con <b>Importar</b>.</div>
     <div class="modal-actions" style="margin-bottom:10px;">
@@ -1924,10 +1924,10 @@
   }
 
   async function saveIcuConfig(){
-    const athlete = document.getElementById('icuAthleteInput').value.trim();
+    const athlete = document.getElementById('icuAthleteInput').value.trim().toLowerCase();
     const key = document.getElementById('icuKeyInput').value.trim();
     if(!athlete || !key){ updateIcuStatus('Pega el Athlete ID y la API key antes de guardar.'); return; }
-    if(!/^i?\d+$/.test(athlete)){ updateIcuStatus('El Athlete ID tiene la forma i123456.'); return; }
+    if(!/^i?\d+$/i.test(athlete)){ updateIcuStatus('⚠️ El Athlete ID es corto: una «i» y números (i123456). La clave larga va en el segundo hueco.'); return; }
     updateIcuStatus('Comprobando…');
     try{ await icuWellness(todayISO(), athlete, key); }
     catch(e){ updateIcuStatus(e.message); return; }
@@ -3811,7 +3811,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v60'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v61'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
 
   loadWeek();
