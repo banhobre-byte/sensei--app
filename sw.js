@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sensei-v60';
+const CACHE_NAME = 'sensei-v61';
 const SHELL_ASSETS = [
   './index.html',
   './manifest.json',
