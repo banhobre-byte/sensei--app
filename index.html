@@ -622,6 +622,11 @@
   <div class="modal-card">
     <div class="modal-title">Check-in matutino</div>
 
+    <div class="ci-field" id="ciIcuBox" hidden>
+      <button type="button" class="modal-btn close" style="width:100%;" onclick="fetchIcuWellness(true)">⬇ Traer datos de intervals.icu</button>
+      <div class="ci-hint" id="ciIcuStatus">Rellena FC reposo, sueño y TSB. La VFC y la temperatura van a mano (el RingConn no las comparte).</div>
+    </div>
+
     <div class="ci-field">
       <label>VFC promedio diario (ms)</label>
       <input type="number" id="ciVfc" inputmode="decimal" placeholder="ej. 108">
@@ -643,7 +648,7 @@
       <div class="ci-hint">Fuera de rango si &lt;7 h · base &gt;8 h</div>
     </div>
     <div class="ci-field">
-      <label>TSB (Suunto) — opcional</label>
+      <label>TSB (intervals.icu) — opcional</label>
       <div style="display:flex; gap:8px;">
         <input type="number" id="ciTsb" inputmode="decimal" placeholder="ej. 6" style="flex:1;">
         <button type="button" onclick="toggleTsbSign()" style="flex:0 0 44px; background:var(--bg-card-2); border:1px solid var(--line); border-radius:7px; color:var(--gold-dim); font-weight:700;">±</button>
@@ -787,6 +792,16 @@
     <div class="modal-actions" style="margin-bottom:18px;">
       <button class="modal-btn close" style="flex:1;" onclick="syncAllHistory()">Subir todo mi historial</button>
     </div>
+    <div class="modal-title">intervals.icu (check-in automático)</div>
+    <label for="icuAthleteInput" class="ci-hint" style="display:block; margin-bottom:6px;">Athlete ID (Ajustes → Developer Settings, empieza por «i»)</label>
+    <input id="icuAthleteInput" type="text" autocomplete="off" autocapitalize="off" placeholder="i123456" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
+    <label for="icuKeyInput" class="ci-hint" style="display:block; margin-bottom:6px;">API key (se guarda solo en este móvil)</label>
+    <input id="icuKeyInput" type="password" autocomplete="off" placeholder="API key" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
+    <div class="modal-actions" style="margin-bottom:18px;">
+      <button class="modal-btn close" onclick="removeIcuConfig()">Quitar</button>
+      <button class="modal-btn copy" onclick="saveIcuConfig()">Guardar y probar</button>
+    </div>
+    <div class="ci-hint" id="icuStatus" style="margin:-8px 0 18px; font-weight:600;">—</div>
     <div class="modal-title">Historial de entrenamientos</div>
     <div class="ci-hint" style="margin-bottom:10px;">Antes de reinstalar la app (por una actualización de versión), pulsa <b>Copiar mi historial</b> y guarda ese texto en algún sitio — así puedes recuperarlo pegándolo aquí después con <b>Importar</b>.</div>
     <div class="modal-actions" style="margin-bottom:10px;">
@@ -1886,8 +1901,94 @@
     queueDaySync(iso);
   }
 
+  // ---- intervals.icu: FC en reposo y sueño (RingConn vía Health Sync) y TSB (carreras del Suunto) ----
+  // La VFC y la temperatura de piel no llegan: el RingConn no las comparte con otras apps.
+  // Las claves "senseicfg_" no entran en la copia de seguridad: la API key no sale del móvil.
+  const ICU_ATHLETE_KEY = 'senseicfg_icu_athlete';
+  const ICU_KEY_KEY = 'senseicfg_icu_key';
+
+  function icuConfig(){
+    try{ return { athlete: localStorage.getItem(ICU_ATHLETE_KEY) || '', key: localStorage.getItem(ICU_KEY_KEY) || '' }; }
+    catch(e){ return { athlete: '', key: '' }; }
+  }
+  function icuConfigured(){ const c = icuConfig(); return !!(c.athlete && c.key); }
+
+  // Devuelve {fc, sueno, tsb} (null en lo que no haya) o lanza un Error con un mensaje para Fernando.
+  async function icuWellness(iso, athlete, key){
+    let res;
+    try{
+      res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(athlete)}/wellness/${iso}`, {
+        headers: { 'Authorization': 'Basic ' + btoa('API_KEY:' + key), 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+    }catch(e){ throw new Error('No se pudo conectar con intervals.icu. Comprueba la conexión.'); }
+    if(res.status === 401 || res.status === 403) throw new Error('intervals.icu rechaza el Athlete ID o la API key.');
+    if(res.status === 404) return { fc: null, sueno: null, tsb: null };
+    if(!res.ok) throw new Error(`intervals.icu ha dado un error (${res.status}).`);
+    const w = await res.json();
+    const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+    const fc = num(w.restingHR);
+    const sueno = num(w.sleepSecs) !== null && w.sleepSecs > 0 ? round1(w.sleepSecs / 3600) : null;
+    const tsb = num(w.ctl) !== null && num(w.atl) !== null ? Math.round(w.ctl - w.atl) : null;
+    return { fc, sueno, tsb };
+  }
+
+  async function fetchIcuWellness(manual){
+    const status = document.getElementById('ciIcuStatus');
+    if(!icuConfigured()){ status.textContent = 'Configura intervals.icu en Sincronización.'; return; }
+    const { athlete, key } = icuConfig();
+    status.textContent = 'Trayendo datos de hoy…';
+    try{
+      const d = await icuWellness(todayISO(), athlete, key);
+      const filled = [], missing = [];
+      const put = (id, v, label) => {
+        if(v === null){ missing.push(label); return; }
+        if(!manual && document.getElementById(id).value.trim() !== '') return;
+        document.getElementById(id).value = v; filled.push(label);
+      };
+      put('ciFc', d.fc, 'FC reposo');
+      put('ciSueno', d.sueno, 'sueño');
+      put('ciTsb', d.tsb, 'TSB');
+      const parts = [];
+      if(filled.length) parts.push(`Rellenado: ${filled.join(', ')}.`);
+      if(missing.length) parts.push(`Sin dato todavía: ${missing.join(', ')}.`);
+      parts.push('La VFC y la temperatura, a mano.');
+      status.textContent = parts.join(' ');
+    }catch(e){ status.textContent = e.message; }
+  }
+
+  function updateIcuStatus(msg){
+    const el = document.getElementById('icuStatus');
+    if(!el) return;
+    if(msg){ el.textContent = msg; return; }
+    el.textContent = icuConfigured() ? `Conectada (${icuConfig().athlete}).` : 'Sin configurar: el check-in se rellena a mano.';
+  }
+
+  async function saveIcuConfig(){
+    const athlete = document.getElementById('icuAthleteInput').value.trim().toLowerCase();
+    const key = document.getElementById('icuKeyInput').value.trim();
+    if(!athlete || !key){ updateIcuStatus('Pega el Athlete ID y la API key antes de guardar.'); return; }
+    if(!/^i?\d+$/i.test(athlete)){ updateIcuStatus('⚠️ El Athlete ID es corto: una «i» y números (i123456). La clave larga va en el segundo hueco.'); return; }
+    updateIcuStatus('Comprobando…');
+    try{ await icuWellness(todayISO(), athlete, key); }
+    catch(e){ updateIcuStatus(e.message); return; }
+    localStorage.setItem(ICU_ATHLETE_KEY, athlete);
+    localStorage.setItem(ICU_KEY_KEY, key);
+    document.getElementById('icuKeyInput').value = '';
+    updateIcuStatus();
+  }
+
+  function removeIcuConfig(){
+    localStorage.removeItem(ICU_ATHLETE_KEY);
+    localStorage.removeItem(ICU_KEY_KEY);
+    document.getElementById('icuAthleteInput').value = '';
+    updateIcuStatus();
+  }
+
   function openImport(){
     updateSyncStatus();
+    updateIcuStatus();
+    document.getElementById('icuAthleteInput').value = icuConfig().athlete;
     document.getElementById('importText').value = '';
     document.getElementById('importModal').classList.add('show');
   }
@@ -3335,6 +3436,9 @@
       document.getElementById('ciResult').className = 'ci-result';
     }
     document.getElementById('ciCorporal').hidden = !isFridayISO(iso);
+    document.getElementById('ciIcuBox').hidden = !icuConfigured();
+    document.getElementById('ciIcuStatus').textContent = 'Rellena FC reposo, sueño y TSB. La VFC y la temperatura van a mano (el RingConn no las comparte).';
+    if(!existing && icuConfigured()) fetchIcuWellness(false);
     const ciMsg = document.getElementById('ciCorporalMsg');
     ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
     ciMsg.style.color = '';
@@ -3748,7 +3852,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v60'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v62'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
 
   loadWeek();
