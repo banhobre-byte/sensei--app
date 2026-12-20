@@ -176,6 +176,11 @@
   .rest-overlay.show{display:flex;}
   .rest-close-btn{position:absolute; top:22px; right:22px; width:38px; height:38px; border-radius:10px;
     border:1px solid var(--line); background:var(--bg-card); color:var(--text-dim); font-size:16px;}
+  .rest-dudas-btn{position:absolute; top:22px; left:22px; height:38px; padding:0 12px; border-radius:10px;
+    border:1px solid var(--line); background:var(--bg-card); color:var(--text-dim); font-size:13px; font-weight:600;}
+  .install-btn{align-self:center; margin:4px 0 2px; padding:11px 18px; border-radius:12px; border:1px solid var(--gold-dim);
+    background:rgba(224,168,62,.08); color:var(--gold); font-size:14px; font-weight:700;}
+  .install-btn[hidden]{display:none;}
   .rest-sub2{font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--text-dim);}
   .rest-ex-name2{font-size:24px; font-weight:800; color:var(--gold); margin-top:8px; max-width:90%; line-height:1.3;}
   .rest-next2{font-size:13px; color:var(--text-dim); margin-top:18px; max-width:85%;}
@@ -467,6 +472,7 @@
       Progreso
     </button>
   </nav>
+  <button type="button" class="install-btn" id="installAppBtn" onclick="installApp()">📲 Instalar la app en el móvil</button>
   <span class="badge hoy-version" id="appVersionBadge">cargando…</span>
 </div>
 
@@ -476,6 +482,7 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <button class="settings-icon-btn" onclick="openImport()" aria-label="Importar historial" title="Importar historial">⚙️</button>
       <button class="settings-icon-btn" onclick="openImport(); exportHistory();" aria-label="Exportar historial" title="Exportar historial (copia de seguridad)">📤</button>
+      <button class="settings-icon-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo" title="Duda al equipo">💬</button>
     </div>
     <div class="coach-badge" onclick="triggerCoachAvatarUpload()" style="margin-left:auto;">
       <div class="avatar-wrap">
@@ -542,11 +549,13 @@
       <p class="sm-crumb" id="smCrumb"></p>
       <div class="sm-segs" id="smSegs" aria-hidden="true"></div>
     </div>
+    <button type="button" class="sm-icon-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo" title="Duda al equipo">💬</button>
   </div>
   <div class="sm-body" id="smBody"></div>
 </div>
 
 <div class="rest-overlay" id="restBar">
+  <button class="rest-dudas-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo">💬 Duda</button>
   <button class="rest-close-btn" onclick="cancelRestTimer()">✕</button>
   <div class="rest-sub2">Descanso</div>
   <div class="rest-ex-name2" id="restLabel"></div>
@@ -566,6 +575,7 @@
 </div>
 
 <div class="rest-overlay" id="intervalOverlay">
+  <button class="rest-dudas-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo">💬 Duda</button>
   <button class="rest-close-btn" onclick="cancelIntervalTimer()">✕</button>
   <div class="rest-sub2">Running</div>
   <div class="rest-ex-name2" id="intPhase"></div>
@@ -792,6 +802,13 @@
     <div class="modal-actions" style="margin-bottom:18px;">
       <button class="modal-btn close" style="flex:1;" onclick="syncAllHistory()">Subir todo mi historial</button>
     </div>
+    <div class="modal-title">Dudas durante la sesión</div>
+    <label for="dudasUrlInput" class="ci-hint" style="display:block; margin-bottom:6px;">Enlace de tu proyecto de Claude. El botón 💬 lo abre y copia dónde vas de la sesión para pegarlo (se guarda solo en este móvil)</label>
+    <input id="dudasUrlInput" type="url" autocomplete="off" autocapitalize="off" placeholder="https://claude.ai/…" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
+    <div class="modal-actions" style="margin-bottom:6px;">
+      <button class="modal-btn copy" style="flex:1;" onclick="saveDudasUrl()">Guardar enlace</button>
+    </div>
+    <div class="ci-hint" id="dudasStatus" style="margin-bottom:18px; font-weight:600;"></div>
     <div class="modal-title">intervals.icu (check-in automático)</div>
     <label for="icuAthleteInput" class="ci-hint" style="display:block; margin-bottom:6px;">Athlete ID (Ajustes → Developer Settings, empieza por «i»)</label>
     <input id="icuAthleteInput" type="text" autocomplete="off" autocapitalize="off" placeholder="i123456" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
@@ -861,6 +878,7 @@
     renderDaySelector();
     renderDay(data, selectedWeekday);
     renderHoy();
+    restoreActiveTimer();
     loadCloudPlan().then(() => flushSync(false));
   }
 
@@ -1362,6 +1380,7 @@
   let restNextInfo = null;
   let restSpoken = new Set();
   let restFinished = false;
+  let restLabel = '';
 
   let lastSetDoneAt = null; // timestamp de la última serie marcada — mide el ciclo completo hasta la siguiente (descanso + tiempo de ejecución + de escribir el dato), no el descanso puro
 
@@ -1522,21 +1541,23 @@
     const rowIdx = rows.indexOf(row);
 
     if(rowIdx < rows.length - 1){
-      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, crossesExercise: false, target: () => setTargetSpeech(exDiv, rowIdx + 1), targetData: () => setTargetData(exDiv, rowIdx + 1) };
+      return { name: exDiv.querySelector('.ex-name').textContent, setNum: rowIdx + 2, setIdx: rowIdx + 1, crossesExercise: false, target: () => setTargetSpeech(exDiv, rowIdx + 1), targetData: () => setTargetData(exDiv, rowIdx + 1) };
     }
     const allExercises = Array.from(document.querySelectorAll('.exercise'));
     const exIdx = allExercises.indexOf(exDiv);
     if(exIdx < allExercises.length - 1){
       const nextEx = allExercises[exIdx + 1];
-      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, crossesExercise: true, target: () => setTargetSpeech(nextEx, 0), targetData: () => setTargetData(nextEx, 0) };
+      return { name: nextEx.querySelector('.ex-name').textContent, setNum: 1, setIdx: 0, crossesExercise: true, target: () => setTargetSpeech(nextEx, 0), targetData: () => setTargetData(nextEx, 0) };
     }
     return null; // era la última serie de la sesión
   }
 
-  function startRestTimer(seconds, label, nextInfo){
+  // resumeEnd: hora de fin ya fijada (al recuperar un descanso tras cerrarse la app)
+  function startRestTimer(seconds, label, nextInfo, resumeEnd){
     clearInterval(restInterval);
     restOriginalSeconds = seconds;
-    restEndTime = Date.now() + seconds * 1000;
+    restEndTime = resumeEnd || (Date.now() + seconds * 1000);
+    restLabel = label;
     restNextInfo = nextInfo;
     restSpoken = new Set();
     restFinished = false;
@@ -1553,7 +1574,9 @@
 
     document.getElementById('restBar').classList.add('show');
     requestWakeLock();
-    if(crossing) speak(`Siguiente: ${nextInfo.name}`);
+    askNotificationPermission();
+    if(crossing && !resumeEnd) speak(`Siguiente: ${nextInfo.name}`);
+    saveRestState();
     tickRest();
     restInterval = setInterval(tickRest, 1000);
   }
@@ -1578,6 +1601,7 @@
 
   function finishRest(){
     restFinished = true;
+    clearTimerState();
     beep();
     if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
     // El objetivo se lee al terminar (no al empezar el descanso) para recoger un peso cambiado durante la pausa
@@ -1586,6 +1610,7 @@
       ? `${restNextInfo.name}, serie ${restNextInfo.setNum}${target ? `. ${target}` : ''}`
       : 'Descanso terminado.';
     setTimeout(() => speak(msg), 500);
+    if(document.visibilityState !== 'visible') timerNotify('⏱ Descanso terminado', msg, true);
     setTimeout(() => { document.getElementById('restBar').classList.remove('show'); releaseWakeLock(); }, 2200);
   }
 
@@ -1594,12 +1619,14 @@
     const remaining = Math.ceil((restEndTime - Date.now()) / 1000);
     restSpoken.forEach(n => { if(n > remaining) restSpoken.delete(n); });
     updateRestDisplay(remaining);
+    saveRestState();
   }
 
   function resetRest(){
     restEndTime = Date.now() + restOriginalSeconds * 1000;
     restSpoken = new Set();
     updateRestDisplay(restOriginalSeconds);
+    saveRestState();
   }
 
   function updateRestDisplay(remainingArg){
@@ -1625,6 +1652,7 @@
   function cancelRestTimer(){
     clearInterval(restInterval);
     restFinished = true;
+    clearTimerState();
     if('speechSynthesis' in window) speechSynthesis.cancel();
     document.getElementById('restBar').classList.remove('show');
     releaseWakeLock();
@@ -1655,9 +1683,16 @@
   // Al volver, si hay un crono activo, lo recuperamos y resincronizamos el tiempo mostrado
   // con el reloj real por si el navegador ralentizó la pestaña mientras estaba en segundo plano.
   document.addEventListener('visibilitychange', () => {
-    if(document.visibilityState !== 'visible') return;
-    const restActive = document.getElementById('restBar').classList.contains('show');
-    const intervalActive = document.getElementById('intervalOverlay').classList.contains('show');
+    const restActive = document.getElementById('restBar').classList.contains('show') && !restFinished;
+    const intervalActive = document.getElementById('intervalOverlay').classList.contains('show') && intervalIdx >= 0 && intervalIdx < intervalList.length;
+    if(document.visibilityState !== 'visible'){
+      // Al salir de la app (llamada, otra app…) queda una notificación con la hora de fin:
+      // tocándola se vuelve al crono. Si Android cierra la app, el crono se recupera al abrirla.
+      if(restActive) timerNotify(`⏱ Descanso hasta las ${clockTime(restEndTime)}`, restNotifyBody(), false);
+      else if(intervalActive) notifyIntervalPhase(false);
+      return;
+    }
+    closeTimerNotifications();
     if(restActive || intervalActive) requestWakeLock();
     if(restActive) tickRest();
     if(intervalActive) tickIntervalClock();
@@ -1989,6 +2024,8 @@
     updateSyncStatus();
     updateIcuStatus();
     document.getElementById('icuAthleteInput').value = icuConfig().athlete;
+    document.getElementById('dudasUrlInput').value = dudasUrl();
+    document.getElementById('dudasStatus').textContent = '';
     document.getElementById('importText').value = '';
     document.getElementById('importModal').classList.add('show');
   }
@@ -3706,6 +3743,7 @@
     document.getElementById('intPauseBtn').textContent = '⏸ Pausar';
     document.getElementById('intervalOverlay').classList.add('show');
     requestWakeLock();
+    askNotificationPermission();
     nextInterval();
   }
 
@@ -3718,13 +3756,19 @@
     const cur = intervalList[intervalIdx];
     intervalEndTime = Date.now() + cur.sec * 1000;
     intervalSpoken = new Set();
+    showIntervalPhase(cur);
+    announceInterval(cur);
+    saveIntervalState();
+    if(document.visibilityState !== 'visible') notifyIntervalPhase(true);
+    runIntervalClock();
+  }
+
+  function showIntervalPhase(cur){
     document.getElementById('intPhase').textContent = cur.label;
     document.getElementById('intSpeed').textContent = cur.speed ? `Velocidad: ${cur.speed}` : '';
     const next = intervalList[intervalIdx + 1];
     document.getElementById('intNext').textContent = next ? `Siguiente: ${next.label}` : 'Última fase';
-    updateIntervalDisplay(cur.sec);
-    announceInterval(cur);
-    runIntervalClock();
+    updateIntervalDisplay(Math.ceil((intervalEndTime - Date.now()) / 1000));
   }
 
   function runIntervalClock(){
@@ -3761,12 +3805,14 @@
       intervalEndTime += (Date.now() - intervalPauseStart);
       tickIntervalClock();
     }
+    saveIntervalState();
   }
 
   function adjustIntervalTime(deltaSec){
     intervalEndTime += deltaSec * 1000;
     const remaining = Math.ceil((intervalEndTime - Date.now()) / 1000);
     updateIntervalDisplay(remaining);
+    saveIntervalState();
   }
 
   function skipInterval(){
@@ -3813,6 +3859,7 @@
   let lastSessionDurationMin = 0;
 
   function finishIntervalSession(){
+    clearTimerState();
     const distanceKm = computeSessionDistanceKm(intervalList);
     const cmp = compareRunningResult(distanceKm, currentRunningDateISO);
     lastSessionDurationMin = Math.round(intervalList.reduce((s,iv) => s + iv.sec, 0) / 60);
@@ -3840,10 +3887,256 @@
 
   function cancelIntervalTimer(){
     clearInterval(intervalHandle);
+    clearTimerState();
+    intervalIdx = -1;
     intervalPaused = false;
     if('speechSynthesis' in window) speechSynthesis.cancel();
     document.getElementById('intervalOverlay').classList.remove('show');
     releaseWakeLock();
+  }
+
+  // ============ CRONO QUE SOBREVIVE AL CIERRE DE LA APP ============
+  // Android puede cerrar la app (o la pestaña de Chrome) durante una llamada o al abrir otra app.
+  // El crono activo se guarda en el móvil con su hora de fin real; al volver a abrir la app se
+  // recupera donde iba. La clave no empieza por «sensei_» para que no entre en la copia del historial.
+  const TIMER_KEY = 'senseitimer_activo';
+  const TIMER_NOTIF_TAG = 'sensei-crono';
+  let timerRestored = false;
+
+  function clearTimerState(){
+    try{ localStorage.removeItem(TIMER_KEY); }catch(e){}
+    closeTimerNotifications();
+  }
+
+  function saveRestState(){
+    if(restFinished) return;
+    const smOpenNow = document.getElementById('smOverlay').classList.contains('show');
+    const st = {
+      kind: 'rest', endTime: restEndTime, original: restOriginalSeconds, label: restLabel,
+      weekday: selectedWeekday, iso: isoForWeekday(selectedWeekday), sm: smOpenNow,
+      lastSetDoneAt,
+      next: restNextInfo ? { name: restNextInfo.name, setNum: restNextInfo.setNum, setIdx: restNextInfo.setIdx, crossing: !!restNextInfo.crossesExercise } : null
+    };
+    try{ localStorage.setItem(TIMER_KEY, JSON.stringify(st)); }catch(e){}
+  }
+
+  function saveIntervalState(){
+    if(intervalIdx < 0 || intervalIdx >= intervalList.length) return;
+    const st = {
+      kind: 'interval', list: intervalList, idx: intervalIdx, endTime: intervalEndTime,
+      paused: intervalPaused, pauseStart: intervalPauseStart,
+      dateISO: currentRunningDateISO, plan: currentRunningPlan
+    };
+    try{ localStorage.setItem(TIMER_KEY, JSON.stringify(st)); }catch(e){}
+  }
+
+  function restoreActiveTimer(){
+    if(timerRestored) return;
+    timerRestored = true;
+    let st = null;
+    try{ st = JSON.parse(localStorage.getItem(TIMER_KEY)); }catch(e){}
+    if(!st || !st.kind) return;
+    if(st.kind === 'rest') restoreRest(st);
+    else if(st.kind === 'interval') restoreInterval(st);
+  }
+
+  function restoreRest(st){
+    // El descanso es del día que se estaba viendo: se vuelve a ese día si es de esta semana
+    if(st.weekday !== selectedWeekday && isoForWeekday(st.weekday) === st.iso) selectDay(st.weekday);
+    if(st.lastSetDoneAt) lastSetDoneAt = st.lastSetDoneAt;
+    let nextInfo = null;
+    if(st.next){
+      const exDiv = isoForWeekday(selectedWeekday) === st.iso
+        ? Array.from(document.querySelectorAll('#main .exercise')).find(e => e.querySelector('.ex-name').textContent === st.next.name)
+        : null;
+      nextInfo = { name: st.next.name, setNum: st.next.setNum, setIdx: st.next.setIdx, crossesExercise: st.next.crossing,
+        target: () => exDiv ? setTargetSpeech(exDiv, st.next.setIdx) : '',
+        targetData: () => exDiv ? setTargetData(exDiv, st.next.setIdx) : null };
+    }
+    if(st.sm && isoForWeekday(selectedWeekday) === st.iso){ showView('training'); smOpen(); }
+    const remainingMs = st.endTime - Date.now();
+    if(remainingMs > 0){
+      startRestTimer(st.original, st.label, nextInfo, st.endTime);
+      showToast('Crono recuperado: sigue el descanso donde iba.');
+      return;
+    }
+    clearTimerState();
+    // Terminó mientras la app estaba cerrada: se avisa si fue hace poco (menos de 30 min)
+    if(remainingMs > -30 * 60 * 1000){
+      const ago = formatRestTaken(Math.round(-remainingMs / 1000));
+      showToast(nextInfo
+        ? `El descanso terminó hace ${ago}. Toca: ${nextInfo.name}, serie ${nextInfo.setNum}.`
+        : `El descanso terminó hace ${ago}.`);
+    }
+  }
+
+  function restoreInterval(st){
+    if(!Array.isArray(st.list) || !st.list.length) { clearTimerState(); return; }
+    const now = Date.now();
+    // Una sesión de running abandonada hace más de 6 h no se recupera
+    if(!st.paused && st.endTime < now - 6 * 3600 * 1000){ clearTimerState(); return; }
+    intervalList = st.list;
+    intervalIdx = st.idx;
+    intervalEndTime = st.endTime;
+    intervalPaused = !!st.paused;
+    intervalPauseStart = st.pauseStart || now;
+    currentRunningDateISO = st.dateISO;
+    currentRunningPlan = st.plan;
+    intervalSpoken = new Set();
+    // Mientras la app estaba cerrada seguiste corriendo: se avanza por las fases que ya pasaron
+    if(!intervalPaused){
+      while(intervalEndTime <= now && intervalIdx < intervalList.length - 1){
+        intervalIdx++;
+        intervalEndTime += intervalList[intervalIdx].sec * 1000;
+      }
+    }
+    document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Reanudar' : '⏸ Pausar';
+    document.getElementById('intervalOverlay').classList.add('show');
+    requestWakeLock();
+    if(!intervalPaused && intervalEndTime <= now){ intervalIdx = intervalList.length; finishIntervalSession(); return; }
+    const cur = intervalList[intervalIdx];
+    showIntervalPhase(cur);
+    if(intervalPaused){
+      updateIntervalDisplay(Math.ceil((intervalEndTime - intervalPauseStart) / 1000));
+    } else {
+      runIntervalClock();
+    }
+    saveIntervalState();
+    showToast('Crono recuperado: sigue la sesión de running donde iba.');
+  }
+
+  // ---- Notificaciones del crono (solo cuando la app no está en pantalla) ----
+  function askNotificationPermission(){
+    try{
+      if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    }catch(e){}
+  }
+
+  async function timerNotify(title, body, alert){
+    try{
+      if(!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if(!reg) return;
+      await reg.showNotification(title, {
+        body, tag: TIMER_NOTIF_TAG, icon: 'icon-192.png', badge: 'icon-192.png',
+        renotify: !!alert, silent: !alert, requireInteraction: !!alert,
+        vibrate: alert ? [300,150,300,150,300] : undefined
+      });
+    }catch(e){ /* sin notificaciones: el crono sigue igual */ }
+  }
+
+  async function closeTimerNotifications(){
+    try{
+      if(!('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if(!reg) return;
+      (await reg.getNotifications({ tag: TIMER_NOTIF_TAG })).forEach(n => n.close());
+    }catch(e){}
+  }
+
+  function clockTime(ms){
+    return new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function restNotifyBody(){
+    if(!restNextInfo) return 'Última serie de la sesión';
+    const t = restNextInfo.targetData ? restNextInfo.targetData() : null;
+    let txt = `Siguiente: ${restNextInfo.name}, serie ${restNextInfo.setNum}`;
+    if(t) txt += ` · ${t.kg > 0 ? String(t.kg).replace('.', ',') + ' kg' : 'peso corporal'}${t.reps ? ' × ' + t.reps : ''}`;
+    return txt;
+  }
+
+  function notifyIntervalPhase(alert){
+    const cur = intervalList[intervalIdx];
+    if(!cur) return;
+    const title = intervalPaused ? `⏸ ${cur.label} (en pausa)` : `🏃 ${cur.label} hasta las ${clockTime(intervalEndTime)}`;
+    const next = intervalList[intervalIdx + 1];
+    const body = [cur.speed ? `Velocidad: ${cur.speed}` : '', next ? `Siguiente: ${next.label}` : 'Última fase'].filter(Boolean).join(' · ');
+    timerNotify(title, body, alert);
+  }
+
+  // ============ INSTALAR LA APP ============
+  // Instalada, la app tiene su propio icono y ventana: una llamada o consultar algo en Chrome ya no
+  // la cierran ni la sustituyen, y se vuelve a ella desde la lista de apps recientes.
+  let deferredInstallPrompt = null;
+  function isInstalledApp(){
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  }
+  function updateInstallButton(){
+    const btn = document.getElementById('installAppBtn');
+    if(btn) btn.hidden = isInstalledApp();
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    showToast('App instalada: ábrela desde su icono en la pantalla de inicio.');
+  });
+  async function installApp(){
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      try{ await deferredInstallPrompt.userChoice; }catch(e){}
+      deferredInstallPrompt = null;
+      updateInstallButton();
+      return;
+    }
+    showToast('En Chrome: menú ⋮ (arriba a la derecha) → «Añadir a pantalla de inicio» → «Instalar».');
+  }
+
+  // ============ DUDAS AL EQUIPO DURANTE LA SESIÓN ============
+  // Copia al portapapeles dónde estás de la sesión y abre el proyecto de Claude, para pegarlo y preguntar.
+  // El enlace se guarda solo en este móvil (el repositorio de la app es público).
+  const DUDAS_URL_KEY = 'senseicfg_dudas_url';
+  function dudasUrl(){ try{ return localStorage.getItem(DUDAS_URL_KEY) || ''; }catch(e){ return ''; } }
+
+  function dudasContext(){
+    const title = document.getElementById('trainingPageTitle').textContent.trim();
+    const fecha = dateForWeekday(selectedWeekday).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'numeric' });
+    let where = '';
+    const restOn = document.getElementById('restBar').classList.contains('show') && !restFinished;
+    const intOn = document.getElementById('intervalOverlay').classList.contains('show') && intervalList[intervalIdx];
+    if(intOn){
+      const cur = intervalList[intervalIdx];
+      where = `Running: ${cur.label}${cur.speed ? ' a ' + cur.speed : ''}`;
+    } else if(restOn){
+      where = `Descansando tras ${restLabel}. ${restNotifyBody()}`;
+    } else if(document.getElementById('smOverlay').classList.contains('show')){
+      const cur = smCurrent();
+      if(cur){
+        const idx = cur.row ? cur.rows.indexOf(cur.row) : -1;
+        where = `En ${smExName(cur.exDiv)}${idx >= 0 ? `, serie ${idx + 1} de ${cur.rows.length}` : ''}`;
+      }
+    }
+    return `[Sesión ${fecha}${title ? ' · ' + title : ''}]${where ? '\n' + where : ''}\nDuda: `;
+  }
+
+  async function askTeam(){
+    const url = dudasUrl();
+    if(!url){
+      openImport();
+      setTimeout(() => {
+        const inp = document.getElementById('dudasUrlInput');
+        if(inp){ inp.scrollIntoView({ block: 'center' }); inp.focus(); }
+      }, 100);
+      showToast('Pega primero aquí el enlace de tu proyecto de Claude (solo una vez).');
+      return;
+    }
+    let copied = false;
+    try{ await navigator.clipboard.writeText(dudasContext()); copied = true; }catch(e){}
+    window.open(url, '_blank', 'noopener');
+    if(copied) showToast('Copiado dónde vas de la sesión: pégalo en Claude y escribe tu duda.');
+  }
+
+  function saveDudasUrl(){
+    const v = document.getElementById('dudasUrlInput').value.trim();
+    const status = document.getElementById('dudasStatus');
+    if(v && !/^https:\/\//.test(v)){ status.textContent = 'Tiene que empezar por https://'; return; }
+    try{ v ? localStorage.setItem(DUDAS_URL_KEY, v) : localStorage.removeItem(DUDAS_URL_KEY); }catch(e){}
+    status.textContent = v ? '✓ Guardado. El botón 💬 abrirá este enlace.' : 'Enlace quitado.';
   }
 
   if ('serviceWorker' in navigator) {
@@ -3852,8 +4145,9 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v62'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v63'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
+  updateInstallButton();
 
   loadWeek();
   loadNutrition();
