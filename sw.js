@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sensei-v62';
+const CACHE_NAME = 'sensei-v63';
 const SHELL_ASSETS = [
   './index.html',
   './manifest.json',
@@ -78,6 +78,19 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => cached);
+    })
+  );
+});
+
+// Al tocar la notificación del crono se vuelve a la app (o se abre si Android la había cerrado;
+// en ese caso el crono se recupera solo desde lo guardado en el móvil).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const own = list.find((c) => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
+      if (own) return own.focus();
+      return self.clients.openWindow('./index.html');
     })
   );
 });
