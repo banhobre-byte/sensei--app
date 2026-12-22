@@ -208,13 +208,18 @@
     display:none; align-items:flex-end; justify-content:center;}
   .modal-overlay.show{display:flex;}
   .modal-card{background:var(--bg-card); border:1px solid var(--line); border-radius:16px 16px 0 0;
-    width:100%; max-width:520px; padding:18px 16px 24px; max-height:80vh; display:flex; flex-direction:column;}
+    width:100%; max-width:520px; padding:18px 16px calc(24px + env(safe-area-inset-bottom)); max-height:80vh; display:flex; flex-direction:column;
+    overflow-y:auto; overscroll-behavior:contain;}
+  .modal-card > *{flex-shrink:0;}
   .modal-title{font-size:16px; font-weight:800; color:var(--gold); margin-bottom:10px;
     text-transform:uppercase; letter-spacing:1px;}
   .modal-textarea{background:var(--bg-card-2); border:1px solid var(--line); border-radius:10px;
     color:var(--text); font-size:12.5px; font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
     padding:12px; width:100%; flex:1; min-height:220px; resize:none; line-height:1.6;}
   .modal-actions{display:flex; gap:10px; margin-top:14px;}
+  /* Fichas largas: los botones quedan siempre a la vista mientras se desplaza el formulario */
+  .modal-actions.fija{position:sticky; bottom:calc(-24px - env(safe-area-inset-bottom)); z-index:1;
+    background:var(--bg-card); padding:10px 0 calc(14px + env(safe-area-inset-bottom));}
   .modal-btn{flex:1; padding:13px; border-radius:10px; border:none; font-size:13.5px; font-weight:700;
     text-transform:uppercase; letter-spacing:.5px;}
   .modal-btn.copy{background:var(--gold); color:#0d0d0d;}
@@ -693,7 +698,7 @@
       <div class="ci-result-just" id="ciResultJust"></div>
     </div>
 
-    <div class="modal-actions">
+    <div class="modal-actions fija">
       <button class="modal-btn close" onclick="closeCheckin()">Cerrar</button>
       <button class="modal-btn copy" onclick="calcCheckin()">Calcular</button>
     </div>
@@ -782,7 +787,7 @@
       <input type="text" id="rlNotas" placeholder="opcional">
     </div>
 
-    <div class="modal-actions">
+    <div class="modal-actions fija">
       <button class="modal-btn close" onclick="closeRunningLogForm()">Ahora no</button>
       <button class="modal-btn copy" onclick="saveRunningLog()">Guardar</button>
     </div>
@@ -1934,6 +1939,7 @@
     renderCheckinHistory();
     renderHoy();
     queueDaySync(iso);
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   // ---- intervals.icu: FC en reposo y sueño (RingConn vía Health Sync) y TSB (carreras del Suunto) ----
@@ -3481,6 +3487,7 @@
     ciMsg.style.color = '';
     renderCheckinHistory();
     document.getElementById('checkinModal').classList.add('show');
+    document.querySelector('#checkinModal .modal-card').scrollTop = 0;
   }
 
   function closeCheckin(){
@@ -4145,7 +4152,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v63'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v64'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
