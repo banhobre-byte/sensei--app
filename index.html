@@ -167,7 +167,7 @@
 
   .toast{position:fixed; left:14px; right:14px; bottom:100px; background:#1c1a17;
     border:1px solid var(--gold-dim); color:var(--text); padding:12px 14px; border-radius:10px;
-    font-size:13px; transform:translateY(20px); opacity:0; pointer-events:none; transition:all .25s ease; z-index:20;}
+    font-size:13px; transform:translateY(20px); opacity:0; pointer-events:none; transition:all .25s ease; z-index:50;}
   .toast.show{transform:translateY(0); opacity:1;}
   .loading{padding:40px 0; text-align:center; color:var(--text-dim); font-size:13px;}
 
@@ -409,6 +409,15 @@
   .sm-sec{min-height:48px; border:1px solid var(--line); border-radius:14px; background:var(--bg-card); color:var(--text); font:600 13px -apple-system,'Segoe UI',Roboto,sans-serif; padding:0 6px;}
   .sm-sec:disabled{opacity:.4;}
   .sm-skip{width:100%; color:var(--text-dim);}
+  .ex-skip-tag[hidden]{display:none;}
+  .sm-end{width:100%; border-color:var(--gold-dim); color:var(--gold);}
+  .sm-undo{align-self:flex-start; min-height:44px; padding:0 14px; color:var(--text-dim);}
+  #endModal{z-index:45;} /* por encima de la pantalla de descanso */
+  .end-text{margin:0 0 8px; font-size:14px; line-height:1.45; color:var(--text);}
+  .end-text.dim{font-size:13px; color:var(--text-dim);}
+  .end-actions{display:flex; flex-direction:column; gap:10px; margin-top:10px;}
+  .end-actions .modal-btn{flex:none; min-height:52px; font-size:15px;}
+  .end-actions small{display:block; margin-top:3px; font-size:12px; font-weight:500;}
   .sm-segs span.skip{background:transparent; border:1px dashed var(--gold-dim); height:3px;}
   .ex-skip-tag{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:8px; border:1px dashed var(--gold-dim); font-size:11px; font-weight:600; color:var(--text-dim); vertical-align:middle;}
   .sm-hint{margin:0; text-align:center; font-size:13px; color:var(--text-dim);}
@@ -513,7 +522,7 @@
 </main>
 
 <footer id="footer" style="display:none">
-  <button class="save-btn" onclick="saveSession()">Guardar sesión</button>
+  <button class="save-btn" id="saveBtn" onclick="endSession()">Guardar sesión</button>
   <div class="mock-note">Guarda la sesión en el móvil y, con la sincronización activa, la sube sola a Sensei.</div>
 </footer>
 
@@ -554,6 +563,9 @@
       <p class="sm-crumb" id="smCrumb"></p>
       <div class="sm-segs" id="smSegs" aria-hidden="true"></div>
     </div>
+    <button type="button" class="sm-icon-btn" onclick="openEndModal()" aria-label="Pausar o finalizar sesión" title="Pausar o finalizar">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg>
+    </button>
     <button type="button" class="sm-icon-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo" title="Duda al equipo">💬</button>
   </div>
   <div class="sm-body" id="smBody"></div>
@@ -576,6 +588,7 @@
     <button class="rest-adj-btn" onclick="adjustRest(15)">+15</button>
   </div>
   <button class="rest-reset-btn" onclick="resetRest()">↺ Reiniciar</button>
+  <button class="rest-reset-btn" style="margin-top:12px;" onclick="openEndModal()">Pausar o finalizar sesión</button>
   <div class="rest-next2" id="restNext"></div>
 </div>
 
@@ -611,9 +624,21 @@
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="modal-card">
+    <div class="modal-title" id="endTitle">¿Pausar o finalizar?</div>
+    <div id="endInfo"></div>
+    <div class="end-actions">
+      <button type="button" class="modal-btn copy" onclick="pauseSession()">⏸ Pausar<small>Sigues luego por donde ibas</small></button>
+      <button type="button" class="modal-btn close" onclick="finishSession()">🏁 Finalizar<small>Lo que falta queda como no hecho</small></button>
+      <button type="button" class="modal-btn close" onclick="closeEndModal()">Seguir entrenando</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="summaryModal">
   <div class="modal-card">
-    <div class="modal-title">Resumen de la sesión</div>
+    <div class="modal-title" id="summaryTitle">Resumen de la sesión</div>
     <textarea class="modal-textarea" id="summaryText" readonly></textarea>
     <div class="modal-actions">
       <button class="modal-btn close" onclick="closeSummary()">Cerrar</button>
@@ -1200,6 +1225,11 @@
       saved = JSON.parse(raw);
     }catch(e){ return day; }
 
+    // Se trabaja sobre una copia: si se escribiera en el plan en memoria, una serie quitada
+    // reaparecería al repintar el día.
+    day = Object.assign({}, day, {
+      exercises: day.exercises.map(ex => Object.assign({}, ex, { sets: (ex.sets || []).map(s => Object.assign({}, s)) }))
+    });
     day.exercises.forEach((ex) => {
       // Se busca por nombre de ejercicio, no por posición — si el plan cambia de orden o
       // de número de ejercicios durante la semana, esto evita que los datos guardados
@@ -1211,7 +1241,9 @@
         if(!savedSet) return;
         if(savedSet.kg !== undefined && savedSet.kg !== '') s.kg = savedSet.kg;
         if(savedSet.reps !== undefined && savedSet.reps !== '') s.reps = savedSet.reps;
-        if(savedSet.rir !== undefined) s.rir = savedSet.rir;
+        // El selector guarda "RIR 2" o "—"; el plan usa "2" o "-". Sin esta conversión, el RIR se perdía al reabrir.
+        if(savedSet.rir !== undefined) s.rir = savedSet.rir === '—' ? '-' : String(savedSet.rir).replace('RIR ', '');
+        if(savedSet.rest) s.restTaken = savedSet.rest;
         if(savedSet.done) s.done = true;
       });
     });
@@ -1234,12 +1266,14 @@
           const done = row.querySelector('.check-btn').classList.contains('done');
           if(kg !== '' || reps !== '' || done){
             exData[si] = { kg, reps, rir, done };
+            if(row.dataset.restTaken) exData[si].rest = row.dataset.restTaken;
           }
         });
         if(Object.keys(exData).length) data[exName] = exData;
       });
       localStorage.setItem(progressKey(iso), JSON.stringify(data));
     }catch(e){ /* almacenamiento no disponible, se sigue sin guardado local */ }
+    updateSaveButton();
   }
 
   function renderDay(data, weekday){
@@ -1338,7 +1372,7 @@
         const isDone = (s.reps !== undefined && s.reps !== '') || s.done;
         // línea de comparación viva: solo aparece una vez Fernando escribe su dato de hoy (evita repetir "anterior: X" 4 veces sin aportar nada nuevo)
         const cmp = (s.reps !== undefined && s.reps !== '') ? computeSetCompareText(prevSet, s.kg, s.reps) : { text: '', cls: 'set-compare' };
-        html += `<div class="set-row" data-prev-kg="${prevSet ? (prevSet.kg||'') : ''}" data-prev-reps="${prevSet ? (prevSet.reps||'') : ''}">
+        html += `<div class="set-row" data-prev-kg="${prevSet ? (prevSet.kg||'') : ''}" data-prev-reps="${prevSet ? (prevSet.reps||'') : ''}"${s.restTaken ? ` data-rest-taken="${s.restTaken}"` : ''}>
           <span class="set-label">${si+1}</span>
           <input type="number" ${kgVal} oninput="saveProgress(); updateSetCompare(this)">
           <input type="text" inputmode="numeric" ${repsVal} oninput="saveProgress(); updateSetCompare(this)">
@@ -1360,6 +1394,7 @@
 
     main.innerHTML = html;
     footer.style.display = 'block';
+    updateSaveButton();
     smRender(); // si el modo sesión está abierto, se repinta sobre las casillas nuevas
   }
 
@@ -1402,6 +1437,7 @@
     }
     saveProgress();
     if(willBeDone){
+      setSessionState(isoForWeekday(selectedWeekday), 'active'); // marcar una serie reanuda una sesión pausada o finalizada
       const exDiv = btn.closest('.exercise');
       const restSec = parseInt(exDiv.dataset.rest || '90', 10);
       const name = exDiv.querySelector('.ex-name').textContent;
@@ -1763,10 +1799,90 @@
     if(lines.length === 2){
       lines.push('(sin series registradas todavía)');
     }
+    const status = (loadSessionState(isoForWeekday(selectedWeekday)) || {}).status;
+    const left = sessionProgress().left;
+    if(left.length && status === 'paused') lines.push('', `Sesión en pausa. Queda: ${left.join(', ')}`);
+    if(left.length && status === 'finished') lines.push('', `Sesión finalizada. Sin hacer: ${left.join(', ')}`);
     return lines.join('\n');
   }
 
+  // ---- Pausar o finalizar en cualquier momento ----
+  // Estado de la sesión por día: 'active' (hay series marcadas), 'paused' o 'finished'.
+  // Las series siguen guardándose en progressKey; aquí solo va en qué punto quedó la sesión.
+  function sessionKey(iso){ return `sensei_session_${iso}`; }
+  function loadSessionState(iso){
+    try{ return JSON.parse(localStorage.getItem(sessionKey(iso))); }catch(e){ return null; }
+  }
+  function setSessionState(iso, status){
+    const p = sessionProgress();
+    try{
+      localStorage.setItem(sessionKey(iso), JSON.stringify({ status, at: Date.now(), done: p.done, total: p.total, left: p.left }));
+    }catch(e){ /* almacenamiento no disponible */ }
+  }
+
+  // Cuenta lo mismo que se registra: series con repeticiones
+  function sessionProgress(){
+    const p = { total: 0, done: 0, sets: 0, left: [], pending: false, noReps: 0 };
+    smExercises().forEach(exDiv => {
+      const rows = smRows(exDiv);
+      const withReps = rows.filter(r => r.querySelectorAll('input')[1].value.trim() !== '').length;
+      p.total++;
+      p.sets += withReps;
+      p.noReps += rows.filter(r => smIsDone(r) && r.querySelectorAll('input')[1].value.trim() === '').length;
+      if(smPendingRow(exDiv)) p.pending = true;
+      if(rows.every(smIsDone)) p.done++;
+      else p.left.push(withReps ? `${smExName(exDiv)} (${withReps} de ${rows.length} series)` : smExName(exDiv));
+    });
+    return p;
+  }
+
+  function updateSaveButton(){
+    const btn = document.getElementById('saveBtn');
+    if(btn) btn.textContent = asksHowToEnd() ? 'Pausar o finalizar sesión' : 'Guardar sesión';
+  }
+
+  // Solo se pregunta si es la sesión de hoy, queda algo por hacer y no se había finalizado ya
+  function asksHowToEnd(){
+    const iso = isoForWeekday(selectedWeekday);
+    return iso === todayISO() && sessionProgress().pending && (loadSessionState(iso) || {}).status !== 'finished';
+  }
+
+  function endSession(){
+    if(asksHowToEnd()){ openEndModal(); return; }
+    if(isoForWeekday(selectedWeekday) === todayISO()) finishSession();
+    else saveSession(); // corregir un día pasado no cambia su estado
+  }
+
+  function openEndModal(){
+    const p = sessionProgress();
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    let html = `<p class="end-text">Llevas <b>${p.done} de ${plural(p.total, 'ejercicio', 'ejercicios')}</b> y ${plural(p.sets, 'serie', 'series')}. Solo se guarda eso.</p>`;
+    if(p.left.length) html += `<p class="end-text dim">Falta: ${escapeHtml(p.left.join(', '))}.</p>`;
+    if(p.noReps) html += `<p class="end-text dim">⚠️ ${plural(p.noReps, 'serie marcada', 'series marcadas')} sin repeticiones: no se ${p.noReps === 1 ? 'registra' : 'registran'} si no las escribes.</p>`;
+    document.getElementById('endInfo').innerHTML = html;
+    document.getElementById('toast').classList.remove('show'); // que no tape los botones
+    document.getElementById('endModal').classList.add('show');
+  }
+  function closeEndModal(){ document.getElementById('endModal').classList.remove('show'); }
+
+  // Cierra lo que esté en marcha sin tocar las series ya escritas
+  function leaveSession(status){
+    closeEndModal();
+    if(document.getElementById('restBar').classList.contains('show')) cancelRestTimer();
+    smClose();
+    lastSetDoneAt = null; // la pausa no cuenta como descanso entre series
+    saveProgress();
+    setSessionState(isoForWeekday(selectedWeekday), status);
+    updateSaveButton();
+    saveSession();
+    renderHoy();
+  }
+  function pauseSession(){ leaveSession('paused'); }
+  function finishSession(){ leaveSession('finished'); }
+
   function saveSession(){
+    const status = (loadSessionState(isoForWeekday(selectedWeekday)) || {}).status;
+    document.getElementById('summaryTitle').textContent = status === 'paused' ? 'Sesión en pausa' : 'Resumen de la sesión';
     const summary = buildSummary();
     logStrengthHistory();
     queueDaySync(isoForWeekday(selectedWeekday));
@@ -2249,7 +2365,8 @@
     });
     let lines = '';
     if(prev.length) lines += `<p>La última vez: <b>${escapeHtml(prev.join(' · '))}</b></p>`;
-    if(hechas.length) lines += `<p>Hoy: <b class="ok">${escapeHtml(hechas.join(' · '))}</b></p>`;
+    if(hechas.length) lines += `<p>Hoy: <b class="ok">${escapeHtml(hechas.join(' · '))}</b></p>
+      <button type="button" class="sm-sec sm-undo" onclick="smUndo()">Quitar la última serie</button>`;
 
     if(row){
       const idx = rows.indexOf(row);
@@ -2293,6 +2410,7 @@
           <button type="button" class="sm-sec" onclick="smGo(1)" ${smExIndex === exs.length - 1 ? 'disabled' : ''}>Siguiente ›</button>
         </div>
         <button type="button" class="sm-sec sm-skip" onclick="smSkip()">${hechas.length ? 'Dejar aquí este ejercicio (no registra el resto)' : 'Saltar ejercicio (no se registra)'}</button>
+        <button type="button" class="sm-sec sm-end" onclick="openEndModal()">Pausar o finalizar sesión</button>
         <p class="sm-hint">Al marcarla, el descanso arranca solo.</p>
       </div>`;
     } else {
@@ -2307,7 +2425,8 @@
         ${isSkipped ? `<button type="button" class="sm-sec sm-skip" onclick="smUnskip()">Recuperar este ejercicio</button>` : ''}
         ${allDone
           ? `<button type="button" class="sm-done" onclick="smFinish()">Guardar sesión</button>`
-          : `<button type="button" class="sm-done" onclick="smJump(${nextPending})">Siguiente ejercicio</button>`}
+          : `<button type="button" class="sm-done" onclick="smJump(${nextPending})">Siguiente ejercicio</button>
+        <button type="button" class="sm-sec sm-end" onclick="openEndModal()">Pausar o finalizar sesión</button>`}
         <div class="sm-row">
           <button type="button" class="sm-sec" onclick="smGo(-1)" ${smExIndex === 0 ? 'disabled' : ''}>‹ Anterior</button>
           <button type="button" class="sm-sec" onclick="smClose()">Ver la lista</button>
@@ -2365,6 +2484,24 @@
     smRender();
   }
 
+  // Quita la última serie marcada del ejercicio en pantalla (p. ej. si se marcó sin haberla hecho)
+  function smUndo(){
+    const cur = smCurrent();
+    if(!cur) return;
+    const row = cur.rows.filter(smIsDone).pop();
+    if(!row) return;
+    const reps = row.querySelectorAll('input')[1];
+    reps.value = '';
+    row.querySelector('.check-btn').classList.remove('done');
+    delete row.dataset.restTaken;
+    lastSetDoneAt = null;
+    updateSetCompare(reps);
+    saveProgress();
+    setSessionState(isoForWeekday(selectedWeekday), 'active');
+    showToast('Serie quitada: no se registra.');
+    smRender();
+  }
+
   function smRestPause(){
     const cur = smCurrent();
     if(!cur || !cur.row || smRpTimer) return;
@@ -2406,8 +2543,7 @@
   function smJump(i){ if(i >= 0){ smExIndex = i; smRender(); document.getElementById('smOverlay').scrollTop = 0; } }
 
   function smFinish(){
-    smClose();
-    saveSession();
+    endSession();
   }
 
   // ============ PORTADA «HOY» ============
@@ -2474,7 +2610,13 @@
     sMeta.textContent = partes.join(' · ');
     renderHoyList(day, exs, isRest, sDetail);
     const done = loadHistory().some(h => h.date === iso);
-    if(done){
+    const st = loadSessionState(iso);
+    const open = !!st && st.status !== 'finished';
+    if(open){
+      sWarn.hidden = false;
+      sWarn.style.color = '';
+      sWarn.textContent = `${st.status === 'paused' ? `En pausa desde las ${new Date(st.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Sesión a medias'} · ${st.done} de ${st.total} ejercicios hechos.`;
+    } else if(done){
       sWarn.hidden = false;
       sWarn.style.color = '#8fc98f';
       sWarn.textContent = 'Sesión registrada hoy.';
@@ -2486,7 +2628,7 @@
     } else {
       sWarn.hidden = true;
     }
-    btn.textContent = done ? 'Ver la sesión' : (isRest ? 'Ver el día' : 'Empezar sesión');
+    btn.textContent = open ? 'Continuar sesión' : done ? 'Ver la sesión' : (isRest ? 'Ver el día' : 'Empezar sesión');
     renderHoyGoals();
   }
 
@@ -2590,7 +2732,9 @@
       renderDay(weekDataGlobal, selectedWeekday);
       const day = todayPlan();
       const pendiente = smExercises().some(e => smPendingRow(e));
-      if(day && day.type === 'fuerza' && pendiente) smOpen();
+      const status = (loadSessionState(todayISO()) || {}).status;
+      if(status === 'paused' || status === 'active') smOpen();
+      else if(day && day.type === 'fuerza' && pendiente && status !== 'finished') smOpen();
     }
   }
 
@@ -2697,6 +2841,11 @@
     if(day && day.title) doc.session = day.title;
     if(strength.length) doc.strength = strength;
     if(running.length) doc.running = running;
+    const st = loadSessionState(iso);
+    if(strength.length && st && st.status !== 'active'){
+      doc.status = st.status; // 'paused' o 'finished'
+      if(st.left && st.left.length) doc.notDone = st.left;
+    }
     const ci = loadCheckin(iso);
     if(ci) doc.checkin = ci;
     return (strength.length || running.length || ci) ? doc : null;
@@ -4152,7 +4301,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v64'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v65'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
