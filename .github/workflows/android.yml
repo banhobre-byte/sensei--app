@@ -8,13 +8,18 @@ on:
     paths:
       - 'android-app/**'
       - '.github/workflows/android.yml'
+  # En una pull request solo se comprueba que compila y pasa las pruebas; no firma ni publica nada
+  pull_request:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: apk
+  group: apk-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +46,18 @@ jobs:
           npm ci --no-audit --no-fund
           npx cap sync android
 
+      - name: Comprobar
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log" || {
+            grep -E "error:|FAILED|What went wrong|^> |AssertionError" "$RUNNER_TEMP/gradle.log" | head -9 | sed 's/^/::error::/'
+            exit 1
+          }
+
       - name: Clave de firma
+        if: github.event_name != 'pull_request'
         env:
           SENSEI_SIGNING: ${{ secrets.SENSEI_SIGNING }}
         run: |
@@ -55,6 +71,7 @@ jobs:
           echo "SENSEI_KEYSTORE_PASSWORD=${SENSEI_SIGNING%%:*}" >> "$GITHUB_ENV"
 
       - name: Construir APK
+        if: github.event_name != 'pull_request'
         env:
           SENSEI_VERSION_CODE: ${{ github.run_number }}
         working-directory: android-app/android
@@ -64,6 +81,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Sensei.apk"
 
       - name: Publicar
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

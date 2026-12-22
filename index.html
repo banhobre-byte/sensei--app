@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // En la app Android es el sistema quien deja sitio a la barra de estado y a la de navegación
+  if(window.Capacitor) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1';
+</script>
 <meta name="theme-color" content="#0d0d0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1664,6 +1668,7 @@
     requestWakeLock();
     askNotificationPermission();
     if(crossing && !resumeEnd) speak(`Siguiente: ${nextInfo.name}`);
+    syncRestSound();
     saveRestState();
     tickRest();
     restInterval = setInterval(tickRest, 1000);
@@ -1677,7 +1682,8 @@
     const remaining = Math.ceil((restEndTime - Date.now()) / 1000);
     updateRestDisplay(remaining);
     renderRestTarget(); // por si cambias el peso durante el descanso
-    if(remaining > 0 && remaining <= 5 && !restSpoken.has(remaining)){
+    if(androidSound && remaining > 0 && restEndSpeech() !== restAndroidSpeech) syncRestSound();
+    if(!androidSound && remaining > 0 && remaining <= 5 && !restSpoken.has(remaining)){
       restSpoken.add(remaining);
       speak(String(remaining));
     }
@@ -1687,23 +1693,38 @@
     }
   }
 
+  function restEndSpeech(){
+    const target = restNextInfo && restNextInfo.target ? restNextInfo.target() : '';
+    return restNextInfo
+      ? `${restNextInfo.name}, serie ${restNextInfo.setNum}${target ? `. ${target}` : ''}`
+      : 'Descanso terminado.';
+  }
+
+  // En la app Android, la alarma y la voz del final del descanso las da el servicio
+  let restAndroidSpeech = null;
+  function syncRestSound(){
+    if(!androidSound || restFinished) return;
+    restAndroidSpeech = restEndSpeech();
+    setAndroidSound([{ titulo: 'Descanso', voz: '', fin: Math.round(restEndTime), metronomo: false }], restAndroidSpeech);
+  }
+
   function finishRest(){
     restFinished = true;
     clearTimerState();
-    beep();
-    if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
     // El objetivo se lee al terminar (no al empezar el descanso) para recoger un peso cambiado durante la pausa
-    const target = restNextInfo && restNextInfo.target ? restNextInfo.target() : '';
-    const msg = restNextInfo
-      ? `${restNextInfo.name}, serie ${restNextInfo.setNum}${target ? `. ${target}` : ''}`
-      : 'Descanso terminado.';
-    setTimeout(() => speak(msg), 500);
+    const msg = restEndSpeech();
+    if(!androidSound){
+      beep();
+      if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
+      setTimeout(() => speak(msg), 500);
+    }
     if(document.visibilityState !== 'visible') timerNotify('⏱ Descanso terminado', msg, true);
     setTimeout(() => { document.getElementById('restBar').classList.remove('show'); releaseWakeLock(); }, 2200);
   }
 
   function adjustRest(delta){
     restEndTime += delta * 1000;
+    syncRestSound();
     const remaining = Math.ceil((restEndTime - Date.now()) / 1000);
     restSpoken.forEach(n => { if(n > remaining) restSpoken.delete(n); });
     updateRestDisplay(remaining);
@@ -1712,6 +1733,7 @@
 
   function resetRest(){
     restEndTime = Date.now() + restOriginalSeconds * 1000;
+    syncRestSound();
     restSpoken = new Set();
     updateRestDisplay(restOriginalSeconds);
     saveRestState();
@@ -1726,7 +1748,29 @@
     timeEl.classList.toggle('low', r <= 5 && r > 0);
   }
 
+  // ---- App Android ----
+  // Dentro de la app instalable, el sonido lo lleva un servicio de Android que sigue con otra app en pantalla
+  // (android-app/, plugin SenseiSonido). En el navegador, androidApp es false y todo va como siempre.
+  const androidApp = !!(window.Capacitor && (window.Capacitor.PluginHeaders || []).some(h => h.name === 'SenseiSonido'));
+  let androidSound = androidApp; // pasa a false si Android no deja empezar el servicio: suena la web
+
+  function android(method, options){ return window.Capacitor.nativePromise('SenseiSonido', method, options || {}); }
+
+  function setAndroidSound(fases, vozFinal){
+    android('poner', { fases, pasos: metro.bpm, volumen: metroLevel(), vozFinal }).catch(() => {
+      androidSound = false;
+      syncRunSound();
+    });
+  }
+  function stopAndroidSound(){ if(androidApp) android('parar').catch(() => {}); }
+
+  function hush(){
+    if(androidApp) android('callar').catch(() => {});
+    else if('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+
   function speak(text){
+    if(androidApp){ android('decir', { texto: text }).catch(() => {}); return; }
     try{
       if(!('speechSynthesis' in window)) return;
       speechSynthesis.cancel(); // evita que se amontonen frases
@@ -1740,8 +1784,9 @@
   function cancelRestTimer(){
     clearInterval(restInterval);
     restFinished = true;
+    stopAndroidSound();
     clearTimerState();
-    if('speechSynthesis' in window) speechSynthesis.cancel();
+    hush();
     document.getElementById('restBar').classList.remove('show');
     releaseWakeLock();
   }
@@ -1753,6 +1798,7 @@
   let wakeLockSentinel = null;
 
   async function requestWakeLock(){
+    if(androidApp){ android('pantalla', { encendida: true }).catch(() => {}); return; }
     try{
       if('wakeLock' in navigator){
         wakeLockSentinel = await navigator.wakeLock.request('screen');
@@ -1761,6 +1807,7 @@
   }
 
   function releaseWakeLock(){
+    if(androidApp){ android('pantalla', { encendida: false }).catch(() => {}); return; }
     if(wakeLockSentinel){
       wakeLockSentinel.release().catch(() => {});
       wakeLockSentinel = null;
@@ -2221,7 +2268,9 @@
     const nHist = loadHistory().length;
     const t = document.getElementById('toast');
     let fileOk = false;
-    try{
+    if(androidApp){
+      try{ await android('guardarArchivo', { nombre: `sensei-backup-${todayISO()}.json`, texto: json }); fileOk = true; }catch(e){}
+    } else try{
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3994,7 +4043,9 @@
     return list;
   }
 
-  function announceInterval(cur){
+  function announceInterval(cur){ speak(intervalSpeech(cur)); }
+
+  function intervalSpeech(cur){
     // "Trote 10 minutos a 7.0 kilómetros hora, ronda 1 de 6"
     const mins = Math.floor(cur.sec / 60);
     const secs = cur.sec % 60;
@@ -4002,7 +4053,7 @@
     if(mins) parts.push(`${mins} ${mins === 1 ? 'minuto' : 'minutos'}`);
     if(secs) parts.push(`${secs} segundos`);
     const vel = (cur.speed || '').replace(/km\/h/gi, 'kilómetros hora').replace(/-/g, ' a ');
-    speak(`${cur.fase} ${parts.join(' y ')}${vel ? ' a ' + vel : ''}${cur.ronda ? `, ronda ${cur.ronda} de ${cur.totalRondas}` : ''}`);
+    return `${cur.fase} ${parts.join(' y ')}${vel ? ' a ' + vel : ''}${cur.ronda ? `, ronda ${cur.ronda} de ${cur.totalRondas}` : ''}`;
   }
 
   function isRunPhase(cur){ return !!cur && /trote|carrera|correr/i.test(cur.fase || ''); }
@@ -4080,6 +4131,15 @@
     try{
       stopRunSound();
       const inRun = intervalActive() && !intervalPaused;
+      if(androidSound && !metroPreview){
+        if(!inRun){ stopAndroidSound(); return; }
+        let fin = intervalEndTime;
+        setAndroidSound(intervalList.slice(intervalIdx).map((iv, i) => {
+          if(i) fin += iv.sec * 1000;
+          return { titulo: iv.label, voz: intervalSpeech(iv), fin: Math.round(fin), metronomo: metro.on && (metro.when === 'siempre' || isRunPhase(iv)) };
+        }), runEndSpeech());
+        return;
+      }
       if(!inRun && !metroPreview) return;
       const ctx = audioCtx();
       if(!ctx) return;
@@ -4124,13 +4184,13 @@
   // Una llamada puede suspender el audio: si su reloj se separa del real, se reprograma
   function checkRunSound(){
     const ctx = window._senseiAudioCtx;
-    if(!ctx || intervalPaused) return;
+    if(!ctx || intervalPaused || androidSound) return;
     if(ctx.state !== 'running' || !runSound || Math.abs(Date.now() / 1000 - ctx.currentTime - runSound.offset) > 0.25) syncRunSound();
   }
 
   function updateSoundButton(){
     const ctx = window._senseiAudioCtx;
-    document.getElementById('intSoundBtn').classList.toggle('show', intervalActive() && !intervalPaused && !!ctx && ctx.state !== 'running');
+    document.getElementById('intSoundBtn').classList.toggle('show', intervalActive() && !intervalPaused && !androidSound && !!ctx && ctx.state !== 'running');
   }
 
   // Cualquier toque durante la carrera reactiva el sonido si el navegador lo tenía bloqueado
@@ -4225,7 +4285,8 @@
     intervalEndTime = startMs + cur.sec * 1000;
     intervalSpoken = new Set();
     showIntervalPhase(cur);
-    setTimeout(() => { if(intervalList[intervalIdx] === cur && !intervalPaused) announceInterval(cur); }, voiceDelay);
+    // Los cambios automáticos (con espera) los anuncia el servicio en la app Android
+    if(!(androidSound && voiceDelay)) setTimeout(() => { if(intervalList[intervalIdx] === cur && !intervalPaused) announceInterval(cur); }, voiceDelay);
     saveIntervalState();
     if(document.visibilityState !== 'visible') notifyIntervalPhase(true);
   }
@@ -4255,15 +4316,15 @@
       if(idx < intervalList.length) end += intervalList[idx].sec * 1000;
     }
     if(idx !== intervalIdx){
-      if(navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
-      if(idx >= intervalList.length){ finishIntervalSession(); return; }
+      if(!androidSound && navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+      if(idx >= intervalList.length){ finishIntervalSession(true); return; }
       // La alarma ya está programada en el audio; la voz espera a que termine
       enterPhase(idx, end - intervalList[idx].sec * 1000, 900);
     }
     checkRunSound();
     updateIntervalDisplay();
     const remaining = intervalRemaining();
-    if(remaining > 0 && remaining <= 3 && !intervalSpoken.has(remaining)){
+    if(!androidSound && remaining > 0 && remaining <= 3 && !intervalSpoken.has(remaining)){
       intervalSpoken.add(remaining);
       speak(String(remaining));
     }
@@ -4274,7 +4335,7 @@
     if(!intervalPaused){
       intervalPauseStart = Date.now();
       intervalPaused = true;
-      if('speechSynthesis' in window) speechSynthesis.cancel();
+      hush();
     }else{
       intervalEndTime += (Date.now() - intervalPauseStart);
       intervalPaused = false;
@@ -4305,7 +4366,7 @@
 
   function skipInterval(){
     if(!intervalActive()) return;
-    if('speechSynthesis' in window) speechSynthesis.cancel();
+    hush();
     trimCurrentPhase();
     if(intervalIdx + 1 >= intervalList.length){ finishIntervalSession(); return; }
     enterPhase(intervalIdx + 1, intervalNow());
@@ -4365,7 +4426,14 @@
   let lastRunningEntry = null;
   let lastSessionDurationMin = 0;
 
-  function finishIntervalSession(){
+  function runEndSpeech(){
+    return `Sesión terminada. ${computeSessionDistanceKm(intervalList).toFixed(1)} kilómetros recorridos. Buen trabajo.`;
+  }
+
+  // porTiempo: ha llegado sola al final (en la app Android, el servicio ya da la alarma y la voz)
+  function finishIntervalSession(porTiempo){
+    const yaAvisado = androidSound && porTiempo;
+    if(!yaAvisado) stopAndroidSound();
     clearInterval(intervalHandle);
     clearTimerState();
     intervalIdx = intervalList.length;
@@ -4396,8 +4464,8 @@
     document.getElementById('intTime').classList.remove('low');
     document.getElementById('intSpeed').textContent = `${lastSessionDurationMin} minutos`;
     document.getElementById('intNext').innerHTML = `${cmp ? `<div>${cmp}</div>` : ''}<button class="rc-start-btn" style="margin-top:14px;" onclick="closeIntervalAndLog()">📝 Completar datos de la sesión</button>`;
-    speak(`Sesión terminada. ${distanceKm.toFixed(1)} kilómetros recorridos. Buen trabajo.`);
-    if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
+    if(!yaAvisado) speak(runEndSpeech());
+    if(!yaAvisado && navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
     releaseWakeLock();
   }
 
@@ -4412,8 +4480,9 @@
     intervalIdx = -1;
     intervalPaused = false;
     stopRunSound();
+    stopAndroidSound();
     closeExitInterval();
-    if('speechSynthesis' in window) speechSynthesis.cancel();
+    hush();
     document.getElementById('intervalOverlay').classList.remove('show');
     releaseWakeLock();
   }
@@ -4514,7 +4583,7 @@
       }
     }
     openIntervalOverlay();
-    if(!intervalPaused && intervalEndTime <= now){ intervalIdx = intervalList.length; finishIntervalSession(); return; }
+    if(!intervalPaused && intervalEndTime <= now){ intervalIdx = intervalList.length; finishIntervalSession(true); return; }
     const cur = intervalList[intervalIdx];
     showIntervalPhase(cur);
     syncRunSound();
@@ -4525,6 +4594,7 @@
 
   // ---- Notificaciones del crono (solo cuando la app no está en pantalla) ----
   function askNotificationPermission(){
+    if(androidApp){ android('pedirAvisos').catch(() => {}); return; }
     try{
       if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     }catch(e){}
@@ -4578,7 +4648,7 @@
   // la cierran ni la sustituyen, y se vuelve a ella desde la lista de apps recientes.
   let deferredInstallPrompt = null;
   function isInstalledApp(){
-    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    return androidApp || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   }
   function updateInstallButton(){
     const btn = document.getElementById('installAppBtn');
@@ -4663,7 +4733,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v66'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v67'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
