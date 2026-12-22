@@ -309,6 +309,39 @@
     padding:15px; font-size:14.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
     margin-top:6px;}
 
+  /* ---- Pantalla de running y metrónomo ---- */
+  #intervalOverlay{justify-content:flex-start; overflow-y:auto; padding:72px 18px 28px;}
+  #intervalOverlay .rest-time2{margin:10px 0 6px;}
+  #intervalOverlay .rest-next2{margin-top:6px;}
+  #intervalOverlay .rest-controls{margin:18px 0 0; gap:12px;}
+  #intervalOverlay.descanso{background:radial-gradient(circle at 50% 30%, #101c14, #0d0d0d 70%);}
+  #intervalOverlay.descanso .rest-ex-name2{color:#8fc98f;}
+  #intervalOverlay.fin .rest-time2{font-size:64px;}
+  .int-speed{font-size:30px; font-weight:800; color:var(--text); line-height:1.2; min-height:36px;}
+  .int-main-btn{min-width:132px; height:58px; padding:0 18px; border-radius:14px; border:none; background:var(--gold);
+    color:#0d0d0d; font-size:16px; font-weight:800;}
+  .int-bar{width:100%; max-width:380px; height:6px; border-radius:3px; background:var(--line); margin-top:18px; overflow:hidden;}
+  .int-bar i{display:block; height:100%; width:0; background:var(--gold);}
+  .int-total{font-size:13px; color:var(--text-dim); margin-top:8px;}
+  .int-sound{display:none; width:100%; max-width:380px; margin-top:14px; padding:14px; border-radius:12px; border:1px solid var(--gold);
+    background:transparent; color:var(--gold); font-size:15px; font-weight:700;}
+  .int-sound.show{display:block;}
+  .int-exit{display:none; position:fixed; inset:0; z-index:2; background:rgba(0,0,0,.8); align-items:center; justify-content:center; padding:20px;}
+  .int-exit.show{display:flex;}
+  .int-exit .modal-btn{width:100%; margin-top:10px; min-height:50px;}
+  .metro{width:100%; max-width:380px; background:var(--bg-card-2); border:1px solid var(--line); border-radius:14px; padding:14px; text-align:left;}
+  #intervalOverlay .metro{margin-top:18px;}
+  .metro-head{display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; font-weight:700; color:var(--text);}
+  .metro button{border:1px solid var(--line); background:var(--bg-card); color:var(--text); border-radius:10px; min-height:44px; font-size:14px; font-weight:700; padding:0 14px;}
+  .metro button.on{background:var(--gold); border-color:var(--gold); color:#0d0d0d;}
+  .metro-bpm{display:grid; grid-template-columns:52px 52px 1fr 52px 52px; gap:6px; align-items:center; margin-top:12px;}
+  .metro-bpm button{padding:0; min-height:52px; font-size:16px;}
+  .metro-val{text-align:center; font-size:32px; font-weight:800; color:var(--gold); line-height:1;}
+  .metro-val small{display:block; font-size:12px; font-weight:600; color:var(--text-dim); margin-top:3px;}
+  .metro-seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px;}
+  .metro-vol{display:flex; align-items:center; gap:12px; margin-top:12px; font-size:13px; color:var(--text-dim);}
+  .metro-vol input{flex:1; min-width:0; height:32px; accent-color:var(--gold);}
+
   /* ---- Gamificación: comparativas vs sesión anterior y tendencias ---- */
   .ex-compare{font-size:12px; color:var(--gold-dim); padding:0 16px 8px; line-height:1.5;}
   .ex-trend{font-size:11.5px; color:var(--text-dim); padding:0 16px 10px; line-height:1.5;}
@@ -594,18 +627,32 @@
 
 <div class="rest-overlay" id="intervalOverlay">
   <button class="rest-dudas-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo">💬 Duda</button>
-  <button class="rest-close-btn" onclick="cancelIntervalTimer()">✕</button>
-  <div class="rest-sub2">Running</div>
+  <button class="rest-close-btn" onclick="askExitInterval()" aria-label="Salir de la sesión de running">✕</button>
+  <div class="rest-sub2" id="intRound">Running</div>
   <div class="rest-ex-name2" id="intPhase"></div>
   <div class="rest-time2" id="intTime">0:00</div>
-  <div class="rest-next2" id="intSpeed"></div>
-  <div class="rest-controls">
-    <button class="rest-adj-btn" onclick="adjustIntervalTime(-15)">−15</button>
-    <button class="rest-adj-btn" onclick="adjustIntervalTime(15)">+15</button>
+  <div class="int-speed" id="intSpeed"></div>
+  <div class="rest-next2" id="intNext"></div>
+  <div id="intLive" style="display:contents;">
+    <div class="int-bar"><i id="intBar"></i></div>
+    <div class="int-total" id="intTotal"></div>
+    <button class="int-sound" id="intSoundBtn">🔇 Toca aquí para recuperar el sonido</button>
+    <div class="rest-controls">
+      <button class="rest-adj-btn" onclick="adjustIntervalTime(-15)" aria-label="Quitar 15 segundos">−15</button>
+      <button class="int-main-btn" id="intPauseBtn" onclick="toggleIntervalPause()">⏸ Pausar</button>
+      <button class="rest-adj-btn" onclick="adjustIntervalTime(15)" aria-label="Añadir 15 segundos">+15</button>
+    </div>
+    <div class="metro" data-metro="sesion"></div>
+    <button class="rest-reset-btn" style="margin-top:16px;" onclick="skipInterval()">⏭ Saltar fase</button>
   </div>
-  <button class="rest-reset-btn" id="intPauseBtn" onclick="toggleIntervalPause()">⏸ Pausar</button>
-  <button class="rest-reset-btn" style="margin-top:8px;" onclick="skipInterval()">⏭ Saltar fase</button>
-  <div class="rest-next2" id="intNext" style="margin-top:8px;"></div>
+  <div class="int-exit" id="intExit">
+    <div class="modal-card">
+      <div class="modal-title">¿Dejar la carrera aquí?</div>
+      <button class="modal-btn copy" onclick="closeExitInterval()">Seguir corriendo</button>
+      <button class="modal-btn close" onclick="endIntervalEarly()">Terminar y guardar lo hecho</button>
+      <button class="modal-btn close" onclick="cancelIntervalTimer()">Descartar</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="rpModal">
@@ -1294,7 +1341,7 @@
       return;
     }
 
-    day = applySavedProgress(day, iso);
+    day = withRunningPlan(applySavedProgress(day, iso));
 
     pageTitle.textContent = day.title;
     subline.textContent = day.subtitle;
@@ -1725,18 +1772,19 @@
   // con el reloj real por si el navegador ralentizó la pestaña mientras estaba en segundo plano.
   document.addEventListener('visibilitychange', () => {
     const restActive = document.getElementById('restBar').classList.contains('show') && !restFinished;
-    const intervalActive = document.getElementById('intervalOverlay').classList.contains('show') && intervalIdx >= 0 && intervalIdx < intervalList.length;
+    const running = intervalActive();
     if(document.visibilityState !== 'visible'){
       // Al salir de la app (llamada, otra app…) queda una notificación con la hora de fin:
       // tocándola se vuelve al crono. Si Android cierra la app, el crono se recupera al abrirla.
       if(restActive) timerNotify(`⏱ Descanso hasta las ${clockTime(restEndTime)}`, restNotifyBody(), false);
-      else if(intervalActive) notifyIntervalPhase(false);
+      else if(running) notifyIntervalPhase(false);
+      else stopMetroPreview();
       return;
     }
     closeTimerNotifications();
-    if(restActive || intervalActive) requestWakeLock();
+    if(restActive || running) requestWakeLock();
     if(restActive) tickRest();
-    if(intervalActive) tickIntervalClock();
+    if(running) tickIntervalClock();
   });
 
   function beep(){
@@ -2550,8 +2598,8 @@
   function todayPlan(){
     if(!weekDataGlobal) return null;
     const iso = todayISO();
-    if(weekDataGlobal.overrides && weekDataGlobal.overrides[iso]) return weekDataGlobal.overrides[iso];
-    return (weekDataGlobal.days && weekDataGlobal.days[new Date().getDay()]) || null;
+    if(weekDataGlobal.overrides && weekDataGlobal.overrides[iso]) return withRunningPlan(weekDataGlobal.overrides[iso]);
+    return withRunningPlan((weekDataGlobal.days && weekDataGlobal.days[new Date().getDay()]) || null);
   }
 
   function escapeHtml(str){
@@ -3683,17 +3731,92 @@
   }
 
   // ---- Tarjeta de running estructurada ----
-  // Abre Cadence Keeper directamente si está instalada (Android intent), con la ficha de Play Store como respaldo
-  function openCadenceKeeper(){
-    window.open('https://play.google.com/store/apps/details?id=com.cowcowtech.cadencekeeper', '_blank');
+  // Las fases se leen del texto de Sempai («Calentamiento 4' caminar a 5.0 km/h · Trote 10' a 7.0 km/h ·
+  // Caminar 1' a 5.0 km/h (× 6 rondas) · Enfriamiento 3'…»). Si el texto no las trae, no se inventa nada.
+  function parsePhaseTexts(text){
+    const re = /(calentamiento|enfriamiento|trote|carrera|correr|caminar|caminata|andando)\s*:?\s*(\d+(?:[.,]\d+)?)\s*['’′](?:\s*(?:caminar|andando|caminando|trote|trotar|suave))?(?:\s*a\s*(\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?)\s*km\/h)?/gi;
+    const out = [];
+    let m;
+    while((m = re.exec(text))){
+      const mins = parseFloat(m[2].replace(',', '.'));
+      if(!mins) continue;
+      out.push({
+        pos: m.index,
+        fase: m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(),
+        tiempoSeg: Math.round(mins * 60),
+        tiempoLabel: `${String(mins).replace('.', ',')}'`,
+        velocidad: m[3] ? `${m[3].replace(/,/g, '.').replace(/\s/g, '')} km/h` : ''
+      });
+    }
+    return out;
+  }
+
+  function runningPlanFromText(day){
+    const text = [day.note, day.subtitle].filter(Boolean).join('\n');
+    const phases = parsePhaseTexts(text);
+    const warm = phases.find(f => f.fase === 'Calentamiento');
+    const cool = phases.find(f => f.fase === 'Enfriamiento');
+    const rounds = text.match(/[×x]\s*(\d+)\s*rondas/i);
+    const limit = rounds ? rounds.index : (cool ? cool.pos : Infinity);
+    let fases = phases.filter(f => f !== warm && f !== cool && f.pos < limit);
+    let repeticiones = rounds ? parseInt(rounds[1], 10) : 1;
+    if(!fases.length){
+      // Formato corto: «10'/1' × 4 a 7.0 km/h»
+      const c = text.match(/(\d+)\s*['’′]\s*\/\s*(\d+)\s*['’′]\s*[×x]\s*(\d+)(?:\s*a\s*(\d+(?:[.,]\d+)?)(?:\s*km\/h)?)?/i);
+      if(!c) return null;
+      const long = text.match(/['’′]\s*[×x]\s*\d+\s*a\s*(\d+(?:[.,]\d+)?)/i);
+      const vel = c[4] || (long && long[1]);
+      fases = [
+        { fase: 'Trote', tiempoSeg: c[1] * 60, tiempoLabel: `${c[1]}'`, velocidad: vel ? `${vel.replace(',', '.')} km/h` : '' },
+        { fase: 'Caminar', tiempoSeg: c[2] * 60, tiempoLabel: `${c[2]}'`, velocidad: '' }
+      ];
+      repeticiones = parseInt(c[3], 10);
+    }
+    if(!repeticiones || repeticiones > 40) return null;
+    const fc = text.match(/FC objetivo:?\s*([^\n]*?)(?:\.\s|\.?$|\n)/im) || text.match(/(techo\s+(?:de\s+)?FC\s+[\d-]+)/i);
+    const titulo = text.match(/Running\s*[—-]\s*(.+?)\.\s/);
+    return {
+      titulo: titulo ? titulo[1] : `${fases.map(f => f.tiempoLabel).join('/')} × ${repeticiones}`,
+      fases: fases.map(({ pos, ...f }) => f), repeticiones,
+      fcObjetivo: fc ? fc[1] : '', terreno: /\bcinta\b/i.test(text) ? 'Cinta' : '',
+      // Con ejercicios (rehabilitación) la nota ya se muestra debajo de la tarjeta; sin ellos va aquí
+      comentarios: (day.exercises && day.exercises.length) ? '' : (day.note || '')
+    };
+  }
+
+  function withRunningPlan(day){
+    if(!day || day.runningPlan || day.type !== 'cardio') return day;
+    const plan = runningPlanFromText(day);
+    if(!plan) return day;
+    return Object.assign({}, day, { runningPlan: Object.assign(plan, warmAndCool(day.note || '')) });
+  }
+
+  // Calentamiento y enfriamiento: en los planes estructurados vienen en los comentarios de Sempai.
+  function warmAndCool(text){
+    const phases = parsePhaseTexts(text);
+    const strip = f => { if(!f) return null; const { pos, ...rest } = f; return rest; };
+    return {
+      calentamiento: strip(phases.find(f => f.fase === 'Calentamiento')),
+      enfriamiento: strip(phases.find(f => f.fase === 'Enfriamiento'))
+    };
+  }
+
+  function planExtremes(plan){
+    const fromText = warmAndCool(plan.comentarios || '');
+    return {
+      warm: plan.calentamiento || fromText.calentamiento || { fase: 'Calentamiento', tiempoSeg: 60, tiempoLabel: "1'", velocidad: '' },
+      cool: plan.enfriamiento || fromText.enfriamiento || null
+    };
   }
 
   function buildRunningCardHTML(plan){
-    let planLines = `1' Calentamiento suave<br>`;
-    plan.fases.forEach(f => {
-      planLines += `${f.tiempoLabel} ${f.fase} @ ${f.velocidad}<br>`;
-    });
-    planLines += `Repetir ${plan.repeticiones} veces`;
+    const { warm, cool } = planExtremes(plan);
+    const line = f => `${f.tiempoLabel} ${f.fase}${f.velocidad ? ' a ' + f.velocidad : ' suave'}<br>`;
+    const totalMin = Math.round(buildIntervals(plan).reduce((t, iv) => t + iv.sec, 0) / 60);
+    const planLines = line(warm)
+      + `<span style="color:var(--gold); font-weight:700;">${plan.repeticiones} × (</span>${plan.fases.map(f => line(f).replace('<br>', '')).join(' + ')}<span style="color:var(--gold); font-weight:700;">)</span><br>`
+      + (cool ? line(cool) : '')
+      + `<span style="color:var(--text-dim); font-size:13px;">Total: ${totalMin}'</span>`;
 
     const editedBadge = plan._edited ? `<span style="color:var(--gold); font-size:11px; font-weight:700;">· ajustado hoy</span>` : '';
     const plannedKm = computeSessionDistanceKm(buildIntervals(plan));
@@ -3703,17 +3826,13 @@
     return `<div class="running-card">
       <div class="rc-title">${plan.titulo} ${editedBadge}</div>
       <div class="rc-row"><b>Planificación del día</b><div class="rc-plan">${planLines}</div></div>
+      <button class="rc-start-btn" style="margin:0 0 18px;" onclick="startIntervalSession(currentRunningPlan)">▶ Empezar carrera</button>
       <div class="rc-row"><b>FC objetivo</b>${plan.fcObjetivo || '—'}</div>
       <div class="rc-row"><b>Terreno</b>${plan.terreno || '—'}</div>
       ${plan.comentarios ? `<div class="rc-row"><b>Comentarios entrenador</b>${plan.comentarios}</div>` : ''}
       ${progressCmp ? `<div class="rc-row"><b>📊 Progreso</b>${progressCmp}</div>` : ''}
       ${acwrHtml}
-      <div class="rc-row">
-        <b>🎵 Cadencia</b>
-        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">170-180 SPM recomendado</div>
-        <button class="rc-start-btn" style="margin-top:8px;" onclick="openCadenceKeeper()">🏃 Abrir Cadence Keeper</button>
-      </div>
-      <button class="rc-start-btn" onclick="startIntervalSession(currentRunningPlan)">▶ Iniciar temporizador de intervalos</button>
+      <div class="rc-row"><b>Metrónomo</b><div class="metro" data-metro="previa">${metroPanelHTML('previa')}</div></div>
       <button class="rc-start-btn" style="background:transparent; border:1px solid var(--line); color:var(--text); margin-top:8px;" onclick="openRunningEdit()">✏️ Editar plan de hoy</button>
     </div>`;
   }
@@ -3854,12 +3973,15 @@
   let intervalPauseStart = 0;
 
   function buildIntervals(plan){
-    const list = [{ label: 'Calentamiento', sec: 60, speed: 'Suave, según sensación', fase: 'Calentamiento', ronda: null, totalRondas: null }];
+    const { warm, cool } = planExtremes(plan);
+    const extreme = f => ({ label: f.fase, sec: f.tiempoSeg, speed: f.velocidad, fase: f.fase, ronda: null, totalRondas: null });
+    const list = [extreme(warm)];
     for(let r = 1; r <= plan.repeticiones; r++){
       plan.fases.forEach(f => {
         list.push({
           label: `${f.fase} — ronda ${r}/${plan.repeticiones}`,
           sec: f.tiempoSeg,
+          planSec: f.tiempoSeg,
           speed: f.velocidad,
           fase: f.fase,
           tiempoLabel: f.tiempoLabel,
@@ -3868,122 +3990,351 @@
         });
       });
     }
+    if(cool) list.push(extreme(cool));
     return list;
   }
 
   function announceInterval(cur){
-    // "Carrera 5 minutos a 6.5 a 7.0 kilómetros hora, ronda 1 de 5"
-    if(cur.ronda === null){
-      speak(`Calentamiento, 1 minuto`);
-      return;
-    }
+    // "Trote 10 minutos a 7.0 kilómetros hora, ronda 1 de 6"
     const mins = Math.floor(cur.sec / 60);
     const secs = cur.sec % 60;
-    let tiempoSpeech;
-    if(secs === 0){
-      tiempoSpeech = `${mins} ${mins === 1 ? 'minuto' : 'minutos'}`;
-    } else if(mins === 0){
-      tiempoSpeech = `${secs} segundos`;
-    } else {
-      tiempoSpeech = `${mins} ${mins === 1 ? 'minuto' : 'minutos'} y ${secs} segundos`;
-    }
-    const velSpeech = (cur.speed || '').replace(/km\/h/gi, 'kilómetros hora').replace(/-/g, ' a ');
-    speak(`${cur.fase} ${tiempoSpeech} a ${velSpeech}, ronda ${cur.ronda} de ${cur.totalRondas}`);
+    const parts = [];
+    if(mins) parts.push(`${mins} ${mins === 1 ? 'minuto' : 'minutos'}`);
+    if(secs) parts.push(`${secs} segundos`);
+    const vel = (cur.speed || '').replace(/km\/h/gi, 'kilómetros hora').replace(/-/g, ' a ');
+    speak(`${cur.fase} ${parts.join(' y ')}${vel ? ' a ' + vel : ''}${cur.ronda ? `, ronda ${cur.ronda} de ${cur.totalRondas}` : ''}`);
   }
 
+  function isRunPhase(cur){ return !!cur && /trote|carrera|correr/i.test(cur.fase || ''); }
+  function intervalActive(){
+    return document.getElementById('intervalOverlay').classList.contains('show') && intervalIdx >= 0 && intervalIdx < intervalList.length;
+  }
+  // En pausa el tiempo se congela en el instante en que se pausó
+  function intervalNow(){ return intervalPaused ? intervalPauseStart : Date.now(); }
+  function intervalRemaining(){ return Math.ceil((intervalEndTime - intervalNow()) / 1000); }
+
+  // ---- Sonido de la carrera: metrónomo y alarmas ----
+  // Todo se programa por adelantado en el reloj de audio (alarmas de las fases que quedan y tramos en que
+  // suena el metrónomo), no en temporizadores de JavaScript: así el compás no baila y las alarmas suenan
+  // a su hora aunque el navegador ralentice la página.
+  const METRO_KEY = 'senseicfg_metronomo';
+  const METRO_DEFAULT = { on: true, bpm: 172, when: 'trote', vol: 70 };
+  let metro = loadMetro();
+  let metroPreview = false;
+  let runSound = null; // { nodes, metroGain, offset }
+
+  function loadMetro(){
+    let saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(METRO_KEY)); }catch(e){}
+    return Object.assign({}, METRO_DEFAULT, saved || {});
+  }
+
+  function audioCtx(){
+    if(!window._senseiAudioCtx){
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return null;
+      window._senseiAudioCtx = new Ctx();
+    }
+    return window._senseiAudioCtx;
+  }
+
+  // Un compás exacto (un clic y silencio) que se repite en bucle
+  function metroBuffer(ctx, bpm){
+    const buf = ctx.createBuffer(1, Math.round(ctx.sampleRate * 60 / bpm), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    const n = Math.min(d.length, Math.round(ctx.sampleRate * 0.045));
+    for(let i = 0; i < n; i++){
+      const t = i / ctx.sampleRate;
+      d[i] = Math.min(1, t / 0.001) * Math.exp(-t * 90) * (0.75 * Math.sin(2 * Math.PI * 1500 * t) + 0.25 * Math.sin(2 * Math.PI * 3000 * t));
+    }
+    return buf;
+  }
+
+  function metroLevel(){ return Math.pow(metro.vol / 100, 1.6); }
+
+  function stopRunSound(){
+    if(!runSound) return;
+    runSound.nodes.forEach(n => { try{ n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+    try{ runSound.metroGain.disconnect(); }catch(e){}
+    runSound = null;
+  }
+
+  function scheduleAlarm(ctx, at, nodes){
+    [0, 0.28, 0.56].forEach((d, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = i === 2 ? 1320 : 990;
+      g.gain.setValueAtTime(0, at + d);
+      g.gain.linearRampToValueAtTime(0.4, at + d + 0.01);
+      g.gain.setValueAtTime(0.4, at + d + 0.16);
+      g.gain.linearRampToValueAtTime(0, at + d + 0.22);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(at + d); osc.stop(at + d + 0.25);
+      nodes.push(osc);
+    });
+  }
+
+  // Vuelve a programar todo desde el estado actual. Se llama al empezar, pausar, ajustar, saltar o tocar el metrónomo.
+  function syncRunSound(){
+    try{
+      stopRunSound();
+      const inRun = intervalActive() && !intervalPaused;
+      if(!inRun && !metroPreview) return;
+      const ctx = audioCtx();
+      if(!ctx) return;
+      if(ctx.state !== 'running'){
+        // Sin un toque previo el navegador no deja sonar: se reprograma en cuanto arranque
+        ctx.resume().then(() => { if(!runSound && ctx.state === 'running') syncRunSound(); updateSoundButton(); }).catch(() => {});
+        updateSoundButton();
+        return;
+      }
+      const nodes = [];
+      const metroGain = ctx.createGain();
+      const now = ctx.currentTime;
+      const offset = Date.now() / 1000 - now; // hora real = hora de audio + offset
+      metroGain.gain.setValueAtTime(0, now);
+      metroGain.connect(ctx.destination);
+      const level = metroLevel();
+      if(inRun){
+        let start = now, end = intervalEndTime / 1000 - offset;
+        for(let i = intervalIdx; i < intervalList.length; i++){
+          if(i > intervalIdx){ start = end; end = start + intervalList[i].sec; }
+          const audible = metro.on && (metro.when === 'siempre' || isRunPhase(intervalList[i]));
+          metroGain.gain.setValueAtTime(audible ? level : 0, Math.max(start, now));
+          if(end > now) scheduleAlarm(ctx, end, nodes);
+        }
+        metroGain.gain.setValueAtTime(0, Math.max(end, now));
+      } else {
+        metroGain.gain.setValueAtTime(level, now);
+      }
+      if(metro.on || metroPreview){
+        const src = ctx.createBufferSource();
+        src.buffer = metroBuffer(ctx, metro.bpm);
+        src.loop = true;
+        src.connect(metroGain);
+        src.start(now + 0.05);
+        nodes.push(src);
+      }
+      runSound = { nodes, metroGain, offset };
+      updateSoundButton();
+    }catch(e){ /* audio no disponible: quedan la pantalla y la vibración */ }
+  }
+
+  // Una llamada puede suspender el audio: si su reloj se separa del real, se reprograma
+  function checkRunSound(){
+    const ctx = window._senseiAudioCtx;
+    if(!ctx || intervalPaused) return;
+    if(ctx.state !== 'running' || !runSound || Math.abs(Date.now() / 1000 - ctx.currentTime - runSound.offset) > 0.25) syncRunSound();
+  }
+
+  function updateSoundButton(){
+    const ctx = window._senseiAudioCtx;
+    document.getElementById('intSoundBtn').classList.toggle('show', intervalActive() && !intervalPaused && !!ctx && ctx.state !== 'running');
+  }
+
+  // Cualquier toque durante la carrera reactiva el sonido si el navegador lo tenía bloqueado
+  document.addEventListener('click', () => {
+    const ctx = window._senseiAudioCtx;
+    if(ctx && ctx.state !== 'running' && intervalActive() && !intervalPaused) syncRunSound();
+  });
+
+  function metroPanelHTML(where){
+    const sounding = where === 'previa' ? metroPreview : metro.on;
+    const toggle = where === 'previa'
+      ? `<button type="button" class="${sounding ? 'on' : ''}" onclick="toggleMetroPreview()">${sounding ? '■ Parar' : '▶ Probar'}</button>`
+      : '';
+    return `<div class="metro-head"><span>${where === 'previa' ? 'Sonará al correr' : 'Metrónomo'}</span><span style="display:flex; gap:6px;">${toggle}
+        <button type="button" class="${metro.on ? 'on' : ''}" aria-pressed="${metro.on}" onclick="setMetro({on: !metro.on})">${metro.on ? 'Sí' : 'No'}</button></span></div>
+      <div class="metro-bpm">
+        <button type="button" onclick="setMetro({bpm: metro.bpm - 5})" aria-label="Bajar 5 pasos">−5</button>
+        <button type="button" onclick="setMetro({bpm: metro.bpm - 1})" aria-label="Bajar 1 paso">−1</button>
+        <div class="metro-val">${metro.bpm}<small>pasos/min</small></div>
+        <button type="button" onclick="setMetro({bpm: metro.bpm + 1})" aria-label="Subir 1 paso">+1</button>
+        <button type="button" onclick="setMetro({bpm: metro.bpm + 5})" aria-label="Subir 5 pasos">+5</button>
+      </div>
+      <div class="metro-seg">
+        <button type="button" class="${metro.when === 'trote' ? 'on' : ''}" onclick="setMetro({when: 'trote'})">Solo al trotar</button>
+        <button type="button" class="${metro.when === 'siempre' ? 'on' : ''}" onclick="setMetro({when: 'siempre'})">Siempre</button>
+      </div>
+      <label class="metro-vol">Volumen<input type="range" min="10" max="100" step="5" value="${metro.vol}" onchange="setMetroVolume(this.value)"></label>`;
+  }
+
+  function renderMetro(){
+    document.querySelectorAll('[data-metro]').forEach(el => { el.innerHTML = metroPanelHTML(el.dataset.metro); });
+  }
+
+  function saveMetro(){ try{ localStorage.setItem(METRO_KEY, JSON.stringify(metro)); }catch(e){} }
+
+  function setMetro(change){
+    Object.assign(metro, change);
+    metro.bpm = Math.min(220, Math.max(100, metro.bpm));
+    saveMetro();
+    renderMetro();
+    syncRunSound();
+  }
+
+  function setMetroVolume(v){
+    metro.vol = Number(v);
+    saveMetro();
+    syncRunSound();
+  }
+
+  function toggleMetroPreview(){
+    metroPreview = !metroPreview;
+    renderMetro();
+    syncRunSound();
+  }
+
+  function stopMetroPreview(){
+    if(!metroPreview) return;
+    metroPreview = false;
+    renderMetro();
+    syncRunSound();
+  }
+
+  // ---- Sesión ----
   function startIntervalSession(plan){
     if(!plan) return;
+    metroPreview = false;
     intervalList = buildIntervals(plan);
-    intervalIdx = -1;
     intervalPaused = false;
-    document.getElementById('intPauseBtn').textContent = '⏸ Pausar';
-    document.getElementById('intervalOverlay').classList.add('show');
-    requestWakeLock();
+    openIntervalOverlay();
     askNotificationPermission();
-    nextInterval();
-  }
-
-  function nextInterval(){
-    intervalIdx++;
-    if(intervalIdx >= intervalList.length){
-      finishIntervalSession();
-      return;
-    }
-    const cur = intervalList[intervalIdx];
-    intervalEndTime = Date.now() + cur.sec * 1000;
-    intervalSpoken = new Set();
-    showIntervalPhase(cur);
-    announceInterval(cur);
-    saveIntervalState();
-    if(document.visibilityState !== 'visible') notifyIntervalPhase(true);
+    enterPhase(0, Date.now());
+    syncRunSound();
     runIntervalClock();
   }
 
+  function openIntervalOverlay(){
+    document.getElementById('intLive').style.display = 'contents';
+    document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Seguir' : '⏸ Pausar';
+    closeExitInterval();
+    const ov = document.getElementById('intervalOverlay');
+    ov.classList.remove('fin');
+    ov.classList.add('show');
+    ov.scrollTop = 0;
+    renderMetro();
+    requestWakeLock();
+  }
+
+  // startMs: hora real a la que empieza la fase (el final exacto de la anterior, para no acumular retraso)
+  function enterPhase(idx, startMs, voiceDelay = 0){
+    intervalIdx = idx;
+    const cur = intervalList[idx];
+    intervalEndTime = startMs + cur.sec * 1000;
+    intervalSpoken = new Set();
+    showIntervalPhase(cur);
+    setTimeout(() => { if(intervalList[intervalIdx] === cur && !intervalPaused) announceInterval(cur); }, voiceDelay);
+    saveIntervalState();
+    if(document.visibilityState !== 'visible') notifyIntervalPhase(true);
+  }
+
   function showIntervalPhase(cur){
-    document.getElementById('intPhase').textContent = cur.label;
-    document.getElementById('intSpeed').textContent = cur.speed ? `Velocidad: ${cur.speed}` : '';
+    document.getElementById('intRound').textContent = cur.ronda ? `Ronda ${cur.ronda} de ${cur.totalRondas}` : 'Running';
+    document.getElementById('intPhase').textContent = cur.fase;
+    document.getElementById('intSpeed').textContent = cur.speed || 'Suave';
     const next = intervalList[intervalIdx + 1];
-    document.getElementById('intNext').textContent = next ? `Siguiente: ${next.label}` : 'Última fase';
-    updateIntervalDisplay(Math.ceil((intervalEndTime - Date.now()) / 1000));
+    document.getElementById('intNext').textContent = next ? `Después: ${next.fase}, ${formatClock(next.sec)}${next.speed ? ' a ' + next.speed : ''}` : 'Última fase';
+    document.getElementById('intervalOverlay').classList.toggle('descanso', !isRunPhase(cur));
+    updateIntervalDisplay();
   }
 
   function runIntervalClock(){
     clearInterval(intervalHandle);
     tickIntervalClock();
-    intervalHandle = setInterval(tickIntervalClock, 1000);
+    if(intervalActive()) intervalHandle = setInterval(tickIntervalClock, 250);
   }
 
-  // Igual que en el descanso: se recalcula desde el reloj real, no desde un contador que
-  // pueda desincronizarse si el navegador ralentiza la pestaña en segundo plano.
+  // Se recalcula desde el reloj real. Si el navegador tuvo la página dormida, avanza todas las fases que ya pasaron.
   function tickIntervalClock(){
-    if(intervalPaused) return;
-    const remaining = Math.ceil((intervalEndTime - Date.now()) / 1000);
-    updateIntervalDisplay(remaining);
-    if(remaining > 0 && remaining <= 5 && !intervalSpoken.has(remaining)){
+    if(intervalPaused || !intervalActive()) return;
+    let idx = intervalIdx, end = intervalEndTime;
+    while(end <= Date.now() && idx < intervalList.length){
+      idx++;
+      if(idx < intervalList.length) end += intervalList[idx].sec * 1000;
+    }
+    if(idx !== intervalIdx){
+      if(navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+      if(idx >= intervalList.length){ finishIntervalSession(); return; }
+      // La alarma ya está programada en el audio; la voz espera a que termine
+      enterPhase(idx, end - intervalList[idx].sec * 1000, 900);
+    }
+    checkRunSound();
+    updateIntervalDisplay();
+    const remaining = intervalRemaining();
+    if(remaining > 0 && remaining <= 3 && !intervalSpoken.has(remaining)){
       intervalSpoken.add(remaining);
       speak(String(remaining));
-    }
-    if(remaining <= 0){
-      clearInterval(intervalHandle);
-      beep();
-      if(navigator.vibrate) navigator.vibrate([200,100,200]);
-      setTimeout(() => nextInterval(), 700);
     }
   }
 
   function toggleIntervalPause(){
-    intervalPaused = !intervalPaused;
-    document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Reanudar' : '⏸ Pausar';
-    if(intervalPaused){
+    if(!intervalActive()) return;
+    if(!intervalPaused){
       intervalPauseStart = Date.now();
+      intervalPaused = true;
       if('speechSynthesis' in window) speechSynthesis.cancel();
     }else{
       intervalEndTime += (Date.now() - intervalPauseStart);
-      tickIntervalClock();
+      intervalPaused = false;
     }
+    document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Seguir' : '⏸ Pausar';
     saveIntervalState();
+    syncRunSound();
+    updateSoundButton();
+    tickIntervalClock();
   }
 
   function adjustIntervalTime(deltaSec){
-    intervalEndTime += deltaSec * 1000;
-    const remaining = Math.ceil((intervalEndTime - Date.now()) / 1000);
-    updateIntervalDisplay(remaining);
+    if(!intervalActive()) return;
+    // Al quitar tiempo se dejan al menos 3 s, para que suene la alarma antes de cambiar
+    const delta = deltaSec < 0 ? Math.min(0, Math.max(deltaSec, 3 - intervalRemaining())) : deltaSec;
+    intervalEndTime += delta * 1000;
+    intervalList[intervalIdx].sec += delta; // la distancia y la duración cuentan lo que se hace de verdad
+    updateIntervalDisplay();
     saveIntervalState();
+    syncRunSound();
+  }
+
+  // Recorta la fase en curso a lo que se ha hecho hasta ahora
+  function trimCurrentPhase(){
+    const cur = intervalList[intervalIdx];
+    cur.sec = Math.max(0, cur.sec - Math.max(0, intervalRemaining()));
   }
 
   function skipInterval(){
+    if(!intervalActive()) return;
     if('speechSynthesis' in window) speechSynthesis.cancel();
-    clearInterval(intervalHandle);
-    nextInterval();
+    trimCurrentPhase();
+    if(intervalIdx + 1 >= intervalList.length){ finishIntervalSession(); return; }
+    enterPhase(intervalIdx + 1, intervalNow());
+    syncRunSound();
   }
 
-  function updateIntervalDisplay(remainingArg){
-    const r = Math.max(remainingArg !== undefined ? remainingArg : Math.ceil((intervalEndTime - Date.now())/1000), 0);
-    const m = Math.floor(r/60);
-    const s = r % 60;
+  function askExitInterval(){
+    if(!intervalActive()){ cancelIntervalTimer(); return; }
+    document.getElementById('intExit').classList.add('show');
+  }
+  function closeExitInterval(){ document.getElementById('intExit').classList.remove('show'); }
+
+  function endIntervalEarly(){
+    trimCurrentPhase();
+    intervalList = intervalList.slice(0, intervalIdx + 1);
+    finishIntervalSession();
+  }
+
+  function formatClock(sec){ return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+
+  function updateIntervalDisplay(){
+    const r = Math.max(intervalRemaining(), 0);
     const el = document.getElementById('intTime');
-    el.textContent = `${m}:${String(s).padStart(2,'0')}`;
+    el.textContent = formatClock(r);
     el.classList.toggle('low', r <= 5 && r > 0);
+    const total = intervalList.reduce((t, iv) => t + iv.sec, 0);
+    const left = r + intervalList.slice(intervalIdx + 1).reduce((t, iv) => t + iv.sec, 0);
+    document.getElementById('intTotal').textContent = `Quedan ${formatClock(left)} de ${formatClock(total)}`;
+    document.getElementById('intBar').style.width = `${total ? Math.min(100, (1 - left / total) * 100) : 0}%`;
   }
 
   // ---- ACWR (Acute:Chronic Workload Ratio) — fórmula de Foster (carga = duración_min × RPE) ----
@@ -4015,7 +4366,17 @@
   let lastSessionDurationMin = 0;
 
   function finishIntervalSession(){
+    clearInterval(intervalHandle);
     clearTimerState();
+    intervalIdx = intervalList.length;
+    intervalPaused = false;
+    // La última alarma acaba de empezar: se deja sonar y solo se callan las siguientes
+    const last = runSound;
+    runSound = null;
+    setTimeout(() => { if(last) last.nodes.forEach(n => { try{ n.stop(); }catch(e){} }); }, 1000);
+    if(last) try{ last.metroGain.disconnect(); }catch(e){}
+    closeExitInterval();
+    const hechas = intervalList.filter(isRunPhase);
     const distanceKm = computeSessionDistanceKm(intervalList);
     const cmp = compareRunningResult(distanceKm, currentRunningDateISO);
     lastSessionDurationMin = Math.round(intervalList.reduce((s,iv) => s + iv.sec, 0) / 60);
@@ -4023,15 +4384,19 @@
       type: 'running',
       date: currentRunningDateISO,
       distanceKm: Math.round(distanceKm * 100) / 100,
-      repeticiones: currentRunningPlan ? currentRunningPlan.repeticiones : null
+      repeticiones: hechas.filter(iv => iv.sec >= (iv.planSec || 0) / 2).length // una ronda cuenta si se hizo al menos la mitad
     };
     pushHistory(lastRunningEntry);
 
-    document.getElementById('intPhase').textContent = 'Sesión completada 💪';
+    document.getElementById('intLive').style.display = 'none';
+    document.getElementById('intervalOverlay').classList.add('fin');
+    document.getElementById('intRound').textContent = 'Running';
+    document.getElementById('intPhase').textContent = 'Sesión terminada 💪';
     document.getElementById('intTime').textContent = `${distanceKm.toFixed(2)} km`;
-    document.getElementById('intSpeed').textContent = cmp || '';
-    document.getElementById('intNext').innerHTML = `<button class="rc-start-btn" style="margin-top:14px;" onclick="closeIntervalAndLog()">📝 Completar datos de la sesión</button>`;
-    speak(`Sesión completada. ${distanceKm.toFixed(1)} kilómetros recorridos. Buen trabajo.`);
+    document.getElementById('intTime').classList.remove('low');
+    document.getElementById('intSpeed').textContent = `${lastSessionDurationMin} minutos`;
+    document.getElementById('intNext').innerHTML = `${cmp ? `<div>${cmp}</div>` : ''}<button class="rc-start-btn" style="margin-top:14px;" onclick="closeIntervalAndLog()">📝 Completar datos de la sesión</button>`;
+    speak(`Sesión terminada. ${distanceKm.toFixed(1)} kilómetros recorridos. Buen trabajo.`);
     if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
     releaseWakeLock();
   }
@@ -4046,6 +4411,8 @@
     clearTimerState();
     intervalIdx = -1;
     intervalPaused = false;
+    stopRunSound();
+    closeExitInterval();
     if('speechSynthesis' in window) speechSynthesis.cancel();
     document.getElementById('intervalOverlay').classList.remove('show');
     releaseWakeLock();
@@ -4146,17 +4513,12 @@
         intervalEndTime += intervalList[intervalIdx].sec * 1000;
       }
     }
-    document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Reanudar' : '⏸ Pausar';
-    document.getElementById('intervalOverlay').classList.add('show');
-    requestWakeLock();
+    openIntervalOverlay();
     if(!intervalPaused && intervalEndTime <= now){ intervalIdx = intervalList.length; finishIntervalSession(); return; }
     const cur = intervalList[intervalIdx];
     showIntervalPhase(cur);
-    if(intervalPaused){
-      updateIntervalDisplay(Math.ceil((intervalEndTime - intervalPauseStart) / 1000));
-    } else {
-      runIntervalClock();
-    }
+    syncRunSound();
+    runIntervalClock();
     saveIntervalState();
     showToast('Crono recuperado: sigue la sesión de running donde iba.');
   }
@@ -4301,7 +4663,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v65'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v66'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
