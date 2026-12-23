@@ -711,7 +711,7 @@
 
     <div class="ci-field" id="ciIcuBox" hidden>
       <button type="button" class="modal-btn close" style="width:100%;" onclick="fetchIcuWellness(true)">⬇ Traer datos de intervals.icu</button>
-      <div class="ci-hint" id="ciIcuStatus">Rellena FC reposo y sueño. La VFC, la temperatura y el TSB (del Suunto) van a mano.</div>
+      <div class="ci-hint" id="ciIcuStatus">Rellena VFC, FC reposo y sueño. La temperatura y el TSB (del Suunto) van a mano.</div>
     </div>
 
     <div class="ci-field">
@@ -2098,7 +2098,7 @@
     document.getElementById('ciResultJust').textContent = justificacion;
 
     // Origen de cada dato: «auto» si sigue siendo el valor que trajo intervals.icu sin tocar.
-    const auto = [['ciFc','fc'],['ciSueno','sueno']]
+    const auto = [['ciVfc','vfc'],['ciFc','fc'],['ciSueno','sueno']]
       .filter(([id]) => icuFilled[id] !== undefined && document.getElementById(id).value.trim() === icuFilled[id])
       .map(([, k]) => k);
     saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, auto, ts: Date.now() });
@@ -2132,14 +2132,15 @@
       });
     }catch(e){ throw new Error('No se pudo conectar con intervals.icu. Comprueba la conexión.'); }
     if(res.status === 401 || res.status === 403) throw new Error('intervals.icu rechaza el Athlete ID o la API key.');
-    if(res.status === 404) return { fc: null, sueno: null, tsb: null };
+    if(res.status === 404) return { vfc: null, fc: null, sueno: null, tsb: null };
     if(!res.ok) throw new Error(`intervals.icu ha dado un error (${res.status}).`);
     const w = await res.json();
     const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+    const vfc = num(w.hrv) !== null ? Math.round(w.hrv) : null;
     const fc = num(w.restingHR);
     const sueno = num(w.sleepSecs) !== null && w.sleepSecs > 0 ? round1(w.sleepSecs / 3600) : null;
     const tsb = num(w.ctl) !== null && num(w.atl) !== null ? Math.round(w.ctl - w.atl) : null;
-    return { fc, sueno, tsb };
+    return { vfc, fc, sueno, tsb };
   }
 
   // Valores que llegaron solos de intervals.icu hoy, para marcar el origen de cada dato al guardar.
@@ -2158,12 +2159,13 @@
         if(!manual && document.getElementById(id).value.trim() !== '') return;
         document.getElementById(id).value = v; filled.push(label); icuFilled[id] = String(v);
       };
+      put('ciVfc', d.vfc, 'VFC');
       put('ciFc', d.fc, 'FC reposo');
       put('ciSueno', d.sueno, 'sueño');
       const parts = [];
       if(filled.length) parts.push(`Rellenado: ${filled.join(', ')}.`);
       if(missing.length) parts.push(`Sin dato todavía: ${missing.join(', ')}.`);
-      parts.push('La VFC, la temperatura y el TSB (del Suunto), a mano.');
+      parts.push('La temperatura y el TSB (del Suunto), a mano.');
       status.textContent = parts.join(' ');
     }catch(e){ status.textContent = e.message; }
   }
@@ -3663,7 +3665,7 @@
     const existing = loadCheckin(iso);
     icuFilled = {};
     if(existing && Array.isArray(existing.auto)){
-      const ids = { fc: 'ciFc', sueno: 'ciSueno' };
+      const ids = { vfc: 'ciVfc', fc: 'ciFc', sueno: 'ciSueno' };
       existing.auto.forEach(k => { if(ids[k] && existing[k] !== null && existing[k] !== undefined) icuFilled[ids[k]] = String(existing[k]); });
     }
     if(existing){
@@ -3688,7 +3690,7 @@
     }
     document.getElementById('ciCorporal').hidden = !isFridayISO(iso);
     document.getElementById('ciIcuBox').hidden = !icuConfigured();
-    document.getElementById('ciIcuStatus').textContent = 'Rellena FC reposo y sueño. La VFC, la temperatura y el TSB (del Suunto) van a mano.';
+    document.getElementById('ciIcuStatus').textContent = 'Rellena VFC, FC reposo y sueño. La temperatura y el TSB (del Suunto) van a mano.';
     if(!existing && icuConfigured()) fetchIcuWellness(false);
     const ciMsg = document.getElementById('ciCorporalMsg');
     ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
@@ -3735,7 +3737,7 @@
       if(c){
         any = true;
         const a = k => (Array.isArray(c.auto) && c.auto.includes(k)) ? '⚡' : '';
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'}${a('fc')}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h${a('sueno')}` : ''} · TSB ${c.tsb ?? '-'}${a('tsb')}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms${a('vfc')} · FC ${c.fc ?? '-'}${a('fc')}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h${a('sueno')}` : ''} · TSB ${c.tsb ?? '-'}${a('tsb')}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
