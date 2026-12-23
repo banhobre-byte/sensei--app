@@ -113,6 +113,9 @@
   .subline b{color:var(--text);}
   .staleflag{margin-top:8px; font-size:11px; color:#c98a7a; display:none;}
   .staleflag.show{display:block;}
+  .sin-plan{width:100%; margin-bottom:14px; padding:14px 16px; border-radius:12px; border:1px solid var(--gold); background:rgba(224,168,62,.08);
+    color:var(--text); font-size:14px; line-height:1.45; text-align:left;}
+  .sin-plan b{color:var(--gold);}
 
   main{padding:16px 14px 0;}
 
@@ -1352,6 +1355,10 @@
     updateCoachBadge(day.type === 'cardio' ? 'sempai' : 'sensei');
 
     let html = '';
+    // Sin token no se puede leer el plan de la semana: se avisa, para no confundir la rutina tipo con la sesión real
+    if(!syncToken() && !(data.overrides && data.overrides[iso])){
+      html += `<button type="button" class="sin-plan" onclick="openImport()"><b>⚠️ Esta no es tu sesión.</b> Es una rutina de ejemplo, porque falta conectar tu plan. Toca aquí y mete el token de GitHub.</button>`;
+    }
     if(day.warn){
       html += `<div class="warn-box"><b>⚠️</b> ${day.warn}</div>`;
     }
@@ -4742,7 +4749,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v69'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v70'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
