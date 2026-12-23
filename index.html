@@ -2097,7 +2097,11 @@
     document.getElementById('ciResultTitle').textContent = titulo;
     document.getElementById('ciResultJust').textContent = justificacion;
 
-    saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, ts: Date.now() });
+    // Origen de cada dato: «auto» si sigue siendo el valor que trajo intervals.icu sin tocar.
+    const auto = [['ciFc','fc'],['ciSueno','sueno'],['ciTsb','tsb']]
+      .filter(([id]) => icuFilled[id] !== undefined && document.getElementById(id).value.trim() === icuFilled[id])
+      .map(([, k]) => k);
+    saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, auto, ts: Date.now() });
 
     updateCheckinHeader();
     renderCheckinHistory();
@@ -2138,6 +2142,9 @@
     return { fc, sueno, tsb };
   }
 
+  // Valores que llegaron solos de intervals.icu hoy, para marcar el origen de cada dato al guardar.
+  let icuFilled = {};
+
   async function fetchIcuWellness(manual){
     const status = document.getElementById('ciIcuStatus');
     if(!icuConfigured()){ status.textContent = 'Configura intervals.icu en Sincronización.'; return; }
@@ -2149,7 +2156,7 @@
       const put = (id, v, label) => {
         if(v === null){ missing.push(label); return; }
         if(!manual && document.getElementById(id).value.trim() !== '') return;
-        document.getElementById(id).value = v; filled.push(label);
+        document.getElementById(id).value = v; filled.push(label); icuFilled[id] = String(v);
       };
       put('ciFc', d.fc, 'FC reposo');
       put('ciSueno', d.sueno, 'sueño');
@@ -3655,6 +3662,11 @@
   function openCheckin(){
     const iso = todayISO();
     const existing = loadCheckin(iso);
+    icuFilled = {};
+    if(existing && Array.isArray(existing.auto)){
+      const ids = { fc: 'ciFc', sueno: 'ciSueno', tsb: 'ciTsb' };
+      existing.auto.forEach(k => { if(ids[k] && existing[k] !== null && existing[k] !== undefined) icuFilled[ids[k]] = String(existing[k]); });
+    }
     if(existing){
       document.getElementById('ciVfc').value = existing.vfc ?? '';
       document.getElementById('ciFc').value = existing.fc ?? '';
@@ -3723,7 +3735,8 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h` : ''} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
+        const a = k => (Array.isArray(c.auto) && c.auto.includes(k)) ? '⚡' : '';
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'}${a('fc')}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h${a('sueno')}` : ''} · TSB ${c.tsb ?? '-'}${a('tsb')}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
@@ -4663,7 +4676,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v66'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v68'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
