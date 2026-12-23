@@ -711,7 +711,7 @@
 
     <div class="ci-field" id="ciIcuBox" hidden>
       <button type="button" class="modal-btn close" style="width:100%;" onclick="fetchIcuWellness(true)">⬇ Traer datos de intervals.icu</button>
-      <div class="ci-hint" id="ciIcuStatus">Rellena FC reposo, sueño y TSB. La VFC y la temperatura van a mano (el RingConn no las comparte).</div>
+      <div class="ci-hint" id="ciIcuStatus">Rellena FC reposo y sueño. La VFC, la temperatura y el TSB (del Suunto) van a mano.</div>
     </div>
 
     <div class="ci-field">
@@ -735,7 +735,7 @@
       <div class="ci-hint">Fuera de rango si &lt;7 h · base &gt;8 h</div>
     </div>
     <div class="ci-field">
-      <label>TSB (intervals.icu) — opcional</label>
+      <label>TSB (Suunto) — opcional</label>
       <div style="display:flex; gap:8px;">
         <input type="number" id="ciTsb" inputmode="decimal" placeholder="ej. 6" style="flex:1;">
         <button type="button" onclick="toggleTsbSign()" style="flex:0 0 44px; background:var(--bg-card-2); border:1px solid var(--line); border-radius:7px; color:var(--gold-dim); font-weight:700;">±</button>
@@ -2098,7 +2098,7 @@
     document.getElementById('ciResultJust').textContent = justificacion;
 
     // Origen de cada dato: «auto» si sigue siendo el valor que trajo intervals.icu sin tocar.
-    const auto = [['ciFc','fc'],['ciSueno','sueno'],['ciTsb','tsb']]
+    const auto = [['ciFc','fc'],['ciSueno','sueno']]
       .filter(([id]) => icuFilled[id] !== undefined && document.getElementById(id).value.trim() === icuFilled[id])
       .map(([, k]) => k);
     saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, auto, ts: Date.now() });
@@ -2160,11 +2160,10 @@
       };
       put('ciFc', d.fc, 'FC reposo');
       put('ciSueno', d.sueno, 'sueño');
-      put('ciTsb', d.tsb, 'TSB');
       const parts = [];
       if(filled.length) parts.push(`Rellenado: ${filled.join(', ')}.`);
       if(missing.length) parts.push(`Sin dato todavía: ${missing.join(', ')}.`);
-      parts.push('La VFC y la temperatura, a mano.');
+      parts.push('La VFC, la temperatura y el TSB (del Suunto), a mano.');
       status.textContent = parts.join(' ');
     }catch(e){ status.textContent = e.message; }
   }
@@ -3664,7 +3663,7 @@
     const existing = loadCheckin(iso);
     icuFilled = {};
     if(existing && Array.isArray(existing.auto)){
-      const ids = { fc: 'ciFc', sueno: 'ciSueno', tsb: 'ciTsb' };
+      const ids = { fc: 'ciFc', sueno: 'ciSueno' };
       existing.auto.forEach(k => { if(ids[k] && existing[k] !== null && existing[k] !== undefined) icuFilled[ids[k]] = String(existing[k]); });
     }
     if(existing){
@@ -3689,7 +3688,7 @@
     }
     document.getElementById('ciCorporal').hidden = !isFridayISO(iso);
     document.getElementById('ciIcuBox').hidden = !icuConfigured();
-    document.getElementById('ciIcuStatus').textContent = 'Rellena FC reposo, sueño y TSB. La VFC y la temperatura van a mano (el RingConn no las comparte).';
+    document.getElementById('ciIcuStatus').textContent = 'Rellena FC reposo y sueño. La VFC, la temperatura y el TSB (del Suunto) van a mano.';
     if(!existing && icuConfigured()) fetchIcuWellness(false);
     const ciMsg = document.getElementById('ciCorporalMsg');
     ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
