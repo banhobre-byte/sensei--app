@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 24 444 444" role="img" aria-label="Sensei">
+  <defs>
+    <radialGradient id="f" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#5a3418"/><stop offset="1" stop-color="#17130f"/></radialGradient>
+    <radialGradient id="r" gradientUnits="userSpaceOnUse" cx="256" cy="236" r="200"><stop offset=".55" stop-color="#c85f3c"/><stop offset="1" stop-color="#eda04e"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ab82"/><stop offset="1" stop-color="#e58259"/></linearGradient>
+    <clipPath id="k"><circle cx="256" cy="236" r="134"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#f)"/>
+  <!-- Melena de rayos -->
+  <path d="M294 133L266 44L228 129ZM329 153L327 77L269 127ZM357 193L406 109L315 143ZM365 250L431 205L354 185ZM353 289L442 273L365 224ZM320 325L397 342L360 273ZM266 346L331 415L327 320ZM226 342L261 408L292 340ZM183 319L178 411L243 345ZM151 270L111 340L190 324ZM146 230L66 285L163 294ZM159 183L85 202L147 248ZM199 142L115 112L155 191ZM237 128L173 76L178 158Z" fill="url(#r)" stroke="url(#r)" stroke-width="24" stroke-linejoin="round"/>
+  <!-- Kimono -->
+  <path d="M60 512C68 424 134 384 200 366L312 366C378 384 444 424 452 512Z" fill="#f4eee1"/>
+  <path d="M60 512C68 424 134 384 200 366C160 410 140 460 138 512ZM452 512C444 424 378 384 312 366C352 410 372 460 374 512Z" fill="#d9cfbc"/>
+  <path d="M204 352L256 446L308 352Z" fill="#b9573a"/>
+  <path d="M326 350L352 372C326 430 280 480 236 512L176 512C240 474 298 420 326 350Z" fill="#fffaf0" stroke="#b9ac95" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M186 350L160 372C186 430 232 480 276 512L336 512C272 474 214 420 186 350Z" fill="#fffaf0" stroke="#b9ac95" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Cinta: las puntas del nudo, detrás de la cabeza -->
+  <path d="M372 178C410 168 442 176 474 154L482 190C450 210 414 206 376 204Z" fill="#1b1815" stroke="#6b5a40" stroke-width="3"/>
+  <path d="M372 186C404 200 426 224 456 232L438 264C408 250 386 226 366 206Z" fill="#2a2520" stroke="#6b5a40" stroke-width="3"/>
+  <!-- Cabeza -->
+  <circle cx="256" cy="236" r="134" fill="url(#c)"/>
+  <g clip-path="url(#k)">
+    <path d="M110 164Q256 128 402 164L402 210Q256 174 110 210Z" fill="#1b1815"/>
+    <path d="M110 210Q256 174 402 210L402 218Q256 182 110 218Z" fill="#a9492b" opacity=".45"/>
+  </g>
+  <circle cx="256" cy="169" r="17" fill="#e0a83e"/>
+  <!-- Cara -->
+  <g fill="none" stroke="#2a1710" stroke-linecap="round">
+    <path d="M182 222Q202 212 222 222M290 222Q310 212 330 222" stroke-width="9"/>
+    <path d="M220 304Q258 336 298 300" stroke-width="13"/>
+  </g>
+  <ellipse cx="204" cy="260" rx="19" ry="26" fill="#2a1710"/><ellipse cx="308" cy="260" rx="19" ry="26" fill="#2a1710"/>
+  <circle cx="210" cy="249" r="7" fill="#fff"/><circle cx="314" cy="249" r="7" fill="#fff"/>
+  <ellipse cx="166" cy="290" rx="19" ry="12" fill="#c9502f" opacity=".45"/><ellipse cx="346" cy="290" rx="19" ry="12" fill="#c9502f" opacity=".45"/>
+</svg>
