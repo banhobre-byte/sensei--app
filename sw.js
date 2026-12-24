@@ -1,9 +1,12 @@
-const CACHE_NAME = 'sensei-v70';
+const CACHE_NAME = 'sensei-v71';
 const SHELL_ASSETS = [
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './avatar-sensei.svg',
+  './avatar-sempai.svg',
+  './avatar-itamae.svg',
   './nutrition.json'
 ];
 

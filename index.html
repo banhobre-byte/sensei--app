@@ -46,6 +46,8 @@
     overflow:hidden; cursor:pointer;}
   .avatar-img{width:100%; height:100%; object-fit:cover;}
   .avatar-placeholder{font-size:38px;}
+  .avatar-placeholder:has(.avatar-img){width:100%; height:100%;}
+  .avatar-placeholder .avatar-img{display:block;}
   .avatar-edit-badge{position:absolute; bottom:-2px; right:-2px; background:var(--gold); color:#0d0d0d;
     font-size:12px; width:24px; height:24px; border-radius:50%; display:flex; align-items:center;
     justify-content:center; border:2px solid var(--bg); pointer-events:none;}
@@ -188,6 +190,9 @@
   .install-btn{align-self:center; margin:4px 0 2px; padding:11px 18px; border-radius:12px; border:1px solid var(--gold-dim);
     background:rgba(224,168,62,.08); color:var(--gold); font-size:14px; font-weight:700;}
   .install-btn[hidden]{display:none;}
+  .rest-coach{width:72px; height:72px; border-radius:50%; border:2px solid var(--gold-dim); object-fit:cover; margin-bottom:12px;}
+  @media (max-height:820px){ .rest-coach{width:48px; height:48px; margin-bottom:6px;} }
+  @media (max-height:739px){ .rest-coach{display:none;} }
   .rest-sub2{font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--text-dim);}
   .rest-ex-name2{font-size:24px; font-weight:800; color:var(--gold); margin-top:8px; max-width:90%; line-height:1.3;}
   .rest-next2{font-size:13px; color:var(--text-dim); margin-top:18px; max-width:85%;}
@@ -318,6 +323,7 @@
 
   /* ---- Pantalla de running y metrónomo ---- */
   #intervalOverlay{justify-content:flex-start; overflow-y:auto; padding:72px 18px 28px;}
+  #intervalOverlay .rest-coach{position:absolute; top:14px; left:50%; margin:0 0 0 -26px; width:52px; height:52px; display:block;}
   #intervalOverlay .rest-time2{margin:10px 0 6px;}
   #intervalOverlay .rest-next2{margin-top:6px;}
   #intervalOverlay .rest-controls{margin:18px 0 0; gap:12px;}
@@ -476,7 +482,7 @@
     </div>
     <div class="avatar-wrap avatar-wrap-hoy" onclick="triggerAvatarUpload('sensei')" role="button" tabindex="0" aria-label="Cambiar la foto de Sensei">
       <img id="avatarImg_sensei" class="avatar-img" style="display:none;" alt="Sensei">
-      <span id="avatarPlaceholder_sensei" class="avatar-placeholder" aria-hidden="true">🥋</span>
+      <span id="avatarPlaceholder_sensei" class="avatar-placeholder" aria-hidden="true"><img class="avatar-img" src="avatar-sensei.svg" alt=""></span>
     </div>
   </div>
   <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFile(event)">
@@ -573,8 +579,7 @@
   <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:6px;">
     <div class="avatar-wrap" onclick="triggerAvatarUpload('itamae')">
       <img id="avatarImg_itamae" class="avatar-img" style="display:none;" alt="Itamae">
-      <span id="avatarPlaceholder_itamae" class="avatar-placeholder">🧑‍🍳</span>
-      <span class="avatar-edit-badge">✏️</span>
+      <span id="avatarPlaceholder_itamae" class="avatar-placeholder" aria-hidden="true"><img class="avatar-img" src="avatar-itamae.svg" alt=""></span>
     </div>
     <button id="avatarRemove_itamae" class="avatar-remove-link" style="display:none;" onclick="removeAvatarImage('itamae');">Quitar imagen</button>
     <div class="nutri-page-title" style="padding:0;">🍽️ Nutrición</div>
@@ -614,6 +619,7 @@
 <div class="rest-overlay" id="restBar">
   <button class="rest-dudas-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo">💬 Duda</button>
   <button class="rest-close-btn" onclick="cancelRestTimer()">✕</button>
+  <img class="rest-coach" id="restCoach" src="avatar-sensei.svg" alt="">
   <div class="rest-sub2">Descanso</div>
   <div class="rest-ex-name2" id="restLabel"></div>
   <div class="rest-time2" id="restTime">0:00</div>
@@ -635,6 +641,7 @@
 <div class="rest-overlay" id="intervalOverlay">
   <button class="rest-dudas-btn" onclick="askTeam()" aria-label="Preguntar una duda al equipo">💬 Duda</button>
   <button class="rest-close-btn" onclick="askExitInterval()" aria-label="Salir de la sesión de running">✕</button>
+  <img class="rest-coach" id="intCoach" src="avatar-sempai.svg" alt="">
   <div class="rest-sub2" id="intRound">Running</div>
   <div class="rest-ex-name2" id="intPhase"></div>
   <div class="rest-time2" id="intTime">0:00</div>
@@ -1671,6 +1678,7 @@
       : crossing ? '' : `Siguiente: ${nextInfo.name} — serie ${nextInfo.setNum}`;
     renderRestTarget();
 
+    document.getElementById('restCoach').src = coachAvatar('sensei');
     document.getElementById('restBar').classList.add('show');
     requestWakeLock();
     askNotificationPermission();
@@ -3506,6 +3514,10 @@
   // Cada una se guarda por separado en localStorage, redimensionada en el propio móvil antes de
   // guardar para no agotar el espacio disponible ----
   const AVATAR_KEYS = { sensei: 'sensei_avatar_img', sempai: 'sempai_avatar_img', itamae: 'itamae_avatar_img' };
+  // Imagen propia de cada especialista cuando no hay foto elegida en el móvil
+  function coachAvatar(who){
+    return getAvatarDataUrl(who) || `avatar-${who}.svg`;
+  }
   let avatarUploadTarget = 'sensei';
 
   function getAvatarDataUrl(who){
@@ -3533,7 +3545,7 @@
     }else{
       img.style.display = 'none'; img.src = '';
       placeholder.style.display = 'block';
-      placeholder.textContent = who === 'sempai' ? '🏃' : '🥋';
+      placeholder.innerHTML = `<img class="avatar-img" src="avatar-${who}.svg" alt="">`;
     }
     nameEl.textContent = COACH_NAMES[who];
   }
@@ -4283,6 +4295,7 @@
   }
 
   function openIntervalOverlay(){
+    document.getElementById('intCoach').src = coachAvatar('sempai');
     document.getElementById('intLive').style.display = 'contents';
     document.getElementById('intPauseBtn').textContent = intervalPaused ? '▶ Seguir' : '⏸ Pausar';
     closeExitInterval();
@@ -4749,7 +4762,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v70'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v71'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 

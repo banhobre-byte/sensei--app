@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 4 448 448" role="img" aria-label="Itamae">
+  <defs>
+    <radialGradient id="f" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#1f4a26"/><stop offset="1" stop-color="#0f1012"/></radialGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="270"><stop offset="0" stop-color="#d6f58a"/><stop offset=".5" stop-color="#63b548"/><stop offset="1" stop-color="#1f6b3a"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a078"/><stop offset="1" stop-color="#dd7a53"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#f)"/>
+  <!-- Pelo en llamas verdes, por debajo del gorro -->
+  <path d="M140 286L92 262L118 246L64 206L118 200L78 142L146 156L256 120L366 156L434 142L394 200L448 206L394 246L420 262L372 286Z" fill="url(#h)" stroke="#143f22" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Gorro de cocinero -->
+  <path d="M142 176C84 150 98 66 164 74C176 14 254 4 280 42C326 8 392 38 380 90C432 98 424 158 370 176Z" fill="#fff8ea" stroke="#5b4c39" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M190 160Q176 128 184 100M256 152V88M322 160Q338 130 330 104" fill="none" stroke="#cdbfa5" stroke-width="8" stroke-linecap="round"/>
+  <path d="M204 350H308V384L256 446L204 384Z" fill="#a94c30"/>
+  <!-- Chaquetilla blanca -->
+  <path d="M34 512C44 436 116 408 196 382L256 452L316 382C396 408 468 436 478 512Z" fill="#fff8ea" stroke="#5b4c39" stroke-width="5"/>
+  <path d="M322 374L346 390C326 446 292 486 254 512H190C250 478 302 430 322 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M190 374L166 390C186 446 220 486 258 512H322C262 478 210 430 190 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M136 190L132 246L118 244Q112 280 140 296L148 298L170 350L236 398Q256 406 276 398L342 350L364 298L372 296Q400 280 394 244L380 246L376 190Q256 150 136 190Z" fill="url(#c)" stroke="#5e2412" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M170 350L236 398Q256 406 276 398L342 350L364 298Q330 352 256 372Q196 362 148 298Z" fill="#b9573a" opacity=".5"/>
+  <!-- Banda del gorro -->
+  <path d="M130 170Q256 130 382 170L380 222Q256 184 132 222Z" fill="#1b1815"/>
+  <circle cx="256" cy="177" r="18" fill="#e0a83e"/>
+  <!-- Ojos entornados -->
+  <path d="M158 272L238 280Q232 304 202 304Q170 304 158 272Z" fill="#fff8ea"/>
+  <path d="M354 272L274 280Q280 304 310 304Q342 304 354 272Z" fill="#fff8ea"/>
+  <circle cx="206" cy="288" r="13" fill="#10281a"/><circle cx="302" cy="288" r="13" fill="#10281a"/>
+  <circle cx="210" cy="285" r="4" fill="#fff"/><circle cx="306" cy="285" r="4" fill="#fff"/>
+  <path d="M154 272L240 281M358 272L272 281" stroke="#2a1009" stroke-width="8" stroke-linecap="round"/>
+  <!-- Cejas -->
+  <path d="M144 240L238 254L238 272L150 262Z" fill="#17402a"/><path d="M368 240L274 254L274 272L362 262Z" fill="#17402a"/>
+  <path d="M256 300L248 322L260 325" fill="none" stroke="#8a3a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Perilla, media sonrisa y palillo -->
+  <path d="M234 376L256 370L278 376L268 398Q256 404 244 398Z" fill="#17402a"/>
+  <path d="M208 340Q262 362 312 330" fill="none" stroke="#2a1009" stroke-width="10" stroke-linecap="round"/>
+  <path d="M290 344L388 366" stroke="#5e2412" stroke-width="14" stroke-linecap="round"/><path d="M290 344L388 366" stroke="#f2cf8a" stroke-width="7" stroke-linecap="round"/>
+</svg>
