@@ -3678,7 +3678,7 @@
       id: 'volumen1',
       nombre: 'Volumen / hipertrofia',
       fechas: 'Ago 2026 – Oct/Nov 2026',
-      pesoInicio: '86,8 kg', pesoFin: '89-90 kg', ritmo: 'Mant. 2-3 sem, luego +0,25-0,4%/sem', grasa: 'No superar referencia actual',
+      ritmo: 'Mant. 2-3 sem, luego +0,25-0,4%/sem', grasa: 'No superar referencia actual',
       fuerza: 'Dominadas 37→40+ reps · Fondos 12,5-15kg→17,5kg · Remo 95kg→100-105kg · Curl martillo 12,5kg→15kg',
       objetivo: 'Superávit moderado (+300-500 kcal), proteína 1,8-2,2 g/kg. Sobrecarga progresiva semana a semana mientras el RIR lo permita.'
     },
@@ -3686,7 +3686,7 @@
       id: 'consolidacion',
       nombre: 'Consolidación',
       fechas: 'Dic 2026 – Ene 2027',
-      pesoInicio: '~89-90 kg', pesoFin: 'Estable ±0,5 kg', ritmo: 'Mantenimiento estricto', grasa: 'Estable, sin subir',
+      ritmo: 'Mantenimiento estricto', grasa: 'Estable, sin subir',
       fuerza: 'Mantener 38-40 reps y cargas actuales · foco técnica y RIR limpio · cero PRs forzados',
       objetivo: 'Mantenimiento o superávit ligero — pausa activa antes del siguiente empuje.'
     },
@@ -3694,7 +3694,7 @@
       id: 'volumen2',
       nombre: 'Volumen II',
       fechas: 'Feb 2027 – Mar 2027',
-      pesoInicio: '~89-90 kg', pesoFin: '92-93 kg', ritmo: '+0,25-0,4%/sem', grasa: 'Masa sube, grasa no se acelera',
+      ritmo: '+0,25-0,4%/sem', grasa: 'Masa sube, grasa no se acelera',
       fuerza: 'Dominadas 40→43+ reps · Fondos 15-17,5kg→20kg · Remo 100-105kg→110kg · Curl 15kg→17,5kg',
       objetivo: 'Segundo empuje de hipertrofia sobre lo ya consolidado — debería costar menos que el primer bloque.'
     },
@@ -3702,7 +3702,7 @@
       id: 'definicion',
       nombre: 'Definición / recomposición',
       fechas: 'Abr 2027 – Jun 2027',
-      pesoInicio: '~92-93 kg', pesoFin: '84-86 kg', ritmo: '-0,4-0,5%/sem (nunca más agresivo)', grasa: '15-18% (realista a 52 años)',
+      ritmo: '-0,4-0,5%/sem (nunca más agresivo)', grasa: '15-18% (realista a 52 años)',
       fuerza: 'Mantener fuerza — caída ligera de reps esperable. Umbral: 1-2 reps sueltas = normal; 3+ reps o 2+ sesiones seguidas cayendo = avisar a Itamae',
       objetivo: 'Déficit progresivo y controlado — nunca agresivo. Aquí se revela el trabajo de las fases anteriores.'
     },
@@ -3710,7 +3710,7 @@
       id: 'peak',
       nombre: 'Peak — verano',
       fechas: 'Jul 2027',
-      pesoInicio: '84-86 kg', pesoFin: 'Mantenimiento', ritmo: 'Ajuste fino, sin cambios bruscos', grasa: '15-16%',
+      ritmo: 'Ajuste fino, sin cambios bruscos', grasa: '15-16%',
       fuerza: 'Máximo histórico como cierre (objetivo >43 reps si el cuerpo lo pide, sin forzar)',
       objetivo: 'Mantenimiento en el pico, ajuste fino final. Cero riesgo de lesión antes del objetivo.'
     }
@@ -3732,6 +3732,9 @@
 
   function fasesHTML(){
     const faseActualId = getFaseActualId();
+    // Los pesos de cada fase son datos privados: vienen de athlete.json (sensei-data)
+    const pesos = {};
+    (pgCache('athlete').fases || []).forEach(f => { pesos[f.id] = f.peso; });
     return FASES.map(f => {
       const isCurrent = f.id === faseActualId;
       return `<div class="phase-card${isCurrent ? ' current' : ''}">
@@ -3739,7 +3742,7 @@
           <span class="phase-name">${f.nombre}${isCurrent ? '<span class="phase-now-tag">Ahora</span>' : ''}</span>
           <span class="phase-dates">${f.fechas}</span>
         </div>
-        <div class="phase-row"><span class="phase-row-label">Peso inicio → fin</span><b>${f.pesoInicio} → ${f.pesoFin}</b></div>
+        ${pesos[f.id] ? `<div class="phase-row"><span class="phase-row-label">Peso</span><b>${escapeHtml(pesos[f.id])}</b></div>` : ''}
         <div class="phase-row"><span class="phase-row-label">Ritmo semanal</span><b>${f.ritmo}</b></div>
         <div class="phase-row"><span class="phase-row-label">% grasa</span><b>${f.grasa}</b></div>
         <div class="phase-row"><span class="phase-row-label">Fuerza</span><b style="text-align:right; max-width:60%;">${f.fuerza}</b></div>
