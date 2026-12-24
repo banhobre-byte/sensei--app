@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 4 448 448" role="img" aria-label="Sempai">
+  <defs>
+    <radialGradient id="f" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#12405f"/><stop offset="1" stop-color="#0f1012"/></radialGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="270"><stop offset="0" stop-color="#a8f0ff"/><stop offset=".5" stop-color="#35a7e8"/><stop offset="1" stop-color="#1c4fa8"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a078"/><stop offset="1" stop-color="#dd7a53"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#f)"/>
+  <!-- Pelo en llamas azules, peinado por la velocidad -->
+  <path d="M130 250L112 178L128 112L172 62L196 74L262 22L272 52L356 20L340 60L436 52L396 98L484 122L422 148L472 196L408 200L430 246L378 256Z" fill="url(#h)" stroke="#12305f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M150 180L160 120L200 92L196 122L272 66L266 104L352 74L330 116L408 112L366 150L416 164L360 186Z" fill="#d6f8ff" opacity=".5"/>
+  <path d="M204 350H308V384L256 446L204 384Z" fill="#a94c30"/>
+  <!-- Camiseta de tirantes -->
+  <path d="M34 512C44 440 90 414 150 398L196 380Q206 440 256 446Q306 440 316 380L362 398C422 414 468 440 478 512Z" fill="#dd7a53" stroke="#5e2412" stroke-width="5"/>
+  <path d="M122 512L146 396L200 376Q208 438 256 442Q304 438 312 376L366 396L390 512Z" fill="#26211d" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M186 378Q194 452 256 456Q318 452 326 378" fill="none" stroke="#e0a83e" stroke-width="13"/>
+  <path d="M136 190L132 246L118 244Q112 280 140 296L148 298L170 350L236 398Q256 406 276 398L342 350L364 298L372 296Q400 280 394 244L380 246L376 190Q256 150 136 190Z" fill="url(#c)" stroke="#5e2412" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M170 350L236 398Q256 406 276 398L342 350L364 298Q330 352 256 372Q196 362 148 298Z" fill="#b9573a" opacity=".5"/>
+  <!-- Cinta de correr -->
+  <path d="M130 182Q256 142 382 182L380 222Q256 184 132 222Z" fill="#1b1815"/>
+  <path d="M131 196Q256 156 381 196L381 206Q256 166 131 206Z" fill="#e0a83e"/>
+  <!-- Ojos -->
+  <path d="M160 266L236 278Q232 306 202 306Q170 306 160 266Z" fill="#fff8ea"/>
+  <path d="M352 256L276 278Q282 306 310 306Q344 304 352 256Z" fill="#fff8ea"/>
+  <circle cx="212" cy="288" r="14" fill="#0e1f3a"/><circle cx="308" cy="287" r="14" fill="#0e1f3a"/>
+  <circle cx="216" cy="284" r="4.5" fill="#fff"/><circle cx="312" cy="283" r="4.5" fill="#fff"/>
+  <!-- Cejas: una, levantada -->
+  <path d="M148 248L240 262L238 282L152 268Z" fill="#12264a"/>
+  <path d="M272 252Q310 214 368 226L364 246Q316 240 276 272Z" fill="#12264a"/>
+  <path d="M256 300L248 322L260 325" fill="none" stroke="#8a3a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sonrisa de lado -->
+  <path d="M206 330Q262 358 310 342Q298 370 262 372Q222 368 206 330Z" fill="#fff8ea" stroke="#2a1009" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M196 336Q200 326 210 322" fill="none" stroke="#2a1009" stroke-width="8" stroke-linecap="round"/>
+  <!-- Tirita en la mejilla -->
+  <g transform="rotate(-24 344 318)"><rect x="322" y="309" width="42" height="17" rx="8" fill="#f8dfb8" stroke="#8a5a34" stroke-width="3"/><path d="M337 310V325M349 310V325" stroke="#8a5a34" stroke-width="2.5"/></g>
+</svg>
