@@ -106,6 +106,66 @@
   .phase-row-label{color:var(--text-dim);}
   .phase-goal{font-size:12px; color:var(--text-dim); line-height:1.5; margin-top:8px;}
   .phase-connector{width:2px; height:14px; background:var(--line); margin:0 auto;}
+  /* ---- Progreso: indicadores y gráficos ---- */
+  .progreso-view{--pg-fuerza:#c98500; --pg-run:#3987e5; --pg-cuerpo:#199e70; --pg-ok:#5c9a5c; --pg-avisa:#d9a21b; --pg-mal:#c1503f;}
+  .pg{padding:0 14px; display:flex; flex-direction:column; gap:14px;}
+  .pg button{font:inherit; color:inherit;}
+  .pg-tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:var(--bg-card); border:1px solid var(--line); border-radius:14px; padding:4px;}
+  .pg-tabs button{min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--text-dim); font-size:14px; font-weight:600; padding:0 2px;}
+  .pg-tabs button[aria-selected=true]{background:var(--gold); color:#0d0d0d;}
+  .pg-range{display:flex; gap:8px;}
+  .pg-range button{min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:20px; background:transparent; color:var(--text-dim); font-size:13px; font-weight:600;}
+  .pg-range button[aria-pressed=true]{border-color:var(--gold); color:var(--text);}
+  .pg-card{background:var(--bg-card); border:1px solid var(--line); border-radius:18px; padding:16px;}
+  .pg-card h2{margin:0; font-size:16px; font-weight:700; line-height:1.3;}
+  .pg-sub{margin:3px 0 0; font-size:13px; line-height:1.45; color:#b5aea0;}
+  .pg-hero{border-color:var(--gold-dim); background:linear-gradient(160deg,#221c10,var(--bg-card));}
+  .pg-hero h2{font-family:'Space Grotesk',-apple-system,'Segoe UI',Roboto,sans-serif; font-size:21px; line-height:1.25;}
+  .pg-tri{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;}
+  .pg-tri div{font-size:13px; color:#b5aea0;}
+  .pg-tri b{display:block; font-size:26px; line-height:1.15; color:var(--text);}
+  .pg-kpis{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pg-kpi{background:var(--bg-card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; text-align:left; display:flex; flex-direction:column; gap:3px; min-width:0;}
+  .pg-kpi-l{font-size:13px; color:#b5aea0;}
+  .pg-kpi-v{font-size:28px; font-weight:700; line-height:1.15;}
+  .pg-kpi-v small{font-size:14px; font-weight:500; color:#b5aea0;}
+  .pg-kpi-s{font-size:12.5px; line-height:1.35; color:#b5aea0;}
+  .pg-meter{height:6px; border-radius:3px; background:var(--line); margin:5px 0 3px;}
+  .pg-meter i{display:block; height:6px; border-radius:3px;}
+  .pg-notes{list-style:none; margin:10px 0 0; padding:0;}
+  .pg-notes li{display:flex; gap:10px; font-size:14.5px; line-height:1.4; padding:9px 0; border-top:1px solid var(--line);}
+  .pg-notes li:first-child{border-top:0; padding-top:0;} .pg-notes li:last-child{padding-bottom:0;}
+  .pg-read{margin:10px 0 2px; font-size:13px; line-height:1.4; color:#b5aea0; min-height:36px;}
+  .pg-read b{font-size:17px; color:var(--text); margin-right:6px;}
+  .pg-svg{display:block; width:100%; touch-action:pan-y; outline-offset:4px;}
+  .pg-svg text{font-size:11px; fill:#a39c8e; font-family:inherit;}
+  .pg-legend{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:8px; font-size:12.5px; color:#b5aea0;}
+  .pg-legend i{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+  .pg-legend i.pg-raya{width:18px; height:0; border-radius:0; border-top:2px dashed #a39c8e; vertical-align:4px;}
+  .pg-legend:empty{display:none;}
+  .pg-data{margin-top:10px; font-size:13px; color:#b5aea0;}
+  .pg-data summary, .pg-fases summary{cursor:pointer; min-height:32px; line-height:32px;}
+  .pg-data table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums;}
+  .pg-data td{padding:5px 0; border-top:1px solid var(--line); vertical-align:top;} .pg-data td+td{text-align:right; color:var(--text); padding-left:10px;}
+  .pg-ex{border-top:1px solid var(--line);}
+  .pg-ex-btn{display:grid; grid-template-columns:minmax(0,1fr) 64px 78px; gap:10px; align-items:center; width:100%; min-height:56px; padding:8px 0; background:transparent; border:0; text-align:left;}
+  .pg-ex-n{font-size:14.5px; font-weight:600; line-height:1.25;}
+  .pg-ex-s{display:block; font-size:12.5px; font-weight:400; color:#b5aea0; margin-top:2px;}
+  .pg-chg{font-size:13px; font-weight:700; text-align:right; white-space:nowrap;}
+  .pg-chg.up{color:#8fc98f;} .pg-chg.down{color:#f0a090;} .pg-chg.eq{color:#b5aea0;}
+  .pg-ex-body{padding:0 0 14px;}
+  .pg-group{margin:16px 0 4px; font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-dim);}
+  .pg-mini{display:grid; grid-template-columns:78px minmax(0,1fr) 62px; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); font-size:14px;}
+  .pg-mini:first-of-type{border-top:0;} .pg-mini b{font-size:18px;} .pg-mini span{color:#b5aea0; font-size:12px; display:block;}
+  .pg-mini > :last-child{text-align:right;}
+  .pg-stack{display:flex; gap:2px; height:28px; margin-top:12px;}
+  .pg-stack i{border-radius:4px; font-style:normal; font-size:12px; font-weight:700; line-height:28px; padding-left:7px; min-width:3px; white-space:nowrap;}
+  .pg-cal{display:grid; grid-template-columns:44px repeat(7,1fr); gap:4px; margin-top:12px; font-size:11.5px; color:#a39c8e; align-items:center; text-align:center;}
+  .pg-cal > :nth-child(8n+1){text-align:left;}
+  .pg-cal button{height:30px; padding:0; border:0; border-radius:6px; background:#211e1a; font-size:12px; font-weight:700; color:#0d0d0d;}
+  .pg-cal button.hoy{box-shadow:0 0 0 2px var(--text);}
+  .pg-cal .fut{height:30px;}
+  .pg-fases{padding:0 4px;} .pg-fases .phase-card{margin:0 0 14px;} .pg-fases summary{font-size:15px; font-weight:600; min-height:44px; line-height:44px;}
   .progreso-section-title{font-size:11px; text-transform:uppercase; letter-spacing:.8px;
     color:var(--text-dim); font-weight:700; padding:0 18px; margin:20px 0 10px;}
   .nutri-page-title{font-size:19px; font-weight:800; color:var(--gold); padding:18px 18px 4px;}
@@ -592,8 +652,7 @@
   <div class="brand" style="align-items:flex-start;">
     <button class="back-btn" onclick="showView('home')">← Menú</button>
   </div>
-  <div class="nutri-page-title" style="padding:14px 18px 4px;">📈 Progreso</div>
-  <div class="ci-hint" style="padding:0 18px 14px;">Periodización hacia el pico de verano 2027 — fuerza (Sensei) y composición corporal (Itamae), alineadas por fase.</div>
+  <div class="nutri-page-title" style="padding:14px 18px 12px;">📈 Progreso</div>
   <div id="progresoContent"><div class="loading">Cargando…</div></div>
 </div>
 
@@ -2906,13 +2965,14 @@
     const cacheKey = 'senseicache_plan_' + weekId;
     let template = null, week = null, fromNetwork = true;
     try{
-      let athlete = null, catalog = null;
-      [template, week, athlete, catalog] = await Promise.all([
+      let athlete = null, catalog = null, progreso = null;
+      [template, week, athlete, catalog, progreso] = await Promise.all([
         syncFetchJson('plan/template.json'), syncFetchJson(`plan/${weekId}.json`),
-        syncFetchJson('athlete.json'), syncFetchJson('exercises.json')]);
+        syncFetchJson('athlete.json'), syncFetchJson('exercises.json'), syncFetchJson('progreso.json')]);
       try{
         if(athlete) localStorage.setItem('senseicache_athlete', JSON.stringify(athlete));
         if(catalog) localStorage.setItem('senseicache_exercises', JSON.stringify(catalog));
+        if(progreso) localStorage.setItem('senseicache_progreso', JSON.stringify(progreso));
         if(template) localStorage.setItem('senseicache_plan_template', JSON.stringify(template));
         if(week) localStorage.setItem(cacheKey, JSON.stringify(week));
       }catch(e){ /* sin espacio: no pasa nada, es solo copia para uso sin conexión */ }
@@ -2930,6 +2990,7 @@
     renderDaySelector();
     renderDay(weekDataGlobal, selectedWeekday);
     renderHoy();
+    if(currentView === 'progreso') renderProgresoView();
   }
 
   function syncPending(){
@@ -3629,7 +3690,7 @@
       id: 'volumen1',
       nombre: 'Volumen / hipertrofia',
       fechas: 'Ago 2026 – Oct/Nov 2026',
-      pesoInicio: '86,8 kg', pesoFin: '89-90 kg', ritmo: 'Mant. 2-3 sem, luego +0,25-0,4%/sem', grasa: 'No superar referencia actual',
+      ritmo: 'Mant. 2-3 sem, luego +0,25-0,4%/sem', grasa: 'No superar referencia actual',
       fuerza: 'Dominadas 37→40+ reps · Fondos 12,5-15kg→17,5kg · Remo 95kg→100-105kg · Curl martillo 12,5kg→15kg',
       objetivo: 'Superávit moderado (+300-500 kcal), proteína 1,8-2,2 g/kg. Sobrecarga progresiva semana a semana mientras el RIR lo permita.'
     },
@@ -3637,7 +3698,7 @@
       id: 'consolidacion',
       nombre: 'Consolidación',
       fechas: 'Dic 2026 – Ene 2027',
-      pesoInicio: '~89-90 kg', pesoFin: 'Estable ±0,5 kg', ritmo: 'Mantenimiento estricto', grasa: 'Estable, sin subir',
+      ritmo: 'Mantenimiento estricto', grasa: 'Estable, sin subir',
       fuerza: 'Mantener 38-40 reps y cargas actuales · foco técnica y RIR limpio · cero PRs forzados',
       objetivo: 'Mantenimiento o superávit ligero — pausa activa antes del siguiente empuje.'
     },
@@ -3645,7 +3706,7 @@
       id: 'volumen2',
       nombre: 'Volumen II',
       fechas: 'Feb 2027 – Mar 2027',
-      pesoInicio: '~89-90 kg', pesoFin: '92-93 kg', ritmo: '+0,25-0,4%/sem', grasa: 'Masa sube, grasa no se acelera',
+      ritmo: '+0,25-0,4%/sem', grasa: 'Masa sube, grasa no se acelera',
       fuerza: 'Dominadas 40→43+ reps · Fondos 15-17,5kg→20kg · Remo 100-105kg→110kg · Curl 15kg→17,5kg',
       objetivo: 'Segundo empuje de hipertrofia sobre lo ya consolidado — debería costar menos que el primer bloque.'
     },
@@ -3653,7 +3714,7 @@
       id: 'definicion',
       nombre: 'Definición / recomposición',
       fechas: 'Abr 2027 – Jun 2027',
-      pesoInicio: '~92-93 kg', pesoFin: '84-86 kg', ritmo: '-0,4-0,5%/sem (nunca más agresivo)', grasa: '15-18% (realista a 52 años)',
+      ritmo: '-0,4-0,5%/sem (nunca más agresivo)', grasa: '15-18% (realista a 52 años)',
       fuerza: 'Mantener fuerza — caída ligera de reps esperable. Umbral: 1-2 reps sueltas = normal; 3+ reps o 2+ sesiones seguidas cayendo = avisar a Itamae',
       objetivo: 'Déficit progresivo y controlado — nunca agresivo. Aquí se revela el trabajo de las fases anteriores.'
     },
@@ -3661,7 +3722,7 @@
       id: 'peak',
       nombre: 'Peak — verano',
       fechas: 'Jul 2027',
-      pesoInicio: '84-86 kg', pesoFin: 'Mantenimiento', ritmo: 'Ajuste fino, sin cambios bruscos', grasa: '15-16%',
+      ritmo: 'Ajuste fino, sin cambios bruscos', grasa: '15-16%',
       fuerza: 'Máximo histórico como cierre (objetivo >43 reps si el cuerpo lo pide, sin forzar)',
       objetivo: 'Mantenimiento en el pico, ajuste fino final. Cero riesgo de lesión antes del objetivo.'
     }
@@ -3681,37 +3742,523 @@
     return 'peak';
   }
 
-  function renderProgresoView(){
+  function fasesHTML(){
     const faseActualId = getFaseActualId();
-    let html = '';
-    FASES.forEach((f, i) => {
+    // Los pesos de cada fase son datos privados: vienen de athlete.json (sensei-data)
+    const pesos = {};
+    (pgCache('athlete').fases || []).forEach(f => { pesos[f.id] = f.peso; });
+    return FASES.map(f => {
       const isCurrent = f.id === faseActualId;
-      html += `<div class="phase-card${isCurrent ? ' current' : ''}">
+      return `<div class="phase-card${isCurrent ? ' current' : ''}">
         <div class="phase-head">
           <span class="phase-name">${f.nombre}${isCurrent ? '<span class="phase-now-tag">Ahora</span>' : ''}</span>
           <span class="phase-dates">${f.fechas}</span>
         </div>
-        <div class="phase-row"><span class="phase-row-label">Peso inicio → fin</span><b>${f.pesoInicio} → ${f.pesoFin}</b></div>
+        ${pesos[f.id] ? `<div class="phase-row"><span class="phase-row-label">Peso</span><b>${escapeHtml(pesos[f.id])}</b></div>` : ''}
         <div class="phase-row"><span class="phase-row-label">Ritmo semanal</span><b>${f.ritmo}</b></div>
         <div class="phase-row"><span class="phase-row-label">% grasa</span><b>${f.grasa}</b></div>
         <div class="phase-row"><span class="phase-row-label">Fuerza</span><b style="text-align:right; max-width:60%;">${f.fuerza}</b></div>
         <div class="phase-goal">${f.objetivo}</div>
       </div>`;
-      if(i < FASES.length - 1) html += `<div class="phase-connector"></div>`;
-    });
-    const pm = pesoMedia3Semanas();
-    if(pm){
-      let objetivo = '';
-      try{
-        const athlete = JSON.parse(localStorage.getItem('senseicache_athlete'));
-        const hoy = todayISO();
-        const fase = athlete && (athlete.fases || []).find(f => f.desde <= hoy && hoy <= f.hasta);
-        if(fase && fase.peso) objetivo = ` · objetivo ${escapeHtml(fase.peso)}`;
-      }catch(e){ /* sin datos sincronizados */ }
-      html = `<div class="phase-card"><div class="phase-row"><span class="phase-row-label">Peso (media de ${pm.n === 3 ? 'las 3 últimas semanas' : `${pm.n} de las 3 últimas semanas`})</span><b>${fmtDec(pm.media)} kg${objetivo}</b></div></div><div class="phase-connector"></div>` + html;
-    }
-    document.getElementById('progresoContent').innerHTML = html;
+    }).join('<div class="phase-connector"></div>');
   }
+
+  // ---- Progreso: datos ----
+  // Todo sale de lo registrado en el móvil (historial y check-ins). Las metas y lo anterior a la app
+  // llegan de sensei-data (progreso.json, athlete.json, exercises.json); sin ellos, esa parte no se muestra.
+  let progTab = 'resumen', progRange = 42, progOpen = null;
+  let progCharts = {};
+  const PG_RANGOS = [[42, '6 semanas'], [91, '3 meses'], [0, 'Todo']];
+  const PG_GRUPOS = { traccion: 'Tracción', empuje: 'Empuje', pierna: 'Pierna', core: 'Core', otros: 'Otros' };
+  const PG_UMBRAL = 2.5; // % a partir del cual un cambio cuenta como subida o bajada
+  const PG_BASICOS = /dominadas|remo unilateral|jal[oó]n|press pecho|fondos/i;
+
+  function pgCache(name){ try{ return JSON.parse(localStorage.getItem('senseicache_' + name)) || {}; }catch(e){ return {}; } }
+  function pgNum(v){ const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+  function pgReps(v){ return String(v == null ? '' : v).split('+').reduce((a, x) => a + (parseInt(x, 10) || 0), 0); }
+  function pgRir(v){ const m = String(v == null ? '' : v).match(/\d+/); return m ? Number(m[0]) : null; }
+  function pgFmt(n, d = 1){ return fmtDec(Math.round(n * 10 ** d) / 10 ** d); }
+  function pgMean(a){ return a.reduce((x, y) => x + y, 0) / a.length; }
+  function pgAddDays(iso, n){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoFromDate(d); }
+  function pgMonday(iso){ return pgAddDays(iso, -((new Date(iso + 'T12:00:00').getDay() + 6) % 7)); }
+  function pgDesde(dias){ return dias ? pgAddDays(todayISO(), -dias) : '0000'; }
+  function pgPlural(n, uno, varios){ return `${n} ${n === 1 ? uno : varios}`; }
+
+  // Peso: check-ins de los viernes más los anteriores a la app
+  function pgPesos(){
+    const by = {};
+    (pgCache('progreso').peso || []).forEach(p => { if(pgNum(p.kg)) by[p.fecha] = { date: p.fecha, kg: pgNum(p.kg), nota: p.nota || '' }; });
+    pgCheckins().forEach(c => { if(typeof c.peso === 'number') by[c.date] = { date: c.date, kg: c.peso, nota: '' }; });
+    return Object.values(by).sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // Check-ins con el semáforo recalculado con los umbrales de hoy. Un dato imposible (una errata) se descarta.
+  function pgCheckins(){
+    const rangos = { vfc: [20, 250], fc: [30, 110], temp: [30, 40], sueno: [2, 14], tsb: [-60, 60] };
+    const list = [];
+    for(let i = 0; i < localStorage.length; i++){
+      const m = (localStorage.key(i) || '').match(/^sensei_checkin_(\d{4}-\d{2}-\d{2})$/);
+      const raw = m && loadCheckin(m[1]);
+      if(!raw) continue;
+      const c = { date: m[1], sensacion: raw.sensacion || 'buena', peso: raw.peso, malos: [] };
+      Object.keys(rangos).forEach(k => {
+        const v = typeof raw[k] === 'number' ? raw[k] : null;
+        c[k] = v !== null && v >= rangos[k][0] && v <= rangos[k][1] ? v : null;
+        if(v !== null && c[k] === null) c.malos.push(`${k.toUpperCase()} ${fmtDec(v)}`);
+      });
+      const s = computeSemaforo(c);
+      c.semaforo = s.semaforo; c.motivo = s.justificacion;
+      list.push(c);
+    }
+    return list.sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  // Carreras de la app más las anteriores; si hay dos del mismo día, manda la app y la otra rellena huecos
+  function pgRuns(){
+    const by = {};
+    (pgCache('progreso').running || []).forEach(r => { by[r.fecha] = Object.assign({}, r, { date: r.fecha }); });
+    getRunningHistory().forEach(r => {
+      const limpio = {};
+      Object.keys(r).forEach(k => { if(r[k] !== null && r[k] !== undefined) limpio[k] = r[k]; });
+      by[r.date] = Object.assign({}, by[r.date], limpio);
+    });
+    const meta = (pgCache('progreso').metas || {}).running;
+    return Object.values(by).sort((a, b) => a.date.localeCompare(b.date)).map(r => {
+      r.min = r.repeticiones && r.bloqueMin ? r.repeticiones * r.bloqueMin : null;
+      const dolor = (r.dolores || []).length > 0;
+      r.limpia = !meta ? null
+        : dolor || (r.fcMedia && r.fcMedia > meta.fcMax) || (r.rpe && r.rpe > meta.rpeMax) || r.valida === false ? false
+        : r.fcMedia && r.rpe ? true : null;
+      return r;
+    });
+  }
+
+  function pgExercises(){
+    const catalog = pgCache('exercises').exercises || {};
+    const idOf = {};
+    Object.keys(catalog).forEach(id => [catalog[id].nombre].concat(catalog[id].alias || []).forEach(n => { idOf[n.toLowerCase()] = id; }));
+    const map = {};
+    loadHistory().filter(h => h.type === 'strength' && h.sets && h.sets.length).forEach(h => {
+      const id = idOf[h.name.toLowerCase()], cat = catalog[id] || {};
+      if(cat.grupo === 'protocolo' || (!id && REHAB_RE.test(h.name))) return;
+      const key = id || h.name;
+      const ex = map[key] = map[key] || { key, nombre: cat.nombre || h.name, grupo: PG_GRUPOS[cat.grupo] ? cat.grupo : 'otros', corporal: !!cat.pesoCorporal, noFallo: !!cat.nuncaAlFallo, ses: [] };
+      const mismo = ex.ses.find(s => s.date === h.date);
+      if(mismo) mismo.sets = mismo.sets.concat(h.sets); else ex.ses.push({ date: h.date, sets: h.sets.slice() });
+    });
+    const pesos = pgPesos(), cuerpo = pesos.length ? pesos[pesos.length - 1].kg : null;
+    return Object.values(map).map(ex => {
+      ex.ses.sort((a, b) => a.date.localeCompare(b.date));
+      const conKg = ex.ses.filter(s => s.sets.some(t => pgNum(t.kg) > 0)).length;
+      const lastre = /fondos|lastre/i.test(ex.nombre) && !ex.corporal;
+      ex.modo = ex.corporal || conKg < ex.ses.length / 2 || (lastre && !cuerpo) ? 'reps' : lastre ? 'lastre' : 'rm';
+      const cuenta = {};
+      ex.ses.forEach(s => { cuenta[s.sets.length] = (cuenta[s.sets.length] || 0) + 1; });
+      const nSeries = Number(Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a] || b - a)[0]);
+      ex.ses.forEach(s => {
+        if(ex.modo === 'reps'){
+          s.valor = s.sets.reduce((a, t) => a + pgReps(t.reps), 0);
+          s.corta = s.sets.length < nSeries; // con menos series, el total de repeticiones no se puede comparar
+          s.txt = s.sets.map(t => t.reps).join('-');
+          return;
+        }
+        // Mejor serie según la fórmula de Epley: kg × (1 + reps/30)
+        const kgs = s.sets.map(t => pgNum(t.kg) || 0).sort((a, b) => a - b), med = kgs[Math.floor((kgs.length - 1) / 2)];
+        s.valor = 0;
+        s.sets.forEach(t => {
+          let kg = pgNum(t.kg) || 0;
+          const reps = parseInt(t.reps, 10) || 0;
+          if(ex.modo === 'lastre'){ if(kg >= 60) kg = 0; } // peso corporal apuntado en la casilla del lastre
+          else if(med && kg > med * 1.5) return;            // errata de carga
+          const v = (ex.modo === 'lastre' ? cuerpo + kg : kg) * (1 + reps / 30);
+          if(v > s.valor && reps){ s.valor = v; s.txt = kg ? `${fmtDec(kg)} kg × ${reps}` : `${reps} sin lastre`; }
+        });
+      });
+      ex.ses = ex.ses.filter(s => s.valor > 0);
+      // Si la carga salta de golpe (otra máquina, u otra forma de anotarla), lo anterior no es comparable
+      if(ex.modo === 'rm') for(let i = ex.ses.length - 1; i > 0; i--){
+        const r = ex.ses[i].valor / ex.ses[i - 1].valor;
+        if(r >= 1.5 || r <= 0.7){ ex.corte = ex.ses[i].date; break; }
+      }
+      return ex;
+    }).filter(ex => ex.ses.length);
+  }
+
+  // Cambio entre las primeras y las últimas sesiones del periodo (media de 2 y 2 si hay bastantes)
+  function pgCambio(ex, desde){
+    const v = ex.ses.filter(s => s.date >= desde && s.date >= (ex.corte || '') && !s.corta).map(s => s.valor);
+    if(v.length < 3) return null;
+    const n = v.length >= 4 ? 2 : 1;
+    const a = pgMean(v.slice(0, n)), b = pgMean(v.slice(-n));
+    const pct = (b - a) / a * 100;
+    return { pct, dir: pct >= PG_UMBRAL ? 'up' : pct <= -PG_UMBRAL ? 'down' : 'eq' };
+  }
+
+  function pgRecords(exs, desde){
+    const out = [];
+    exs.forEach(ex => {
+      let max = 0, rec = null;
+      ex.ses.filter(s => s.date >= (ex.corte || '')).forEach((s, i) => {
+        if(i >= 2 && s.valor > max * 1.005) rec = s;
+        max = Math.max(max, s.valor);
+      });
+      if(rec && rec.date >= desde) out.push({ ex, s: rec });
+    });
+    return out.sort((a, b) => b.s.date.localeCompare(a.s.date));
+  }
+
+  // Alerta de caída del equipo (D10): −3 repeticiones en una sesión, o −2 dos sesiones seguidas, con la misma carga
+  function pgCaidas(exs){
+    return exs.filter(ex => PG_BASICOS.test(ex.nombre)).map(ex => {
+      const firma = s => ex.modo === 'reps' ? s.sets.length : s.sets.map(t => pgNum(t.kg) || 0).join('/');
+      const tot = s => s.sets.reduce((a, t) => a + pgReps(t.reps), 0);
+      const u = ex.ses.slice(-3);
+      if(u.length < 2 || u[u.length - 1].date < pgDesde(14)) return null;
+      const d = u.slice(1).map((s, i) => firma(s) === firma(u[i]) ? tot(s) - tot(u[i]) : null);
+      const last = d[d.length - 1];
+      if(last === null) return null;
+      return last <= -3 || (d.length === 2 && last <= -2 && d[0] !== null && d[0] <= -2) ? { ex, n: last, date: u[u.length - 1].date } : null;
+    }).filter(Boolean);
+  }
+
+  // Series por semana y grupo, desde el lunes de la semana "hace n"
+  function pgSemanas(exs, n){
+    const lunes = pgMonday(todayISO()), weeks = [];
+    for(let i = n - 1; i >= 0; i--) weeks.push({ date: pgAddDays(lunes, -7 * i), total: 0 });
+    exs.forEach(ex => ex.ses.forEach(s => {
+      const w = weeks.find(x => x.date === pgMonday(s.date));
+      if(w){ w[ex.grupo] = (w[ex.grupo] || 0) + s.sets.length; w.total += s.sets.length; }
+    }));
+    const first = weeks.findIndex(w => w.total);
+    return first < 0 ? [] : weeks.slice(first);
+  }
+
+  // ---- Progreso: piezas ----
+  function pgCard(title, sub, body){
+    return `<section class="pg-card"><h2>${title}</h2>${sub ? `<p class="pg-sub">${sub}</p>` : ''}${body}</section>`;
+  }
+  function pgKpi(label, value, sub, pct, color, tab){
+    const meter = pct == null ? '' : `<div class="pg-meter" aria-hidden="true"><i style="width:${Math.max(3, Math.min(100, pct))}%; background:${color}"></i></div>`;
+    const tag = tab ? 'button' : 'div';
+    return `<${tag} class="pg-kpi"${tab ? ` type="button" data-pg-tab="${tab}"` : ''}><span class="pg-kpi-l">${label}</span><span class="pg-kpi-v">${value}</span>${meter}<span class="pg-kpi-s">${sub}</span></${tag}>`;
+  }
+  function pgChg(c){
+    if(!c) return '<span class="pg-chg eq">pocos datos</span>';
+    if(c.dir === 'eq') return '<span class="pg-chg eq">= igual</span>';
+    return `<span class="pg-chg ${c.dir}">${c.dir === 'up' ? '▲ +' : '▼ −'}${pgFmt(Math.abs(c.pct), 0)} %</span>`;
+  }
+  function pgSpark(vals, color){
+    if(vals.length < 2) return '<span></span>';
+    const lo = Math.min(...vals), hi = Math.max(...vals), k = Math.max(hi - lo, hi * 0.06);
+    const base = (hi + lo) / 2 - k / 2;
+    const p = vals.map((v, i) => [4 + i * 54 / (vals.length - 1), 23 - (v - base) / k * 18]);
+    const e = p[p.length - 1];
+    return `<svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><polyline points="${p.map(q => q.map(n => n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1].toFixed(1)}" r="3.5" fill="${color}"/></svg>`;
+  }
+  function pgTicks(lo, hi){
+    const raw = (hi - lo) / 3 || 1, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+    const t = [];
+    for(let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) t.push(Math.round(v * 100) / 100);
+    return t;
+  }
+
+  // Gráfico de línea o columnas. Al tocarlo, la línea de lectura de arriba muestra ese punto;
+  // «Ver los datos» trae lo mismo en una tabla.
+  // o: { id, tipo:'linea'|'barras', pts:[{date, y, lee, color, hueco}], color, fmt, ref:{y,txt}, banda:{min,max,txt}, alt }
+  function pgChart(o){
+    if(!o.pts.length) return '<p class="pg-sub" style="margin-top:12px;">Todavía no hay datos en este periodo.</p>';
+    const W = Math.max(260, document.getElementById('progresoContent').clientWidth - 62), H = 160, L = 34, R = 12, T = 10, B = 22;
+    const barras = o.tipo === 'barras', fmt = o.fmt || (v => pgFmt(v));
+    const ys = o.pts.map(p => p.y).concat(o.ref ? [o.ref.y] : [], o.banda ? [o.banda.min, o.banda.max] : []);
+    let lo = Math.min(...ys), hi = Math.max(...ys);
+    if(barras){ lo = 0; hi *= 1.08; }
+    else { const m = Math.max((hi - lo) * 0.15, hi * 0.02); lo -= m; hi += m; }
+    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const time = p => new Date(p.date + 'T12:00:00').getTime();
+    const t0 = time(o.pts[0]), t1 = time(o.pts[o.pts.length - 1]), n = o.pts.length;
+    const slot = (W - L - R) / n;
+    const x = (p, i) => barras ? L + slot * (i + 0.5) : n === 1 || t1 === t0 ? (L + W - R) / 2 : L + 6 + (time(p) - t0) / (t1 - t0) * (W - L - R - 12);
+    const xs = o.pts.map(x);
+    let s = '';
+    if(o.banda) s += `<rect x="${L}" y="${y(o.banda.max).toFixed(1)}" width="${W - L - R}" height="${(y(o.banda.min) - y(o.banda.max)).toFixed(1)}" fill="${o.color}" opacity=".16"/>`;
+    pgTicks(lo, hi).forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#2b2823"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmtDec(v)}</text>`; });
+    if(barras){
+      const w = Math.min(24, slot - 2);
+      o.pts.forEach((p, i) => {
+        const yy = y(p.y), h = Math.max(0, H - B - yy), r = Math.min(4, h, w / 2), a = xs[i] - w / 2;
+        if(h > 0) s += `<path d="M${a.toFixed(1)} ${H - B}v${-(h - r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(w - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}v${(h - r).toFixed(1)}z" fill="${p.color || o.color}"/>`;
+      });
+    }
+    if(o.ref) s += `<line x1="${L}" x2="${W - R}" y1="${y(o.ref.y).toFixed(1)}" y2="${y(o.ref.y).toFixed(1)}" stroke="#a39c8e" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    if(!barras){
+      s += `<polyline points="${o.pts.map((p, i) => p.hueco ? '' : `${xs[i].toFixed(1)},${y(p.y).toFixed(1)}`).filter(Boolean).join(' ')}" fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      if(n <= 24) o.pts.forEach((p, i) => { s += `<circle cx="${xs[i].toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="4" fill="${p.hueco ? '#161513' : p.color || o.color}" stroke="${p.hueco ? o.color : '#161513'}" stroke-width="2"/>`; });
+    }
+    s += `<text x="${barras ? xs[0] : L}" y="${H - 5}" text-anchor="${barras && n > 1 ? 'middle' : 'start'}">${formatShortDate(o.pts[0].date)}</text>`;
+    if(n > 1) s += `<text x="${barras ? xs[n - 1] : W - R}" y="${H - 5}" text-anchor="${barras ? 'middle' : 'end'}">${formatShortDate(o.pts[n - 1].date)}</text>`;
+    s += `<line class="pg-cur" y1="${T}" y2="${H - B}" stroke="#f2ede2" stroke-opacity=".45" visibility="hidden"/>${barras ? '' : `<circle class="pg-dot" r="6" fill="${o.color}" stroke="#f2ede2" stroke-width="2" visibility="hidden"/>`}`;
+    const lee = p => `<b>${fmt(p.y)}</b>${formatShortDate(p.date)}${p.lee ? ' · ' + p.lee : ''}`;
+    progCharts[o.id] = { xs, W, ys: o.pts.map(p => y(p.y)), lee: o.pts.map(lee), i: n - 1 };
+    return `<p class="pg-read" id="pgRead-${o.id}" aria-live="polite">${lee(o.pts[n - 1])}</p>
+      <svg class="pg-svg" data-pg-chart="${o.id}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${o.alt}">${s}</svg>
+      <div class="pg-legend">${o.leyenda || ''}${o.banda ? `<span><i style="background:${o.color}; opacity:.35"></i>${o.banda.txt}</span>` : ''}${o.ref ? `<span><i class="pg-raya"></i>${o.ref.txt}</span>` : ''}</div>
+      <details class="pg-data"><summary>Ver los datos</summary><table>${o.pts.slice().reverse().map(p => `<tr><td>${formatShortDate(p.date)}</td><td>${fmt(p.y)}${p.lee ? ' · ' + p.lee : ''}</td></tr>`).join('')}</table></details>`;
+  }
+
+  function pgSelect(id, i){
+    const c = progCharts[id], svg = document.querySelector(`[data-pg-chart="${id}"]`);
+    if(!c || !svg) return;
+    c.i = Math.max(0, Math.min(c.xs.length - 1, i));
+    document.getElementById('pgRead-' + id).innerHTML = c.lee[c.i];
+    const cur = svg.querySelector('.pg-cur'), dot = svg.querySelector('.pg-dot');
+    cur.setAttribute('x1', c.xs[c.i]); cur.setAttribute('x2', c.xs[c.i]); cur.setAttribute('visibility', 'visible');
+    if(dot){ dot.setAttribute('cx', c.xs[c.i]); dot.setAttribute('cy', c.ys[c.i]); dot.setAttribute('visibility', 'visible'); }
+  }
+
+  // Calendario: una fila por semana, de lunes a domingo. dia(iso) → { color, letra, lee }
+  function pgCalendar(id, semanas, dia){
+    const hoy = todayISO(), lunes = pgMonday(hoy);
+    let h = '<span></span>' + ['L','M','X','J','V','S','D'].map(d => `<span>${d}</span>`).join('');
+    for(let i = semanas - 1; i >= 0; i--){
+      const ini = pgAddDays(lunes, -7 * i);
+      h += `<span>${formatShortDate(ini)}</span>`;
+      for(let j = 0; j < 7; j++){
+        const iso = pgAddDays(ini, j);
+        if(iso > hoy){ h += '<span class="fut"></span>'; continue; }
+        const d = dia(iso);
+        const txt = `${formatShortDate(iso)}: ${d ? d.lee : 'sin registro'}`;
+        h += `<button type="button" class="${iso === hoy ? 'hoy' : ''}" data-pg-day="${id}" data-txt="${escapeHtml(txt)}" aria-label="${escapeHtml(txt)}"${d ? ` style="background:${d.color}"` : ''}>${d ? d.letra : ''}</button>`;
+      }
+    }
+    return `<div class="pg-cal">${h}</div><p class="pg-read" id="pgRead-${id}" aria-live="polite">Toca un día para ver el detalle.</p>`;
+  }
+
+  // ---- Progreso: pestañas ----
+  function pgResumen(){
+    const exs = pgExercises(), runs = pgRuns(), cis = pgCheckins(), metas = pgCache('progreso').metas || {};
+    const desde = pgDesde(42), hoy = todayISO(), lunes = pgMonday(hoy);
+    const cambios = exs.map(ex => ({ ex, c: pgCambio(ex, desde) })).filter(x => x.c);
+    const n = d => cambios.filter(x => x.c.dir === d).length;
+    let html = '';
+    if(cambios.length){
+      const up = n('up'), down = n('down');
+      const frase = up > down ? 'Tu fuerza va hacia arriba' : down > up ? 'Tu fuerza va hacia abajo' : 'Tu fuerza se mantiene';
+      html += `<section class="pg-card pg-hero"><h2>${frase}</h2><p class="pg-sub">Tus ejercicios en las últimas 6 semanas</p><div class="pg-tri"><div><b>${up}</b>▲ suben</div><div><b>${n('eq')}</b>= siguen igual</div><div><b>${down}</b>▼ bajan</div></div></section>`;
+    }
+
+    const kpis = [];
+    const hechos = {};
+    exs.forEach(ex => ex.ses.forEach(s => { hechos[s.date] = 'F'; }));
+    runs.forEach(r => { hechos[r.date] = hechos[r.date] ? 'F+R' : 'R'; });
+    const semana = [0,1,2,3,4,5,6].map(i => pgAddDays(lunes, i));
+    const hechosSem = semana.filter(d => hechos[d]).length;
+    const plan = (weekDataGlobal && weekDataGlobal.overrides) || {};
+    const previstos = semana.every(d => plan[d]) ? semana.filter(d => plan[d].type !== 'descanso' || hechos[d]).length : 0;
+    kpis.push(pgKpi('Entrenos esta semana', previstos ? `${hechosSem} <small>de ${previstos}</small>` : hechosSem, previstos ? 'según tu plan' : 'días con registro', previstos ? hechosSem / previstos * 100 : null, 'var(--gold)'));
+
+    Object.keys(metas.reps || {}).forEach(id => {
+      const ex = exs.find(e => e.key === id), m = metas.reps[id];
+      const s = ex && ex.ses.filter(x => !x.corta).pop();
+      if(s) kpis.push(pgKpi(escapeHtml(ex.nombre), `${s.valor} <small>reps</small>`, `${formatShortDate(s.date)} · objetivo ${m[0]}-${m[1]}`, s.valor / m[1] * 100, 'var(--pg-fuerza)', 'fuerza'));
+    });
+    const conMin = runs.filter(r => r.min), ultRun = conMin[conMin.length - 1];
+    if(ultRun){
+      const m = metas.running, total = m && m.rondas * m.bloqueMin;
+      kpis.push(pgKpi('Trote en tu última carrera', `${ultRun.min} <small>min${m ? ` de ${total}` : ''}</small>`, `${formatShortDate(ultRun.date)} · ${ultRun.repeticiones} rondas de ${ultRun.bloqueMin}'`, m ? ultRun.min / total * 100 : null, 'var(--pg-run)', 'running'));
+    }
+    const ci14 = cis.filter(c => c.date > pgDesde(14));
+    if(ci14.length){
+      const v = ci14.filter(c => c.semaforo === 'verde').length;
+      kpis.push(pgKpi('Mañanas en verde', `${v} <small>de ${ci14.length}</small>`, 'check-ins de los últimos 14 días', v / ci14.length * 100, 'var(--pg-ok)', 'cuerpo'));
+    }
+    html += `<div class="pg-kpis">${kpis.join('')}</div>`;
+
+    // Lo más destacado: como mucho cuatro frases, primero lo que pide atención
+    const notas = [];
+    pgCaidas(exs).slice(0, 2).forEach(c => notas.push(['⚠️', `<b>${escapeHtml(c.ex.nombre)}</b> ha bajado ${-c.n} repeticiones con la misma carga (${formatShortDate(c.date)}). Coméntalo con el equipo.`]));
+    pgRecords(exs, desde).slice(0, 2).forEach(r => notas.push(['🏆', `Tu mejor marca en <b>${escapeHtml(r.ex.nombre)}</b>: ${escapeHtml(r.ex.modo === 'reps' ? r.s.valor + ' reps' : r.s.txt)} (${formatShortDate(r.s.date)}).`]));
+    const mejor = cambios.filter(x => x.c.dir === 'up').sort((a, b) => b.c.pct - a.c.pct)[0];
+    if(mejor) notas.push(['📈', `Lo que más sube: <b>${escapeHtml(mejor.ex.nombre)}</b>, +${pgFmt(mejor.c.pct, 0)} % en 6 semanas.`]);
+    const dentro = ex => { const m = (metas.reps || {})[ex.key], u = ex.ses.filter(s => !s.corta).pop(); return !!m && !!u && u.valor >= m[0]; };
+    const peor = cambios.filter(x => x.c.dir === 'down').sort((a, b) => a.c.pct - b.c.pct)[0];
+    if(peor) notas.push(['📉', `Lo que más baja: <b>${escapeHtml(peor.ex.nombre)}</b>, −${pgFmt(-peor.c.pct, 0)} % en 6 semanas${dentro(peor.ex) ? ', pero sigue dentro del objetivo de la fase' : ''}.`]);
+    if(notas.length) html += pgCard('Lo más destacado', '', `<ul class="pg-notes">${notas.slice(0, 4).map(x => `<li><span aria-hidden="true">${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul>`);
+
+    if(Object.keys(hechos).length) html += pgCard('Constancia', 'Días entrenados en las últimas 8 semanas',
+      pgCalendar('dias', 8, iso => {
+        const h = hechos[iso];
+        if(!h) return null;
+        const partes = [];
+        if(h !== 'R') partes.push(pgPlural(exs.reduce((a, ex) => a + ex.ses.filter(s => s.date === iso).reduce((b, s) => b + s.sets.length, 0), 0), 'serie', 'series') + ' de fuerza');
+        if(h !== 'F'){ const r = runs.find(x => x.date === iso); partes.push('running' + (r.repeticiones ? ` × ${r.repeticiones}` : '')); }
+        return { letra: h === 'F+R' ? 'FR' : h, color: h === 'F+R' ? 'linear-gradient(110deg,var(--pg-fuerza) 50%,var(--pg-run) 50%)' : h === 'R' ? 'var(--pg-run)' : 'var(--pg-fuerza)', lee: partes.join(' y ') };
+      }) + '<div class="pg-legend"><span><i style="background:var(--pg-fuerza)"></i>F · Fuerza</span><span><i style="background:var(--pg-run)"></i>R · Running</span></div>');
+    else html += pgCard('Aún no hay entrenos registrados', 'Cuando guardes tu primera sesión, aquí verás tu evolución.', '');
+
+    return html + `<details class="pg-fases"><summary>Plan por fases hasta verano de 2027</summary>${fasesHTML()}</details>`;
+  }
+
+  function pgFuerza(){
+    const exs = pgExercises(), desde = pgDesde(progRange);
+    const activos = exs.filter(ex => ex.ses.some(s => s.date >= desde));
+    if(!activos.length) return pgCard('Sin sesiones de fuerza', 'No hay series registradas en este periodo.', '');
+    let lista = '';
+    Object.keys(PG_GRUPOS).forEach(g => {
+      const del = activos.filter(ex => ex.grupo === g).sort((a, b) => b.ses.length - a.ses.length);
+      if(!del.length) return;
+      lista += `<div class="pg-group">${PG_GRUPOS[g]}</div>`;
+      del.forEach(ex => {
+        const ses = ex.ses.filter(s => s.date >= desde), ult = ses[ses.length - 1], abierto = progOpen === ex.key;
+        lista += `<div class="pg-ex"><button type="button" class="pg-ex-btn" data-pg-ex="${escapeHtml(ex.key)}" aria-expanded="${abierto}"><span class="pg-ex-n">${escapeHtml(ex.nombre)}<span class="pg-ex-s">${escapeHtml(ult.txt)}${ex.modo === 'reps' ? ` = ${ult.valor}` : ''}</span></span>${pgSpark(ses.filter(s => !s.corta).map(s => s.valor), '#c98500')}${pgChg(pgCambio(ex, desde))}</button>`;
+        if(abierto){
+          const meta = ((pgCache('progreso').metas || {}).reps || {})[ex.key];
+          const corta = ses.some(s => s.corta);
+          lista += `<div class="pg-ex-body"><p class="pg-sub">${ex.modo === 'reps' ? 'Repeticiones totales por sesión' : ex.modo === 'lastre' ? 'Fuerza estimada: 1RM con tu peso más el lastre, en kg' : 'Fuerza estimada (1RM) de tu mejor serie, en kg'}</p>${pgChart({
+            id: 'ex', tipo: 'linea', color: '#c98500', alt: `Evolución de ${escapeHtml(ex.nombre)}`,
+            pts: ses.map(s => ({ date: s.date, y: s.valor, hueco: s.corta, lee: escapeHtml(s.txt) + (s.corta ? ' (menos series)' : '') })),
+            banda: meta ? { min: meta[0], max: meta[1], txt: `Objetivo de la fase: ${meta[0]}-${meta[1]}` } : null
+          })}${corta ? '<p class="pg-sub">Los puntos huecos son sesiones con menos series: no cuentan para la tendencia.</p>' : ''}${ex.corte && ex.corte > desde ? `<p class="pg-sub">El ${formatShortDate(ex.corte)} la carga cambió de golpe (otra máquina o forma de anotarla): la tendencia cuenta desde ese día.</p>` : ''}</div>`;
+        }
+        lista += '</div>';
+      });
+    });
+    let html = pgCard('Evolución por ejercicio', 'Tu última marca, la tendencia y el cambio en el periodo. Toca uno para ver su gráfico.', lista);
+
+    const nSem = progRange ? Math.ceil(progRange / 7) : 26;
+    const sem = pgSemanas(exs, nSem);
+    if(sem.length > 1){
+      const previas = sem.slice(0, -1);
+      const filas = Object.keys(PG_GRUPOS).filter(g => g !== 'otros' && sem.some(w => w[g])).map(g => {
+        const vals = sem.map(w => w[g] || 0), max = Math.max(...vals), w = 100 / vals.length;
+        const bars = vals.map((v, i) => v ? `<rect x="${(i * w + w * 0.12).toFixed(2)}%" y="${(36 - v / max * 34).toFixed(1)}" width="${(w * 0.76).toFixed(2)}%" height="${(v / max * 34).toFixed(1)}" rx="2" fill="#c98500" opacity="${i === vals.length - 1 ? 1 : .5}"/>` : '').join('');
+        return `<div class="pg-mini"><div>${PG_GRUPOS[g]}</div><svg width="100%" height="36" role="img" aria-label="${PG_GRUPOS[g]}, series por semana: ${vals.join(', ')}">${bars}</svg><div><b>${vals[vals.length - 1]}</b><span>media ${pgFmt(pgMean(previas.map(x => x[g] || 0)), 0)}</span></div></div>`;
+      }).join('');
+      html += pgCard('Series por semana', 'Cada barra es una semana. La última es la semana en curso, aún sin terminar; la media es de las anteriores.', `<div style="margin-top:8px;">${filas}</div>
+        <details class="pg-data"><summary>Ver los datos</summary><table>${sem.slice().reverse().map(w => `<tr><td>Semana del ${formatShortDate(w.date)}</td><td>${Object.keys(PG_GRUPOS).filter(g => w[g]).map(g => `${PG_GRUPOS[g]} ${w[g]}`).join(' · ') || 'sin series'}</td></tr>`).join('')}</table></details>`);
+    }
+
+    // Esfuerzo: reparto del RIR anotado
+    const rir = [0, 0, 0, 0]; let total = 0; const alFallo = [];
+    activos.forEach(ex => ex.ses.filter(s => s.date >= desde).forEach(s => s.sets.forEach(t => {
+      total++;
+      const r = pgRir(t.rir);
+      if(r === null) return;
+      rir[Math.min(3, r)]++;
+      if(r === 0 && ex.noFallo) alFallo.push(`${escapeHtml(ex.nombre)} (${formatShortDate(s.date)})`);
+    })));
+    const con = rir.reduce((a, b) => a + b, 0);
+    if(con){
+      const tono = ['#e8b04a', '#b98222', '#85601f', '#584420'], tinta = ['#0d0d0d', '#0d0d0d', '#fff', '#fff'], nom = ['Al fallo (RIR 0)', 'RIR 1', 'RIR 2', 'RIR 3 o más'];
+      html += pgCard('Esfuerzo de las series', `Cuántas repeticiones te dejas en reserva. Hay RIR anotado en ${con} de ${total} series.`,
+        `<div class="pg-stack" role="img" aria-label="${nom.map((x, i) => `${x}: ${rir[i]}`).join(', ')}">${rir.map((v, i) => v ? `<i style="flex:${v}; background:${tono[i]}; color:${tinta[i]}">${v / con >= 0.12 ? Math.round(v / con * 100) + ' %' : ''}</i>` : '').join('')}</div>
+        <div class="pg-legend">${nom.map((x, i) => `<span><i style="background:${tono[i]}"></i>${x}: ${rir[i]}</span>`).join('')}</div>
+        ${alFallo.length ? `<p class="pg-sub" style="margin-top:10px;">⚠️ Remos llevados al fallo, algo que tu plan descarta: ${Array.from(new Set(alFallo)).join(', ')}.</p>` : ''}`);
+    }
+
+    const recs = pgRecords(exs, desde).slice(0, 6);
+    if(recs.length) html += pgCard('Mejores marcas del periodo', '', `<ul class="pg-notes">${recs.map(r => `<li><span aria-hidden="true">🏆</span><span><b>${escapeHtml(r.ex.nombre)}</b> · ${escapeHtml(r.ex.modo === 'reps' ? `${r.s.txt} = ${r.s.valor} reps` : r.s.txt)} <span style="color:#b5aea0">(${formatShortDate(r.s.date)})</span></span></li>`).join('')}</ul>`);
+    return html + `<p class="pg-sub">Un ejercicio sube o baja si cambia al menos un ${fmtDec(PG_UMBRAL)} %. El 1RM es una estimación a partir de kilos y repeticiones: sirve para ver la tendencia, no para intentarlo.</p>`;
+  }
+
+  function pgRunning(){
+    const desde = pgDesde(progRange), runs = pgRuns().filter(r => r.date >= desde), m = (pgCache('progreso').metas || {}).running;
+    if(!runs.length) return pgCard('Sin carreras registradas', 'Cuando termines una sesión con el temporizador de la app, aparecerá aquí.', '');
+    const lee = r => [r.repeticiones ? `${r.repeticiones} × ${r.bloqueMin ? r.bloqueMin + "'" : 'rondas'}` : '', r.fcMedia ? `FC ${r.fcMedia}` : 'sin FC válida', r.rpe ? `RPE ${r.rpe}` : ''].filter(Boolean).join(' · ');
+    const conMin = runs.filter(r => r.min), ult = conMin[conMin.length - 1];
+    const COL = { si: '#3987e5', no: '#98a2b1', nd: '#4b586b' };
+    const col = r => !m || r.limpia ? COL.si : r.limpia === false ? COL.no : COL.nd;
+    let html = '';
+    if(m && ult){
+      const total = m.rondas * m.bloqueMin;
+      const top = conMin.reduce((a, r) => r.min >= a.min ? r : a);
+      html += `<section class="pg-card pg-hero"><h2>${top.min} de ${total} minutos de trote</h2><p class="pg-sub">Tu sesión más larga (${formatShortDate(top.date)}) frente a la meta: ${escapeHtml(m.texto || `${m.rondas} rondas de ${m.bloqueMin}'`)}</p><div class="pg-meter" style="height:10px; border-radius:5px; margin-top:14px;"><i style="height:10px; border-radius:5px; width:${Math.min(100, top.min / total * 100)}%; background:var(--pg-run)"></i></div></section>`;
+    }
+    const hay = v => m && conMin.some(r => r.limpia === v);
+    if(conMin.length) html += pgCard('Minutos de trote por sesión', m ? `Limpia = FC media de ${m.fcMax} o menos, RPE de ${m.rpeMax} o menos y sin molestias` : 'Rondas por minutos de cada bloque',
+      pgChart({ id: 'min', tipo: 'barras', color: COL.si, alt: 'Minutos de trote por sesión', fmt: v => `${pgFmt(v, 0)} min`, pts: conMin.map(r => ({ date: r.date, y: r.min, color: col(r), lee: lee(r) })), ref: m ? { y: m.rondas * m.bloqueMin, txt: `Meta: ${m.rondas * m.bloqueMin} min` } : null,
+        leyenda: m ? `${hay(true) ? `<span><i style="background:${COL.si}"></i>Limpia</span>` : ''}${hay(false) ? `<span><i style="background:${COL.no}"></i>No limpia</span>` : ''}${hay(null) ? `<span><i style="background:${COL.nd}"></i>Faltan datos</span>` : ''}` : '' }));
+    const conFc = runs.filter(r => r.fcMedia);
+    if(conFc.length) html += pgCard('Pulsaciones medias', 'Más bajas con el mismo trabajo significa mejor forma.',
+      pgChart({ id: 'fcr', tipo: 'linea', color: COL.si, alt: 'Frecuencia cardiaca media por sesión', fmt: v => `${pgFmt(v, 0)} lpm`, pts: conFc.map(r => ({ date: r.date, y: r.fcMedia, lee: lee(r).replace(/ · FC \d+/, '') })), ref: m ? { y: m.fcMax, txt: `Techo: ${m.fcMax} lpm` } : null }));
+    return html;
+  }
+
+  function pgCuerpo(){
+    const desde = pgDesde(progRange), todos = pgCheckins(), cis = todos.filter(c => c.date >= desde);
+    const base = pgCache('athlete').lineaBase || {}, metaPeso = (pgCache('progreso').metas || {}).peso;
+    let html = '';
+    const pesos = pgPesos().filter(p => p.date >= desde);
+    const pm = pesoMedia3Semanas();
+    if(pesos.length) html += pgCard('Peso', `Viernes en ayunas. ${pm && pm.n > 1 ? `Media de las 3 últimas semanas: <b style="color:var(--text)">${fmtDec(pm.media)} kg</b> (${pm.n} pesadas).` : 'Un dato suelto no dice nada: mira la tendencia.'}`, pgChart({ id: 'peso', tipo: 'linea', color: '#199e70', alt: 'Evolución del peso', fmt: v => `${pgFmt(v)} kg`,
+      pts: pesos.map(p => ({ date: p.date, y: p.kg, lee: escapeHtml(p.nota) })), banda: metaPeso ? { min: metaPeso.min, max: metaPeso.max, txt: `Objetivo de la fase: ${fmtDec(metaPeso.min)}-${fmtDec(metaPeso.max)} kg` } : null }));
+    if(!cis.length) return html + pgCard('Sin check-ins', 'No hay ningún check-in matutino en este periodo.', '');
+    const by = {}; cis.forEach(c => { by[c.date] = c; });
+    const n = s => cis.filter(c => c.semaforo === s).length;
+    const SEM = { verde: ['#5c9a5c', '✓'], amarillo: ['#d9a21b', '!'], rojo: ['#d9705c', '×'] };
+    const semanas = Math.round((new Date(pgMonday(todayISO())) - new Date(pgMonday(cis[0].date))) / 604800000) + 1;
+    html += pgCard('Semáforo de cada mañana', 'Calculado para todos los días con los umbrales actuales', pgCalendar('sem', semanas, iso => by[iso] && { color: SEM[by[iso].semaforo][0], letra: SEM[by[iso].semaforo][1], lee: by[iso].motivo })
+      + `<div class="pg-legend">${Object.keys(SEM).map(s => `<span><i style="background:${SEM[s][0]}"></i>${SEM[s][1]} ${s[0].toUpperCase() + s.slice(1)}: ${n(s)}</span>`).join('')}</div>`);
+    const serie = (k, titulo, sub, o) => {
+      const pts = cis.filter(c => c[k] !== null).map(c => ({ date: c.date, y: c[k] }));
+      if(!pts.length) return '';
+      const ult = pts.slice(-7), media = pgMean(ult.map(p => p.y));
+      return pgCard(titulo, `${sub} Media de los últimos ${ult.length} registros: <b style="color:var(--text)">${o.fmt(media)}</b>`, pgChart(Object.assign({ id: k, tipo: 'linea', color: '#199e70', alt: titulo, pts }, o)));
+    };
+    const banda = (b, u) => Array.isArray(b) ? { min: b[0], max: b[1], txt: `Tu zona habitual: ${b[0]}-${b[1]} ${u}` } : null;
+    html += serie('vfc', 'VFC', 'Más alta, mejor recuperado.', { fmt: v => `${pgFmt(v, 0)} ms`, banda: banda(base.vfcMs, 'ms') });
+    html += serie('fc', 'Pulso en reposo', 'Más bajo, mejor recuperado.', { fmt: v => `${pgFmt(v, 0)} lpm`, banda: banda(base.fcReposoLpm, 'lpm') });
+    html += serie('sueno', 'Sueño', '', { fmt: v => `${pgFmt(v)} h`, tipo: 'barras', ref: { y: SEMAFORO.suenoMin, txt: `Mínimo: ${SEMAFORO.suenoMin} h` } });
+    const malos = cis.filter(c => c.malos.length);
+    if(malos.length) html += `<p class="pg-sub">No se han usado estos datos por parecer erratas: ${malos.map(c => `${c.malos.join(', ')} (${formatShortDate(c.date)})`).join(', ')}.</p>`;
+    return html;
+  }
+
+  function renderProgresoView(){
+    const tabs = [['resumen', 'Resumen', pgResumen], ['fuerza', 'Fuerza', pgFuerza], ['running', 'Running', pgRunning], ['cuerpo', 'Cuerpo', pgCuerpo]];
+    progCharts = {};
+    document.getElementById('progresoContent').innerHTML = `<div class="pg">
+      <div class="pg-tabs" role="tablist" aria-label="Progreso">${tabs.map(t => `<button type="button" role="tab" aria-selected="${t[0] === progTab}" data-pg-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+      ${progTab === 'resumen' ? '' : `<div class="pg-range" role="group" aria-label="Periodo">${PG_RANGOS.map(r => `<button type="button" aria-pressed="${r[0] === progRange}" data-pg-range="${r[0]}">${r[1]}</button>`).join('')}</div>`}
+      ${tabs.find(t => t[0] === progTab)[2]()}</div>`;
+  }
+
+  (function(){
+    const box = document.getElementById('progresoContent');
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if(!b) return;
+      if(b.dataset.pgTab){ progTab = b.dataset.pgTab; renderProgresoView(); window.scrollTo(0, 0); }
+      else if(b.dataset.pgRange){ progRange = Number(b.dataset.pgRange); renderProgresoView(); }
+      else if(b.dataset.pgEx){
+        const antes = b.getBoundingClientRect().top, key = b.dataset.pgEx;
+        progOpen = progOpen === key ? null : key;
+        renderProgresoView();
+        // Al cerrarse el gráfico abierto antes, el ejercicio tocado no debe moverse de sitio
+        const nuevo = Array.from(box.querySelectorAll('[data-pg-ex]')).find(x => x.dataset.pgEx === key);
+        if(nuevo){ window.scrollBy(0, nuevo.getBoundingClientRect().top - antes); nuevo.focus({ preventScroll: true }); }
+      }
+      else if(b.dataset.pgDay) document.getElementById('pgRead-' + b.dataset.pgDay).textContent = b.dataset.txt;
+    });
+    const toca = e => {
+      const svg = e.target.closest('[data-pg-chart]');
+      if(!svg) return;
+      const c = progCharts[svg.dataset.pgChart], r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
+      let i = 0;
+      c.xs.forEach((v, j) => { if(Math.abs(v - x) < Math.abs(c.xs[i] - x)) i = j; });
+      pgSelect(svg.dataset.pgChart, i);
+    };
+    box.addEventListener('pointerdown', toca);
+    box.addEventListener('pointermove', toca);
+    box.addEventListener('keydown', e => {
+      const svg = e.target.closest('[data-pg-chart]');
+      if(!svg || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      pgSelect(svg.dataset.pgChart, progCharts[svg.dataset.pgChart].i + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    let ancho = window.innerWidth;
+    window.addEventListener('resize', () => { if(currentView === 'progreso' && window.innerWidth !== ancho) renderProgresoView(); ancho = window.innerWidth; });
+  })();
 
   function showView(view){
     currentView = view;
@@ -4481,7 +5028,8 @@
       type: 'running',
       date: currentRunningDateISO,
       distanceKm: Math.round(distanceKm * 100) / 100,
-      repeticiones: hechas.filter(iv => iv.sec >= (iv.planSec || 0) / 2).length // una ronda cuenta si se hizo al menos la mitad
+      repeticiones: hechas.filter(iv => iv.sec >= (iv.planSec || 0) / 2).length, // una ronda cuenta si se hizo al menos la mitad
+      bloqueMin: hechas.length ? Math.round((hechas[0].planSec || hechas[0].sec) / 6) / 10 : null // minutos de trote de cada ronda
     };
     pushHistory(lastRunningEntry);
 
@@ -4762,7 +5310,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v71'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v72'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
