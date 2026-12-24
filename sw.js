@@ -4,6 +4,9 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './avatar-sensei.svg',
+  './avatar-sempai.svg',
+  './avatar-itamae.svg',
   './nutrition.json'
 ];
 

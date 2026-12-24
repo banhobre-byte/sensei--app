@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 4 448 448" role="img" aria-label="Sensei">
+  <defs>
+    <radialGradient id="f" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#6b3512"/><stop offset="1" stop-color="#14100d"/></radialGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="250"><stop offset="0" stop-color="#ffd257"/><stop offset=".5" stop-color="#f59331"/><stop offset="1" stop-color="#cf4f22"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a078"/><stop offset="1" stop-color="#dd7a53"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#f)"/>
+  <!-- Pelo en llamas -->
+  <path d="M134 262L82 226L120 218L62 150L128 164L96 74L170 118L176 34L228 92L276 6L302 90L366 40L358 116L432 82L396 164L456 158L398 218L432 232L378 262Z" fill="url(#h)" stroke="#7d2c12" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M170 190L138 118L196 158L200 84L242 142L274 62L292 144L340 92L330 160L380 134L346 194Z" fill="#ffe08a" opacity=".55"/>
+  <!-- Cinta: puntas del nudo -->
+  <path d="M372 200C412 184 440 196 482 170L474 212C446 230 412 222 376 226Z" fill="#1b1815" stroke="#7a6440" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M370 212C404 226 420 252 458 264L430 288C402 274 384 250 364 232Z" fill="#26211c" stroke="#7a6440" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Cuello y kimono negro -->
+  <path d="M204 350H308V384L256 446L204 384Z" fill="#a94c30"/>
+  <path d="M34 512C44 436 116 408 196 382L256 452L316 382C396 408 468 436 478 512Z" fill="#26211d" stroke="#7a6440" stroke-width="5"/>
+  <path d="M322 374L346 390C326 446 292 486 254 512H190C250 478 302 430 322 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M190 374L166 390C186 446 220 486 258 512H322C262 478 210 430 190 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Cara -->
+  <path d="M136 190L132 246L118 244Q112 280 140 296L148 298L170 350L236 398Q256 406 276 398L342 350L364 298L372 296Q400 280 394 244L380 246L376 190Q256 150 136 190Z" fill="url(#c)" stroke="#5e2412" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M170 350L236 398Q256 406 276 398L342 350L364 298Q330 352 256 372Q196 362 148 298Z" fill="#b9573a" opacity=".5"/>
+  <!-- Cinta -->
+  <path d="M130 176Q256 136 382 176L380 226Q256 188 132 226Z" fill="#1b1815"/>
+  <circle cx="256" cy="181" r="18" fill="#e0a83e"/>
+  <!-- Ojos -->
+  <path d="M158 258L236 284Q230 306 202 306Q170 304 158 258Z" fill="#fff8ea"/>
+  <path d="M354 258L276 284Q282 306 310 306Q342 304 354 258Z" fill="#fff8ea"/>
+  <circle cx="208" cy="288" r="14" fill="#2a1009"/><circle cx="304" cy="288" r="14" fill="#2a1009"/>
+  <circle cx="212" cy="284" r="4.5" fill="#fff"/><circle cx="308" cy="284" r="4.5" fill="#fff"/>
+  <!-- Cejas; la derecha, partida -->
+  <path d="M146 232L240 268L238 290L150 258Z" fill="#2a1009"/>
+  <path d="M366 226L342 236L336 262L364 252ZM328 241L272 268L274 290L322 268Z" fill="#2a1009"/>
+  <!-- Nariz y media sonrisa -->
+  <path d="M256 300L248 322L260 325" fill="none" stroke="#8a3a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M212 352Q266 366 316 326L308 350Q276 374 240 364Z" fill="#fff8ea" stroke="#2a1009" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M310 316Q322 318 328 328" fill="none" stroke="#2a1009" stroke-width="8" stroke-linecap="round"/>
+</svg>
