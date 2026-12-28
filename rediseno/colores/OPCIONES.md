@@ -1,6 +1,18 @@
 # Opciones de color para Sensei
 
-**Para verlas:** abre `comparador.html` en el móvil. Arriba cambias de paleta; debajo, entre Hoy, Sesión y Colores. Al cambiar de paleta la página no se mueve, así comparas el mismo punto.
+> ## Decidido: C · Cinturón negro
+>
+> Lo ha decidido Fernando. Su gimnasio está bien iluminado, que es justo donde la C rinde mejor.
+>
+> | Opción | Estado | Motivo |
+> |---|---|---|
+> | **C · Cinturón negro** | **Elegida** | El botón más visible (16,3) y el texto pequeño más legible con luz. Verde, amarillo y rojo solo significan estado |
+> | A · Kaki | Descartada | El naranja del botón se parece al rojo del error (1,3 entre ellos) |
+> | B · Hielo | Descartada | Está pensada para penumbra. Con sol, su texto atenuado baja a 2,3 frente a 3,3 |
+>
+> Se añade **C de noche**, solo para Running. Está al final. El análisis original sigue debajo sin cambios de fondo.
+
+**Para verlas:** abre `comparador.html` en el móvil. Arriba cambias de paleta; debajo, entre Hoy, Sesión, Running y Colores. Al cambiar de paleta la página no se mueve, así comparas el mismo punto.
 
 | | A · Kaki | B · Hielo | C · Cinturón negro | Actual |
 |---|---|---|---|---|
@@ -90,7 +102,7 @@
 
 ---
 
-## C · Cinturón negro (la que defiendo)
+## C · Cinturón negro (ELEGIDA)
 
 **Concepto:** kimono blanco, cinturón negro. La interfaz va en blanco y negro, y el único color de marca es el de quien te habla: Sensei naranja, Sempai azul, Itamae verde oliva.
 
@@ -119,7 +131,7 @@
 **Qué se pierde:**
 - El dorado y el ambiente nocturno, que hoy hacen reconocible la app. En los avatares el dorado se conserva.
 - Calidez: es la más sobria. Si los avatares se ven poco, puede quedar fría.
-- Botón, opción marcada y titulares son todos negros. Lo que se toca se distingue por forma y relieve, no por color.
+- Botón, opción marcada y titulares son todos negros. **Resuelto en la revisión:** el botón es el único bloque negro relleno; la opción marcada es blanca con borde de 3 px y ✓; el título nunca lleva caja. Detalle en `01-sistema-diseno.md`, punto 4.
 - El oliva de Itamae y el verde de éxito son parientes. El oliva no debe usarse en mensajes.
 
 **Contra de A y C, por ser claras:** deslumbran más en un gimnasio en penumbra o de noche, y en pantallas OLED gastan más batería que un fondo oscuro.
@@ -154,15 +166,60 @@ Si aplicas el rediseño, hay que pasar por casi todos esos sitios igualmente. Ha
 
 **A queda tercera** por el parecido entre su botón y el error.
 
-### La decisión que te dejo
+### La decisión que te dejé (ya respondida: con luz, C)
 
 **¿Dónde entrenas de verdad: con luz fuerte o en penumbra?** Con luz, C. En penumbra, B. Para salir de dudas, abre el comparador en tu gimnasio, en Sesión, con el brillo habitual y el móvil en el banco. Quédate con la que leas antes.
 
-No propongo de entrada tener las dos, clara y oscura: duplica la revisión de cada pantalla. Puede venir después.
+No propongo de entrada tener las dos, clara y oscura: duplica la revisión de cada pantalla. Puede venir después. **Actualización:** la oscura se limita a una sola pantalla, Running.
+
+---
+
+## C de noche · solo Running
+
+**Concepto:** la misma cinta, con las luces apagadas. Se activa al empezar a correr y se va al terminar.
+
+**Por qué:** la pantalla está encendida más de una hora y se mira de reojo. En oscuro deslumbra menos y, en pantallas OLED, gasta menos batería.
+
+| Papel | Hex | | Papel | Hex |
+|---|---|---|---|---|
+| Fondo | #0e1013 | | Texto principal | #f1f3f5 |
+| Superficie 1 (tarjeta) | #181b20 | | Texto secundario / atenuado | #c5cbd3 / #9aa3ae |
+| Superficie 2 (campo) | #22262d | | Éxito / fondo | #7fd6a0 / #12301f |
+| Línea y pista de la cinta | #333942 | | Aviso / fondo | #ffd166 / #33290f |
+| Borde de lo que se toca | #7b8591 | | Error / fondo | #ff9f94 / #3a1a1c |
+| Acción / su letra | #f1f3f5 / #14161a | | Sempai (trote y cinta) | #6db1ff |
+| Secundario | #b9c4ff | | Sensei / Itamae | #ff9a4d / #b5dd6b |
+
+| Pareja | Ratio | AA |
+|---|---|---|
+| Texto / fondo | 17,1 | Cumple |
+| Texto secundario / fondo | 11,7 | Cumple |
+| Texto atenuado / tarjeta | 6,8 | Cumple |
+| Botón / fondo | 17,1 | Cumple |
+| Letra del botón / botón | 16,3 | Cumple |
+| Borde / tarjeta · campo | 4,6 · 4,1 | Cumple |
+| Azul de Sempai / fondo · pista de la cinta | 8,5 · 5,2 | Cumple |
+| Éxito · Aviso · Error, cada uno en su fondo | 8,2 · 9,9 · 7,9 | Cumple |
+
+**Con sol*:** texto y botón sobre el fondo, 4,1. Texto atenuado sobre tarjeta, 2,2.
+
+**Contras:**
+- Al sol, el texto pequeño se lee peor que en la C clara (2,2 frente a 3,3). Por eso la fase, la velocidad y el crono van grandes y en blanco, y lo pequeño usa el texto secundario.
+- El cambio de claro a oscuro se nota al entrar y al salir.
+- Son unos 20 colores más que mantener, aunque solo en una pantalla.
+
+## Dónde ver la C aplicada
+
+| Pantalla | Dónde | Qué mirar |
+|---|---|---|
+| Descanso | `prototipo.html` › Empezar sesión › Hecha | Opción marcada frente a botón |
+| Running | `prototipo.html` › Ajustes › «Hoy toca running» | C de noche |
+| Progreso | `prototipo.html` › Progreso | Barra elegida rellena, el resto con borde |
+| Nutrición | `prototipo.html` › Nutrición | Oliva solo en cinta y gráfico |
 
 ## Lo que no está comprobado
 
-- **No he visto el comparador funcionando.** Aquí no hay navegador ni permiso para ejecutar scripts; está revisado leyendo el código.
-- No he probado ninguna paleta en un gimnasio ni con personas daltónicas.
-- El comparador enseña Hoy y el inicio de Sesión. Descanso, gráficos y Nutrición están sin ver en estas paletas.
-- No he tocado la app ni los entregables anteriores.
+- **No he visto ni el comparador ni el prototipo funcionando.** No tenía permiso para ejecutar código; están revisados leyéndolos.
+- Los contrastes están calculados a mano. La pestaña «Colores» los recalcula en tu móvil.
+- No he probado ninguna paleta en un gimnasio, corriendo ni con personas daltónicas.
+- En el comparador, la Sesión conserva el diseño de la primera entrega, con el esfuerzo en la misma pantalla. Sirve para comparar colores. El flujo bueno es el del prototipo.

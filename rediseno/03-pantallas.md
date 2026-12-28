@@ -1,137 +1,142 @@
-# 03 · Las cinco pantallas principales
+# 03 · Pantallas
 
-Diseñadas para 360-440 px de ancho. Margen lateral de 16 px. Un solo botón dorado de ancho completo por bloque. Todas se pueden tocar en `prototipo.html`.
+Para 360-440 px de ancho. Se pueden tocar en `prototipo.html`. Todos los datos son inventados, también los umbrales del semáforo.
 
-Reglas comunes:
-- Cabecera: línea de contexto de 14 px, título de 28 px y avatar de 52 px de quien lleva esa parte.
-- Barra inferior fija de 68 px: Hoy · Nutrición · Progreso · Ajustes. Se oculta en sesión y running.
-- Lo secundario va en una hoja inferior, no en otra pantalla.
+**Reglas comunes**
+- Cabecera: contexto (14 px), título (28 px) y avatar de quien lleva esa parte.
+- Barra fija: Hoy · Rutinas · Nutrición · Progreso · Ajustes. Se oculta en sesión y running.
+- Un solo botón negro por bloque. Lo secundario va en una hoja inferior.
 
 ---
 
-## 1. Hoy
-
-**Título:** «Hoy toca Tracción». En descanso, «Descanso».
-**Pregunta que responde:** ¿qué hago ahora?
+## 1. Hoy · ¿qué hago ahora?
 
 ```
 Viernes, 8 de enero              (avatar)
 Hoy toca Tracción
-[L4✓][M5–][X6✓][J7✓][V8·][S9·][D10·]
+[‹]     Semana del 4 de enero      [›]
+ L4✓ M5– X6✓ J7· V8· S9· D10–
 ┌ ¿Cómo estás hoy? ────────────────┐
 │ [ Bien ] [ Regular ] [ Mal ]     │
-│ Añadir sueño, pulso y VFC        │
 └──────────────────────────────────┘
-┌ Tracción     5 ejercicios · 18 series ┐
-│ [        Empezar sesión        ]      │
-│ Dominadas neutras              PC     │
-│ Última vez: 10 · 9 · 9 · 8            │
-│ …                                     │
+┌ Tracción     6 ejercicios · 18 series ┐
+│ [▶        Empezar sesión       ]      │
+│ Aviso de hoy. No subas cargas.        │
+│ Dominadas neutras          Tu peso    │
+│ Objetivo: 9-9-8-8                     │
 └───────────────────────────────────────┘
-Tu semana               3 de 6 entrenos
-━━━━━━━━━━●────────────
+Rehabilitación · Objetivos de la fase · Tu semana
 ```
 
-- **Elementos:** tira de semana, estado, tarjeta de sesión, cinta semanal.
-- **Botón principal:** «Empezar sesión». Cambia a «Seguir donde ibas» o «Ver el resumen». En rojo pasa a secundario: «Entrenar igualmente».
-- **Por qué el botón va antes que la lista:** ahora va después de todos los ejercicios, y con ocho hay que desplazarse.
-- **Vacío:** «Aún no tienes plan» + «Conectar mi plan» / «Probar con un ejemplo».
-- **Primer uso:** cada ejercicio dice «4 series · primera vez».
-- **Otros días:** hecho → resumen; futuro → lista; running → plan y «Empezar carrera».
+- **Botón:** «Empezar sesión», «Seguir donde ibas» o «Ver el resumen». En rojo pasa a secundario: «Entrenar igualmente».
+- **Semana:** ‹ › cambia de semana. Tocar un día lo abre en Rutinas.
+- **Rehabilitación:** ejercicios, series hechas y nota. Va dentro de la sesión.
+- **Objetivos de la fase:** fase, fecha de fin y dos cintas.
+- **Día de running:** la tarjeta pasa a ser el plan de carrera.
+- **Vacío:** «Aún no tienes plan».
 
----
-
-## 2. Sesión
-
-**Título:** el nombre del ejercicio.
-**Pregunta que responde:** ¿qué serie toca y cuánto peso?
+## 2. Rutinas · ¿qué hay y en qué orden?
 
 ```
-[⏸]     Ejercicio 2 de 5 ▾      [···]
+┌ Remo unilateral con apoyo      1 de 4 ┐
+│ Objetivo: 12-12-12-12 a 100 kg        │
+│ [▲ Subir] [▼ Bajar] [⤒ Hacer ahora]   │
+│ Tempo. Baja en 3 segundos.            │
+│ 1  [100] [ 12  ] [RIR 2]  [✓ Hecha]   │
+│ 2  [100] [obj. 12] [ — ]  [Marcar]    │
+└───────────────────────────────────────┘
+```
+
+- **Objetivo y resultado separados.** El objetivo es texto gris. La casilla está vacía hasta que él escribe.
+- **«Marcar» sin repeticiones no guarda:** «Escribe las repeticiones que hiciste.» Para registrar en un toque está Sesión, donde el botón dice lo que guarda.
+- **Kilos:** salen con el valor del plan porque el motor lee de ahí el peso objetivo. No cuentan hasta marcar.
+- **Hoy:** marcar arranca el descanso y luego vuelve a la lista.
+- **Día pasado:** «Sin registro. Apunta aquí lo que hiciste.» No arranca descanso.
+- **Semana próxima:** «Esta semana aún no tiene plan».
+- **Repeticiones fijas y segundos:** sin selector de esfuerzo a la vista.
+
+## 3. Sesión · ¿qué serie toca?
+
+```
+[⏸]  Ejercicio 2 de 6 ▾   [?] [···]
 ━━━━━●──────────────────
 Remo unilateral con apoyo
-Última vez: 12 · 12 · 11 · 10
-⚠ Nunca al fallo: protege la lumbar.
-[100 × 12] [Serie 2] [Serie 3] [Serie 4]
-┌ Serie 2 de 4 ────────────────────┐
-│   Kilos          Repeticiones    │
-│    100                12         │
-│  [−] [+]            [−] [+]      │
-│ ¿Cuántas te quedaban? Objetivo: 1│
-│ [0] [1] [2] [3] [4]              │
-└──────────────────────────────────┘
-[       Hecha: 100 kg × 12       ]
+┌ Objetivo: 12-12-12-12 a 100 kg ┐
+│ Tempo. Baja en 3 segundos.     │
+│ ⚠ Nota. Si molesta, para.      │
+└────────────────────────────────┘
+[✓ 100 × 12] [Serie 2] [Serie 3] [Serie 4]
+   Kilos 100         Repeticiones 12
+   [−] [+]           [−] [+]
+[✓      Hecha: 100 kg × 12       ]
 ```
 
-- **Botón principal:** «Hecha: 100 kg × 12», 68 px. El texto cambia mientras editas.
-- **Qué se retira de la vista:** anterior/siguiente pasa a «Ejercicio 2 de 5 ▾». Rest-pause, saltar, deshacer y dudas pasan a «···».
-- **RIR y RPE:** cada opción muestra los dos: «1 / RPE 9». Se guarda RIR, que es lo que usa tu plan (RPE = 10 − RIR).
-- **Pasos de kilos:** 0,5 por debajo de 20 kg y 2,5 por encima, como ahora.
-- **Validación:** kilos de 0 a 500; repeticiones enteras de 1 a 100. El error sale bajo las cifras.
-- **Vacío:** no existe. Sin plan no se entra aquí.
-- **Primer uso:** «Primera vez: fija tu punto de partida». Repeticiones en blanco.
+- **Sin esfuerzo en esta pantalla.** Se pregunta al descansar.
+- **⏸** Pausar o terminar · **▾** ir a otro ejercicio y ordenar · **?** duda · **···** rest-pause, corregir, orden y saltar.
+- **Validación:** kilos de 0 a 500; repeticiones de 1 a 100, admite «7+2»; segundos de 1 a 600.
+- **Por segundos:** crono hacia arriba. Pita al llegar al objetivo y sigue hasta «Parar».
 
-**Descanso (misma pantalla):** comparación con la última vez, crono de 96 px, −15 / +15, siguiente serie en 44 px, «Empezar ya», «Añadir reps tras una pausa» (rest-pause) y «Deshacer la última serie». Los últimos 5 segundos, en rojo claro. Si cierras la app, el crono sigue por hora real.
-
-**Resumen:** series, kilos movidos, mejoras y lista por ejercicio. Si faltan esfuerzos: «3 series sin esfuerzo: queda vacío».
-
-**Running:** misma estructura. Ronda, fase, velocidad en 44 px, crono y cinta azul. Al acabar, pide RPE de 1 a 5, pulso y molestias; todo opcional.
-
----
-
-## 3. Nutrición
-
-**Título:** «¿Qué has comido?»
-**Pregunta que responde:** ¿qué me falta hoy?
+### Descanso
 
 ```
-[ Ayer ] [ Hoy ]
-┌ 965 de 2.850 kcal aprox. ────────┐
-│ ━━━━━●───────────────            │
-│ 4 de 9 alimentos anotados        │
-└──────────────────────────────────┘
-┌ Comida 2 · 21:00 ────────────────┐
-│ [    Comí todo lo del plan    ]  │
-│ 1 táper de pollo (⅓ kg) 365 kcal │
-│ [Comido] [Cambio] [No comí]      │
-└──────────────────────────────────┘
+[⏸]        Descanso        [?] [···]
+              2:14
+━━━━━●──────────────────
+[−15 s] [+15 s] [⏭ Empezar ya]
+Hecha: 100 × 12            Corregir
+¿Cuántas te quedaban?
+[RIR 0][RIR 1][RIR 2][RIR 3][RIR 4]
+┌ Ahora viene: serie 2 de 4 ─────┐
+│ Remo unilateral con apoyo      │
+│ 100 kg × 12                    │
+│ Objetivo del plan              │
+│ Última vez hiciste 12          │
+└────────────────────────────────┘
 ```
 
-- **Botón principal:** «Comí todo lo del plan», por comida. Solo rellena lo que no hayas marcado.
-- **Cambio:** hoja con los equivalentes de Itamae y «Otra cosa».
-- **Guardado:** con cada toque. Desaparece «Guardar».
-- **Sin marcar = sin dato.** No suma kcal ni cuenta como comido.
-- **Fuera del plan:** texto obligatorio, kcal opcionales. El motivo (antojo, social…) se retira del prototipo. **Decisión pendiente:** si Itamae lo usa, vuelve como opcional.
-- **Vacío:** «Aún no hay menú. Llegará al conectar tu plan.»
-- **Primer uso:** «Solo cuenta lo que marques.»
+Los últimos 5 segundos, en rojo. El crono va por hora real: sigue aunque se cierre la app.
 
----
+### Última serie y resumen
 
-## 4. Progreso
+- **Pregunta:** RIR 0-4 y «Seguir sin responder», que pasa a «Ver el resumen» al responder.
+- **Resumen:** mejoras, series, kilos y «2 series sin esfuerzo: queda vacío». Las fijas no cuentan como hueco. Cada serie se corrige tocándola.
 
-**Título:** «Tu progreso».
-**Pregunta que responde:** ¿voy a mejor?
+## 4. Running
 
-- **Estructura:** las cuatro pestañas actuales: Resumen · Fuerza · Running · Cuerpo.
-- **Resumen:** una frase («Tu fuerza sube»), el gráfico que la demuestra, dos cifras y «Vigila esto» con lo que empeora.
-- **Botón principal:** ninguno. Aquí se mira.
-- **Gráficos:** tocar un punto escribe su valor encima. «Ver los datos» abre la tabla.
-- **Vacío:** «Aún no hay nada que comparar» + «Ir a la sesión».
-- **Con una sesión:** «Con dos sesiones verás tu tendencia».
-- **Se conserva de la app actual** aunque el prototipo no lo muestre: selector de periodo, series por semana, reparto del RIR, calendario, semáforo, VFC, sueño y fases.
+**Plan** (Hoy o Rutinas): 10'/1' × 4, fases, «Empezar carrera», «Cambiar el plan de este día», voz y metrónomo. En Rutinas, también la carga aguda y crónica.
 
----
+**Corriendo** (C de noche): ronda, fase, velocidad (44 px), crono (96 px), cinta, fase siguiente, −15/+15, Pausar, Saltar y Terminar. Voz y metrónomo en el icono de sonido. El metrónomo solo suena al trotar.
 
-## 5. Ajustes
+**Datos:** rondas, minutos por ronda, km, minutos, RPE de 0 a 5, FC media, FC máxima, cadencia, terreno, calzado, molestias (con «Ninguna»), tipo y notas. Todo opcional. El mismo formulario sirve para editar o apuntar un día pasado.
 
-**Título:** «Ajustes».
-**Pregunta que responde:** ¿está todo conectado y a salvo?
+**Carga:** últimos 7 días entre últimos 28, con los límites de la app (0,8 · 1,3 · 1,5). Con menos de tres carreras con RPE, «Sin dato».
 
-- **Tu plan:** estado y conexión.
-- **Durante la sesión:** sonido, vibración, avisos.
-- **Tus datos:** guardar copia, recuperar copia.
-- **Borrar todo**, separado al final y con confirmación. Es nuevo.
-- **Faltan en el prototipo y hay que conservar:** intervals.icu, enlace de dudas, subir historial, metrónomo y foto de los avatares. Encajan como filas de estas tarjetas.
-- **Validación de la clave:** vacía, formato, sin conexión y comprobando.
-- **Primer uso:** «Necesitas tu clave de GitHub.»
-- **«Estados del prototipo»** es solo para esta revisión. No irá en la app.
+## 5. Nutrición · ¿qué me falta hoy?
+
+Pantalla principal, de uso diario. En este orden:
+
+1. **Ayer / Hoy** y kcal anotadas, con aviso si a algún alimento le faltan.
+2. **Control del viernes:** peso en ayunas y % de grasa. Solo los viernes. Grasa sin peso da error, como ahora.
+3. **Comidas:** Comido · Cambio · No comí. «Comí todo lo del plan» rellena solo lo que no esté marcado.
+4. **Fuera del plan:** qué, kcal opcionales y motivo opcional. «Bajón pre-entreno» es el primero.
+5. **¿Proteína antes de 90 minutos?** Sí, No o nada. Minutos opcionales.
+6. **Resumen para Itamae:** el texto a la vista y «Copiar».
+7. **Próximos días:** el menú. Si falta uno, lo dice.
+8. **Adherencia:** porcentaje y desglose. Lo no anotado se cuenta aparte.
+9. **Kcal por semana:** media por día anotado, con la meta. Una semana con menos de 4 días no sale.
+
+## 6. Progreso · ¿voy a mejor?
+
+- **Resumen, Fuerza, Running y Cuerpo.**
+- **Running abre con la fase:** «Fase 1: minutos de trote · 4 de 8 rondas · Te faltan 4 rondas (40 minutos)». Debajo, la fase 2.
+- **Cuerpo:** peso e historial de check-ins, con días sin luz y días sin anotar.
+- **Se conserva de la app actual aunque el prototipo no lo muestre:** selector de periodo, series por semana, reparto del RIR, calendario del semáforo, gráficos de VFC y sueño, y tarjetas de todas las fases.
+
+## 7. Ajustes · ¿está todo conectado?
+
+- **Conexiones:** plan, intervals.icu (estado y última lectura) y enlace de dudas.
+- **Durante la sesión:** sonido, vibración, pantalla encendida, alarma con otra app, voz y metrónomo.
+- **Tus datos:** historial de check-ins, guardar copia y recuperar copia.
+- **Aparcado:** «Borrar todo» queda fuera por decisión de Fernando.
+- **Falta y hay que conservar:** «Subir todo mi historial» y la foto de los avatares.
+- **«Estados del prototipo»** es solo para esta revisión.

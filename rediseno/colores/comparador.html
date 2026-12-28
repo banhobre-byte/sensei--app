@@ -19,7 +19,7 @@ h1,h2,h3,p,ul{margin:0; padding:0;} ul{list-style:none;}
 /* Selector */
 #mando{position:sticky; top:0; z-index:10; background:var(--fondo); border-bottom:1px solid var(--borde); padding:calc(8px + env(safe-area-inset-top)) 12px 8px;}
 #mando>*{max-width:440px; margin-left:auto; margin-right:auto;}
-#pals{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+#pals{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px;}
 .pal{min-height:56px; padding:4px 2px; border:2px solid var(--borde); border-radius:12px; background:var(--sup-1); color:var(--texto); font-size:13px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;}
 .pal[aria-pressed=true]{border-color:var(--texto); box-shadow:inset 0 0 0 1px var(--texto);}
 .pal span{display:block; width:44px; height:16px; border-radius:8px; border:1px solid #808080; position:relative;}
@@ -29,6 +29,9 @@ h1,h2,h3,p,ul{margin:0; padding:0;} ul{list-style:none;}
 .op{min-height:48px; padding:4px; border:1px solid var(--borde); border-radius:12px; background:var(--sup-2); color:var(--texto-2); font-weight:600; font-size:15px; line-height:1.15;}
 .op:active{background:var(--sup-3);} .op[aria-pressed=true]{background:var(--accion); border-color:var(--accion); color:var(--tinta);}
 .op small{display:block; font-size:12px; font-weight:500;}
+/* En la C elegida, la opción marcada no se rellena de negro: eso queda solo para el botón principal */
+[data-pal=cinturon] .op[aria-pressed=true],[data-pal=noche] .op[aria-pressed=true]{background:var(--sup-1); color:var(--texto); box-shadow:inset 0 0 0 2px var(--accion); font-weight:700;}
+.crono{font:700 96px/1 var(--titular); letter-spacing:-3px; text-align:center;} .meta{font:700 44px/1.05 var(--titular);}
 
 /* Pantallas */
 .vista{display:none; max-width:440px; margin:0 auto; padding:24px 16px 32px; font-variant-numeric:tabular-nums;}
@@ -82,6 +85,7 @@ table{width:100%; border-collapse:collapse; font-size:14px;} th{text-align:left;
 <div id="vistas">
   <main class="vista" id="v-hoy"></main>
   <section class="vista" id="v-sesion" aria-label="Sesión"></section>
+  <section class="vista" id="v-running" aria-label="Running"></section>
   <section class="vista" id="v-colores" aria-label="Colores"></section>
 </div>
 <noscript>Este comparador necesita JavaScript.</noscript>
@@ -126,11 +130,16 @@ const PAL = {
     accion:'#7cd4ff', 'accion-pulsado':'#55b8e8', 'accion-canto':'#2b7ba6', 'accion-velo':'#10304a', tinta:'#06121f', secundario:'#b9c4ff', 'canto-s':'#04080f', foco:'#2b7ba6', nudo:'#7cd4ff',
     texto:'#eef4fc', 'texto-2':'#c3cfe0', 'texto-3':'#9dacc2', bien:'#86dba0', 'bien-velo':'#11301f', aviso:'#ffd166', 'aviso-velo':'#33290f', mal:'#ff9f94', 'mal-velo':'#3a1a1c',
     sensei:'#ffab5e', sempai:'#7cd4ff', itamae:'#b5dd6b'},
-  cinturon:{t:'C · Cinturón negro', c:'Cinturón', d:'Kimono blanco, cinta negra. El color lo ponen los tres.',
+  cinturon:{t:'C · Cinturón negro (elegida)', c:'✓ C', d:'Kimono blanco, cinta negra. El color lo ponen los tres.',
     fondo:'#f1f3f5', 'sup-1':'#ffffff', 'sup-2':'#e7eaee', 'sup-3':'#d3d8de', linea:'#d3d8de', borde:'#6b737d',
     accion:'#14161a', 'accion-pulsado':'#3a3f47', 'accion-canto':'#5c646e', 'accion-velo':'#ffffff', tinta:'#ffffff', secundario:'#2f3fa0', 'canto-s':'#b4bbc4', foco:'#14161a', nudo:'#b84a00',
     texto:'#14161a', 'texto-2':'#3d434b', 'texto-3':'#565d66', bien:'#17663a', 'bien-velo':'#e0f3e6', aviso:'#704e00', 'aviso-velo':'#fff0c2', mal:'#b3201f', 'mal-velo':'#fde7e5',
     sensei:'#b84a00', sempai:'#1c5fb0', itamae:'#4d6900'},
+  noche:{t:'C de noche · solo para Running', c:'C noche', d:'La C en oscuro, para correr con la pantalla encendida.',
+    fondo:'#0e1013', 'sup-1':'#181b20', 'sup-2':'#22262d', 'sup-3':'#333942', linea:'#333942', borde:'#7b8591',
+    accion:'#f1f3f5', 'accion-pulsado':'#c9ced5', 'accion-canto':'#8a929c', 'accion-velo':'#181b20', tinta:'#14161a', secundario:'#b9c4ff', 'canto-s':'#000000', foco:'#7b8591', nudo:'#6db1ff',
+    texto:'#f1f3f5', 'texto-2':'#c5cbd3', 'texto-3':'#9aa3ae', bien:'#7fd6a0', 'bien-velo':'#12301f', aviso:'#ffd166', 'aviso-velo':'#33290f', mal:'#ff9f94', 'mal-velo':'#3a1a1c',
+    sensei:'#ff9a4d', sempai:'#6db1ff', itamae:'#b5dd6b'},
   actual:{t:'Actual · Oscuro y dorado', c:'Actual', d:'La referencia, con los ajustes del rediseño.',
     fondo:'#0d0d0d', 'sup-1':'#161513', 'sup-2':'#1c1a17', 'sup-3':'#2b2823', linea:'#2b2823', borde:'#6f675b',
     accion:'#e0a83e', 'accion-pulsado':'#c48f2e', 'accion-canto':'#8a6c2f', 'accion-velo':'#241c0e', tinta:'#0d0d0d', secundario:'#e0a83e', 'canto-s':'#000000', foco:'#8a6c2f', nudo:'#e0a83e',
@@ -173,12 +182,20 @@ function sesion(){
   $('v-sesion').innerHTML = `<div class="fila"><span class="ico">${ic('pausa')}</span><p class="t3 crece centro">Ejercicio 1 de 5</p><span class="ico">${ic('mas')}</span></div>
   ${cinta(n / 18, n + ' de 18 series')}
   <div><h1 class="t1">Remo unilateral con apoyo</h1><p class="sm">Última vez: 12 · 12 · 11 · 10</p></div>
-  ${nota('mal', 'alerta', 'Nunca al fallo: protege la lumbar.')}
+  ${nota('mal', 'alerta', 'Nunca al fallo. Si molesta, para.')}
   <div class="hechas">${[0, 1, 2, 3].map(i => S.hechas[i] ? `<span class="h">${S.hechas[i]}</span>` : `<span>Serie ${i + 1}</span>`).join('')}</div>
   ${fin ? nota('bien', 'ok', 'Ejercicio completo.') + '<button type="button" class="btn s" data-a="otra">Repetir la demostración</button>' : `<section class="card col"><p class="t3 acc centro">Serie ${n + 1} de 4</p><div class="nums">${num('kg', 'Kilos')}${num('reps', 'Repeticiones')}</div>
-    <div><p class="sm centro" style="margin-bottom:6px">¿Cuántas te quedaban? Objetivo: 1</p><div class="seg">${[0, 1, 2, 3, 4].map(i => op('rir', i, `${i}<small>RPE ${10 - i}</small>`, S.rir === i)).join('')}</div></div></section>
+    <div><p class="sm centro" style="margin-bottom:6px">¿Cuántas te quedaban? Objetivo: 1</p><div class="seg">${[0, 1, 2, 3, 4].map(i => op('rir', i, `<small>RIR</small> ${i}`, S.rir === i)).join('')}</div></div></section>
   <button type="button" class="btn xl" data-a="hecha">Hecha: ${dec(S.kg)} kg × ${S.reps}</button>
   <button type="button" class="enlace" data-a="ver" data-v="hoy">Volver a Hoy</button>`}`;
+}
+
+/* Running: fija, solo para ver el color. La que funciona está en ../prototipo.html */
+function running(){
+  $('v-running').innerHTML = `<div class="fila entre"><div style="--sensei:var(--sempai)">${avatar('sempai')}</div><p class="t3 crece centro">Ronda 2 de 4</p><span class="ico">${ic('mas')}</span></div>
+  <div class="centro"><h1 class="t1" style="color:var(--sempai)">Trote</h1><p class="meta" style="margin-top:8px">7,5 km/h</p></div><p class="crono">6:40</p>${cinta(.4, 'Carrera')}
+  <p class="t3 centro">Después: Caminar, 1 min</p><p class="sm centro">Voz activada · Metrónomo a 170</p>
+  <button type="button" class="btn xl">Pausar</button><button type="button" class="btn s">Saltar esta fase</button>${nota('aviso', 'alerta', 'Quedan 26 minutos.')}`;
 }
 
 /* Contraste WCAG 2, calculado aquí mismo. r = luz reflejada por la pantalla respecto a su blanco */
@@ -188,7 +205,7 @@ const REFLEJO = .286; // 10.000 lux, pantalla de 500 nits, reflejo del 4,5 %: 10
 const num1 = (n, d) => n.toFixed(d).replace('.', ','); // el veredicto AA usa el valor sin redondear
 function colores(){
   const p = PAL[S.pal];
-  const filas = [['Texto / fondo', 'texto', 'fondo', 4.5], ['Texto / tarjeta', 'texto', 'sup-1', 4.5], ['Texto atenuado / tarjeta', 'texto-3', 'sup-1', 4.5], ['Texto atenuado / campo', 'texto-3', 'sup-2', 4.5], ['Botón / fondo', 'accion', 'fondo', 3], ['Letra del botón / botón', 'tinta', 'accion', 4.5], ['Secundario / tarjeta', 'secundario', 'sup-1', 4.5], ['Borde / tarjeta', 'borde', 'sup-1', 3], ['Éxito / su fondo', 'bien', 'bien-velo', 4.5], ['Aviso / su fondo', 'aviso', 'aviso-velo', 4.5], ['Error / su fondo', 'mal', 'mal-velo', 4.5]];
+  const filas = [['Texto / fondo', 'texto', 'fondo', 4.5], ['Texto / tarjeta', 'texto', 'sup-1', 4.5], ['Texto atenuado / tarjeta', 'texto-3', 'sup-1', 4.5], ['Texto atenuado / campo', 'texto-3', 'sup-2', 4.5], ['Botón / fondo', 'accion', 'fondo', 3], ['Letra del botón / botón', 'tinta', 'accion', 4.5], ['Secundario / tarjeta', 'secundario', 'sup-1', 4.5], ['Borde / tarjeta', 'borde', 'sup-1', 3], ['Borde / campo', 'borde', 'sup-2', 3], ['Azul de Sempai / fondo', 'sempai', 'fondo', 4.5], ['Éxito / su fondo', 'bien', 'bien-velo', 4.5], ['Aviso / su fondo', 'aviso', 'aviso-velo', 4.5], ['Error / su fondo', 'mal', 'mal-velo', 4.5]];
   const nom = [['fondo', 'Fondo'], ['sup-1', 'Tarjeta'], ['sup-2', 'Campo'], ['linea', 'Línea'], ['borde', 'Borde'], ['accion', 'Acción'], ['secundario', 'Secundario'], ['texto', 'Texto'], ['texto-3', 'Atenuado'], ['bien', 'Éxito'], ['aviso', 'Aviso'], ['mal', 'Error']];
   $('v-colores').innerHTML = `<h1 class="t1">${p.t}</h1><section class="card"><div class="mues">${nom.map(n => `<div class="mu"><i style="background:${p[n[0]]}"></i><b>${n[1]}</b><span class="xs">${p[n[0]]}</span></div>`).join('')}</div></section>
   <section class="card"><div class="fila entre">${['sensei', 'sempai', 'itamae'].map(a => `<div class="centro"><div style="--sensei:${p[a]}">${avatar(a, 1)}</div><b class="xs" style="color:var(--texto)">${a[0].toUpperCase() + a.slice(1)}</b><br><span class="xs">${p[a]}</span></div>`).join('')}</div></section>
@@ -198,6 +215,7 @@ function colores(){
 function tema(){
   const p = PAL[S.pal], r = document.documentElement;
   Object.keys(p).forEach(k => { if(p[k][0] === '#') r.style.setProperty('--' + k, p[k]); });
+  r.dataset.pal = S.pal;
   r.style.colorScheme = lum(p.fondo) > .5 ? 'light' : 'dark';
   document.querySelector('meta[name=theme-color]').content = p.fondo;
   $('pals').innerHTML = Object.keys(PAL).map(k => `<button type="button" class="pal" data-a="pal" data-v="${k}" aria-pressed="${k === S.pal}"><span style="background:${PAL[k].fondo}"><i style="background:${PAL[k].accion}"></i></span>${PAL[k].c}</button>`).join('');
@@ -205,8 +223,8 @@ function tema(){
   colores();
 }
 function ver(){
-  $('nav').innerHTML = [['hoy', 'Hoy'], ['sesion', 'Sesión'], ['colores', 'Colores']].map(v => op('ver', v[0], v[1], S.ver === v[0])).join('');
-  ['hoy', 'sesion', 'colores'].forEach(v => $('v-' + v).classList.toggle('on', v === S.ver));
+  $('nav').innerHTML = [['hoy', 'Hoy'], ['sesion', 'Sesión'], ['running', 'Running'], ['colores', 'Colores']].map(v => op('ver', v[0], v[1], S.ver === v[0])).join('');
+  ['hoy', 'sesion', 'running', 'colores'].forEach(v => $('v-' + v).classList.toggle('on', v === S.ver));
 }
 const A = {
   pal(v){ S.pal = v; try{ localStorage.setItem('comparador_sensei_paleta', v); }catch(e){} tema(); }, // no mueve la página: comparas el mismo punto
@@ -223,7 +241,7 @@ document.addEventListener('click', ev => {
   const n = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === a && (x.dataset.v || '') === v); // el foco sigue donde estaba
   if(n && document.activeElement !== n) n.focus({preventScroll:true});
 });
-hoy(); sesion(); ver(); tema();
+hoy(); sesion(); running(); ver(); tema();
 </script>
 </body>
 </html>
