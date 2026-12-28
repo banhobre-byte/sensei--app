@@ -4,7 +4,39 @@
 
 **Hecho** · **Simulado**: se ve, pero no hace lo real · **Parcial**: falta algo, y digo qué · **No hecho**
 
-Índice: 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado.
+Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado.
+
+## 0. Cinco retoques
+
+| # | Punto | Estado | Detalle |
+|---|---|---|---|
+| 1 | Amarillo aunque falten datos | Hecho | Con 1 o 2 datos fuera y sin el mínimo: «Amarillo · faltan datos · 2 de 5». Gris solo si lo medido está en rango. Tabla completa en `02`, paso 2. Para verlo: Estados del prototipo › «Amarillo, faltan datos» |
+| 2 | Terreno con botones | Hecho | Cinta · Calle · Otro, sin nada elegido. Cómo se leen los textos antiguos, en 5.5 |
+| 3 | Calle, mantenimiento | Hecho | «Mantenimiento: no cuenta para cerrar la fase», en gris. Suma minutos y carga. La tarjeta de fase usa solo carreras en cinta. Para verlo: Estados del prototipo › «En la calle» |
+| 4 | `valida: false` | Hecho | Nunca es limpia. Fila propia en 5.2 y regla en `02`, punto 3. También en el prototipo: «Marcada no válida» |
+| 5 | Orden de publicación | Hecho en documento | La versión de pruebas pasa a la fase 0, antes de publicar nada (6). La copia previa sale como archivo y no se restaura con una sesión en marcha (6.1). El prototipo hace las dos cosas con sus datos de ejemplo |
+
+**No hecho**
+- **Probarlo.** Los cambios de estos retoques tampoco se han ejecutado: no tenía permiso para lanzar scripts.
+- **Crear la versión de pruebas.** Está descrita, no montada. Queda fuera de la carpeta `rediseno/`.
+- **Ver `progreso.json`.** No está en esta copia. Lo que digo de él sale del encargo y de cómo lo lee `index.html`.
+
+### Confirmado, sin cambios
+
+- Mínimo de tres datos para el verde: VFC, pulso en reposo y temperatura.
+- Fase 1 solo en cinta.
+- Pulso sin banda = falta el dato.
+- RPE de la última ronda, aparte del de toda la carrera.
+- Caminata de 1 minuto comprobada y solo rondas enteras.
+- `metas.running` tiene `fcMax` 138 y `rpeMax` 3. Confirmado por Sensei.
+- Los umbrales del semáforo de la maqueta son de ejemplo. En la app se quedan los actuales: **no se toca `SEMAFORO`** (`index.html:2145`). Cambian las reglas que lo usan, no sus cifras.
+
+### Lo que he interpretado en estos retoques
+
+- **«Otro» se trata como «Calle».** La tarjeta usa solo carreras en cinta, así que tampoco cierra la fase ni sale en rojo.
+- **Sin terreno no decide la fase.** Si tiene más rondas que la de la tarjeta, sale un aviso gris, «Falta el dato: terreno», con un botón para completarlo.
+- **«Regular» con 1 o 2 datos fuera** enseña la luz de lo medido, no «por sensación». El color es el mismo.
+- **Calle y `valida: false` a la vez:** manda la calle. Sale «Mantenimiento» y tampoco es limpia.
 
 ## 1. Ocho arreglos y cuatro decisiones
 
@@ -13,12 +45,12 @@
 | # | Punto | Estado | Detalle |
 |---|---|---|---|
 | 1 | Running fuera del verde | Hecho | «Correr igualmente», secundario, y un aviso con el motivo encima. En verde, «Empezar carrera», principal. Igual en Hoy y en Rutinas. Ocho estados en Ajustes › Estados del prototipo › «Hoy toca running» |
-| 2 | Verde con un solo dato | Hecho | Mínimo: VFC, pulso en reposo y temperatura, los tres. Sin ellos, «Faltan datos» y cuáles. Reglas en `02`, paso 2 |
+| 2 | Verde con un solo dato | Hecho | Mínimo: VFC, pulso en reposo y temperatura, los tres. Sin ellos y con lo medido en rango, «Faltan datos» y cuáles. Con algo fuera, retoque 1. Reglas en `02`, paso 2 |
 | 3 | Fase 1 de 10 km | Hecho | Siete criterios, cada uno con «Cumple», «No cumple» o «Falta el dato». Tres estados para verlo: no limpia, faltan datos y limpia |
 | 4 | Reordenar | Hecho | La repetición solo vale en el mismo sitio. Mecanismo abajo |
 | 5 | «Ninguna» | Hecho en documento | Campo propio `molestiasEstado`. Fila de 5.2 |
 | 6 | Valor «sin» | Hecho en documento | Lista completa de sitios en 5.3 |
-| 7 | Copias | Hecho en documento | Restauración que sustituye y versión aislada, en 6.1. Es la fase 3 y va antes de cualquier fase de datos |
+| 7 | Copias | Hecho en documento | Las dos, en 6.1. La versión aislada es la fase 0; la restauración que sustituye, la 3, antes de cualquier fase de datos |
 | 8 | Fase 1 de publicación | Hecho en documento | Solo aspecto. Barra fija y orden de «Empezar sesión», en la fase 2 |
 
 **Cómo funciona ahora el reordenado**
@@ -37,9 +69,9 @@
 | Kcal de los equivalentes en campo aparte | Hecho en documento | 5.2. En el prototipo ya sale «sin dato» si falta. **No hecho:** el campo en `nutrition.json`, que no podía tocar, y las cifras, que son de Itamae |
 | Nutrición a sensei-data, agrupada | Hecho en documento | 5.4. El prototipo solo lo dice en un texto; no sube nada |
 
-### Lo que he interpretado y conviene confirmar
+### Lo que interpreté, ya confirmado
 
-- **Tres datos fuera dan rojo aunque falte el mínimo.** Lo que falta no puede mejorarlo. Con uno o dos fuera y sin el mínimo sale «Faltan datos», con el aviso «valora no subir cargas».
+- **Tres datos fuera dan rojo aunque falte el mínimo.** Lo que falta no puede mejorarlo. Con uno o dos fuera, por lo mismo, amarillo: retoque 1.
 - **Pulso sin banda = faltan datos.** No cuenta como cumplido ni como incumplido.
 - **El RPE de la última ronda es un dato aparte.** El que ya existe es de toda la carrera y de él sale la carga. Usar uno solo falsearía el otro.
 - **La caminata de 1 minuto también se comprueba**, porque la meta es 10'/1'.
@@ -150,7 +182,7 @@ No cambia qué se guarda, cuándo, ni dónde está cada cosa.
 - Textos de `05` que no describen un comportamiento nuevo.
 
 **Tres cuidados**
-1. **No adelantar textos que prometen algo nuevo.** «Faltan datos», «Rojo por sensación», «Solo sensación, sin semáforo», «Se guarda aquí con cada toque» u «obj. 12» salen con su cambio, no antes.
+1. **No adelantar textos que prometen algo nuevo.** «Faltan datos», «Amarillo · faltan datos», «Rojo por sensación», «Mantenimiento: no cuenta para cerrar la fase», «Solo sensación, sin semáforo», «Se guarda aquí con cada toque» u «obj. 12» salen con su cambio, no antes.
 2. **El motor lee de la pantalla.** Las clases y el orden de las casillas de Rutinas no se pueden tocar.
 3. **El fondo oscuro también está en `manifest.json` y en la app de Android.** Hay que generarla de nuevo. Hasta entonces se verá un destello oscuro al abrir.
 
@@ -175,14 +207,14 @@ Va aparte porque cambia dónde está cada cosa. Si algo falla, se sabe si ha sid
 | Sesión: proponer el objetivo, no la última vez (línea 2554) | Lee el plan | No |
 | Cronómetro de segundos | Guarda en `reps`, como ahora | No |
 | Apuntar un día pasado sin arrancar el descanso | `sensei_progress_FECHA`, `sensei_history` | No |
-| Calzado y terreno sin rellenar (4500-4501) | `sensei_last_calzado` pasa a ser sugerencia | No |
+| Calzado sin rellenar (4501) | `sensei_last_calzado` pasa a ser sugerencia | No |
 | Interruptores de voz y pantalla | Dos claves nuevas `senseicfg_` | No. Sin clave, encendidos, como ahora |
 
 ### 5.2 Cambian lo que se guarda o cómo se lee
 
 | Cambio | Dato afectado | ¿Migración? |
 |---|---|---|
-| **Semáforo con mínimo de datos** | `sensei_checkin_FECHA`: `semaforo` admite un valor nuevo, «sin», para los dos grises. Cuál de los dos es se sabe contando los datos guardados. `sensacion` puede ir vacía. Se sube a sensei-data | **No reescribir; sí adaptar todos los lectores: 5.3.** Progreso recalcula todos los días, así que los verdes antiguos sin VFC, pulso o temperatura pasarán a «Faltan datos» |
+| **Semáforo con mínimo de datos** | `sensei_checkin_FECHA`: `semaforo` admite un valor nuevo, «sin», para los dos grises. Cuál de los dos es se sabe contando los datos guardados. «Amarillo · faltan datos» se guarda como `amarillo`, sin valor nuevo. `SEMAFORO` no se toca. `sensacion` puede ir vacía. Se sube a sensei-data | **No reescribir; sí adaptar todos los lectores: 5.3.** Progreso recalcula todos los días, así que los verdes antiguos sin VFC, pulso o temperatura pasarán a «Faltan datos». Los amarillos por 1 o 2 datos fuera siguen amarillos |
 | **Serie hecha solo si se marca** | `sensei_progress_FECHA` y `sensei_history`. Hoy basta con que haya repeticiones (1496, 2073) | **Regla por fecha.** Días anteriores al cambio: se respetan como están. Desde el cambio, manda `done`. Sin esa regla, abrir y guardar un día antiguo podría borrar series |
 | **Esfuerzo vacío** | `rir` en ambos sitios. Pasa a «—» si no se toca | **No es posible limpiar lo antiguo.** El RIR del plan y el real son iguales. Conviene anotar la fecha del cambio y no mezclar periodos al analizar |
 | **Repeticiones fijas sin esfuerzo** | `rir` a «—». El plan ya lo indica con «FIJO» en el texto | No. Es más seguro un campo propio en el plan |
@@ -196,7 +228,10 @@ Va aparte porque cambia dónde está cada cosa. Si algo falla, se sabe si ha sid
 | **«Ninguna» distinto de «sin anotar»** | Afecta a `dolores`, en las carreras de `sensei_history`. **Campo nuevo: `molestiasEstado`**, con «ninguna», «si» o ausente. «Ninguna» **nunca se escribe en `dolores`**: la app cuenta como dolor cualquier texto de esa lista (3828) y la carrera dejaría de ser limpia | **No reescribir; se lee así.** `dolores` con texto = hubo molestias. `dolores` vacío y sin campo nuevo = sin anotar, porque no se sabe si respondiste. Consecuencia: carreras antiguas que hoy salen «Limpia» pasarán a «Faltan datos» |
 | **Editar o apuntar carreras** | `sensei_history`: falta guardar los **minutos totales**. Hoy solo se usan para la carga y se pierden | No reescribir. En una carrera antigua con RPE, los minutos salen de carga ÷ RPE. Sin RPE, «sin dato» |
 | **Carrera limpia (fase 1)** | `repeticiones`, `bloqueMin`, `fcMedia` y `terreno` ya existen. **Campos nuevos, vacíos por defecto:** RPE de la última ronda, banda sí o no, paradas sí o no, minutos caminando y molestias al día siguiente | **No reescribir.** Una carrera antigua queda en «Faltan datos» hasta completarla. Hay que cambiar el cálculo de `limpia` (3829-3831) y contar solo rondas enteras (5031) |
-| **Techos de la carrera limpia** | `metas.running` de `progreso.json`, en sensei-data: `fcMax` 138 y `rpeMax` 3 | Comprobar que tienen esos valores. No he podido verlo: no está en esta copia |
+| **Carreras marcadas como no válidas** | `valida: false`, en las carreras de `progreso.json` (sensei-data). **Ya existe** y la app lo respeta (3830) | **No, y no se puede perder.** Con `valida: false`, **nunca es limpia**, aunque cumpla los siete criterios. Si no existe o es `true`, deciden los criterios: `true` no la hace limpia. Se conserva al mezclar con la carrera del móvil (3819-3824) y al editarla. No quita minutos ni carga |
+| **Terreno con botones** | `terreno`, en `sensei_history`. Mismo campo: «Cinta», «Calle», «Otro» o vacío. Deja de rellenarse solo desde el plan (4405 y 4500) | **No reescribir; se lee con las reglas de 5.5** |
+| **Calle, mantenimiento** | Ninguno nuevo: sale de `terreno` | No. Cambia el cálculo de `limpia` (3829-3831): en «Calle» u «Otro» no es ni limpia ni no limpia. Minutos y carga siguen contando |
+| **Techos de la carrera limpia** | `metas.running` de `progreso.json`, en sensei-data: `fcMax` 138 y `rpeMax` 3 | No. Valores confirmados por Sensei |
 | **Fase 2 de los 10 km** | Campo nuevo: km sin parar | No. Vacío hasta que haya dato |
 
 ### 5.3 Quién lee hoy el semáforo
@@ -234,26 +269,46 @@ Hoy no se sube: `buildDayLog` (3011-3030) solo envía fuerza, running y check-in
 - **Respaldo.** El texto para Itamae se queda como está.
 - **Vacíos.** Lo no anotado se sube como no anotado, nunca como «tal cual».
 
+### 5.5 Terreno: cómo se leen los textos antiguos
+
+Se compara sin distinguir mayúsculas y por palabras enteras. El texto guardado no se reescribe; solo cambia si Fernando toca un botón y guarda.
+
+| Texto antiguo | Se lee como | Ejemplos |
+|---|---|---|
+| Contiene la palabra «cinta» | Cinta | «Cinta», «En cinta», «Gimnasio, cinta», «Cinta 1 %» |
+| Contiene «calle» o «asfalto» | Calle | «Calle», «Por la calle», «Asfalto» |
+| Es solo «otro» | Otro | «Otro» |
+| Nombra cinta y calle a la vez | Falta el dato | «Cinta y calle» |
+| Contiene «no» o «sin» | Falta el dato | «Sin cinta». También «Cinta sin inclinación»: prefiero preguntar a suponer |
+| Cualquier otro | Falta el dato | «Parque», «Pista», «Monte» |
+| Vacío | Falta el dato | — |
+
+- **Lo no reconocido se enseña:** «Falta el dato. Pusiste «Parque»». Fernando elige si lo sabe.
+- **Un «Cinta» antiguo pudo ponerlo la app.** Hoy lo rellena desde el plan (4405 y 4500) y no se distingue de uno escrito a mano. Por sí solo no cierra la fase: a esas carreras les faltan los campos nuevos.
+
 ---
 
 ## 6. Orden recomendado
 
-De menor a mayor riesgo. Cada fase, en su publicación. **Antes de cada una, guardar una copia del historial.**
+**Lo que entra en `main` llega solo al móvil de Fernando.** La app de Android abre la web publicada (`android-app/capacitor.config.json:6`) y `sw.js` trae siempre la última versión (54-71). Por eso la versión de pruebas va antes de publicar nada, también antes de un cambio de color.
+
+De menor a mayor riesgo. Cada fase, en su publicación: **primero en la versión de pruebas y, si se da por buena, en `main`**. Antes de cada paso a `main`, guardar una copia del historial.
 
 | Fase | Qué | Riesgo | Se da por buena si |
 |---|---|---|---|
-| **0** | Abrir el prototipo en el móvil y en el gimnasio | Ninguno | Funciona y se lee |
+| **0a** | Abrir el prototipo en el móvil y en el gimnasio | Ninguno | Funciona y se lee |
+| **0b** | **Versión de pruebas aislada (6.1).** Se monta sin pasar por `main` | Bajo | Está al lado de la real, con su rótulo, y anotar en ella no cambia nada en la real ni en sensei-data |
 | **1** | Solo aspecto (3) | Bajo | Una sesión completa guarda lo mismo que antes |
 | **2** | Navegación (4): barra fija y orden de «Empezar sesión» | Bajo | Se llega a todo lo de antes, también a Ajustes |
-| **3** | **Red de seguridad (6.1):** restauración que sustituye y versión de pruebas aislada | Medio | Una copia restaurada en pruebas es idéntica a la original y los datos reales no cambian |
+| **3** | **Restauración que sustituye (6.1)** | Medio | En pruebas: la copia restaurada es idéntica a la original, el archivo previo está en Descargas y con una sesión en marcha no deja restaurar |
 | **4** | Funcionamiento sin cambiar el formato (5.1) | Bajo-medio | Orden y descanso correctos en una semana real |
 | **5** | Semáforo y sus lectores (5.3), correr solo en verde, motivo, proteína y `molestiasEstado` | Medio | El historial antiguo se abre y nada sale verde sin el mínimo |
 | **6** | Nutrición: sin elegir, kcal del cambio y ayer. Antes, el campo de kcal de Itamae | Medio | El total cuadra a mano dos días |
-| **7** | Running: editar, minutos, RPE 0 y carrera limpia | Medio | La carga coincide antes y después. Una carrera sin pulso da «Faltan datos» |
+| **7** | Running: editar, minutos, RPE 0, terreno con botones, calle como mantenimiento y carrera limpia | Medio | La carga coincide antes y después. Una carrera sin pulso da «Faltan datos». Una en la calle no sale en rojo. Ninguna con `valida: false` sale limpia, tampoco tras editarla |
 | **8** | Fuerza: serie hecha solo si se marca y esfuerzo vacío | **Alto** | Una copia de días antiguos se abre y se guarda sin perder series |
 | **9** | Subir Nutrición (5.4) y fase 2 de los 10 km, por separado | Medio | Un día con veinte toques hace una subida, no veinte |
 
-**Las fases 5 a 9 no empiezan sin la 3.** Todas tocan datos.
+**La fase 1 no empieza sin la 0b.** **Las fases 5 a 9 no empiezan sin la 3:** todas tocan datos.
 
 La fase 8 va casi al final porque toca el historial de fuerza, el más valioso. Es también la que más se acerca a tu regla de oro: si te urge, puede ir tras la 5, pero nunca junto con otra.
 
@@ -266,17 +321,19 @@ La fase 8 va casi al final porque toca el historial de fuerza, el más valioso. 
 - En el historial de fuerza y running, la copia sí reemplaza el mismo ejercicio del mismo día. Lo que se añadió después se queda.
 - Resultado: tras un cambio que estropee datos, importar deja una mezcla.
 
-**Restauración que sustituye.** Nueva opción, junto a la de importar:
-1. Comprueba la copia entera antes de tocar nada.
-2. Guarda sola una copia de lo que hay ahora.
-3. Enseña qué se va a perder y pide confirmación.
-4. Borra los datos `sensei_` que entran en las copias y escribe los de la copia. Si algo falla, vuelve a lo anterior.
-5. No toca claves ni conexiones (`senseicfg_`) ni las fotos de los avatares, que no van en la copia.
-6. Descarta los días pendientes de subir de la copia (`sensei_sync_pending`). No sube nada a sensei-data sin preguntar.
+**Restauración que sustituye (fase 3).** Nueva opción, junto a la de importar:
+1. **No se restaura con una sesión en marcha.** Cuenta la de fuerza, abierta o en pausa, y la carrera. Sale «Termina primero la sesión o la carrera.» y no se toca nada.
+2. Comprueba la copia entera antes de tocar nada.
+3. **Guarda sola una copia de lo que hay ahora, como archivo fuera de la app**, en Descargas. No basta con dejarla en los datos de la app: se perdería con ellos. Sin archivo, no sigue.
+4. Enseña qué se va a perder y pide confirmación. En la web no hay forma de saber si la descarga terminó, así que aquí pregunta también si el archivo está en Descargas. En Android, `guardarArchivo` avisa si falla (2351).
+5. Borra los datos `sensei_` que entran en las copias y escribe los de la copia. Si algo falla, vuelve a lo anterior.
+6. No toca claves ni conexiones (`senseicfg_`) ni las fotos de los avatares, que no van en la copia.
+7. Descarta los días pendientes de subir de la copia (`sensei_sync_pending`). No sube nada a sensei-data sin preguntar.
 
-**Versión de pruebas aislada.**
+**Versión de pruebas aislada (fase 0b, antes de la 1).**
+- **Fuera de `main`.** Con otro repositorio o en otro servicio. Si se montara desde `main`, llegaría al móvil de Fernando.
 - **Otra dirección web, no otra carpeta.** Dos carpetas del mismo dominio de GitHub Pages comparten los datos guardados. Además, el `sw.js` de una borra la caché de la otra (24-27).
 - **En Android, otro identificador de app**, para que se instale al lado de la real.
 - **Sin clave de sensei-data**, o apuntando a un repositorio de pruebas. Si no, subiría días de prueba encima de los reales.
-- **Con una copia real cargada**, para probar con historial de verdad.
+- **Con una copia real cargada**, para probar con historial de verdad. No hace falta esperar a la fase 3: en una app vacía, importar como hoy no mezcla nada.
 - **Con un rótulo fijo de «Pruebas»**, para no entrenar en ella por error.

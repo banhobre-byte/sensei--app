@@ -16,10 +16,13 @@ Fuerza y running, camino de los 10 km. Usará Nutrición a diario.
 | Toca dos veces «Hecha» | Se saltaba el descanso | «Empezar ya» está en otro sitio; 700 ms sin toques |
 | Olvida el esfuerzo | La app ponía el del plan | Queda vacío |
 | Marca «Bien» y nada más | Salía verde | «Solo sensación, sin semáforo» |
-| Marca «Bien» y anota el TSB | Salía verde | «Faltan datos», y cuáles |
+| Marca «Bien» y anota el TSB, en rango | Salía verde | «Faltan datos», y cuáles |
+| Durmió poco y no midió la VFC | Salía amarillo, sin decir que faltaban datos | «Amarillo · faltan datos · 2 de 5», el motivo y qué falta |
 | Marca «Mal» y nada más | Salía rojo, sin decir por qué | «Rojo por sensación · 0 de 5 datos» |
 | Le toca correr y está en rojo | «Empezar carrera», sin aviso | Aviso y «Correr igualmente», secundario |
 | Hace 8 rondas con el pulso alto | Pasaba a la fase 2 | «Carrera no limpia», y qué criterio falla |
+| Corre un día en la calle | En el diseño anterior salía «Carrera no limpia», en rojo | «Mantenimiento: no cuenta para cerrar la fase», en gris. Suma minutos y carga |
+| Apuntó «Gimnasio, cinta» | En el diseño anterior no contaba como cinta | Se lee como Cinta. Ahora se elige con un botón |
 | Cambia pavo por merluza | Contaba las kcal del pavo | 270 → 230 kcal |
 | Cambia por algo sin kcal | — | «Sin dato», y el total avisa |
 
@@ -54,14 +57,14 @@ Fuerza y running, camino de los 10 km. Usará Nutrición a diario.
 
 - **Se confunde:** «Tu progreso» abre con fuerza; la fase de los 10 km está en la pestaña Running.
 - **Le encanta:** la pantalla oscura, «Te faltan 4 rondas» y ver qué criterios cumple.
-- **Le frustra:** anotar a mano el pulso que ya tiene su reloj, y no poder cerrar la fase corriendo en la calle.
+- **Le frustra:** anotar a mano el pulso que ya tiene su reloj, y no poder cerrar la fase corriendo en la calle. Está decidido así; al menos la app lo dice y le cuenta los minutos.
 
 ## Qué sigue abierto
 
 | Problema | Quién | Gravedad |
 |---|---|---|
 | Kcal de los equivalentes sin dato | Fernando | Alta: usará Nutrición a diario. Decidido el campo; faltan las cifras |
-| Verde solo si escribe VFC y temperatura | Fernando | Media: depende de que lo haga cada mañana |
+| Verde solo si escribe VFC y temperatura | Fernando | Media: el mínimo está confirmado; depende de que lo haga cada mañana |
 | Añadir series o ejercicios propios | Iván | Media. No está pedido |
 | No se explica cómo se hace un ejercicio | Rosa | Baja para Fernando |
 | Dudas y «más» sin palabra visible | Rosa | Baja |

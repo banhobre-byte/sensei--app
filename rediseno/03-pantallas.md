@@ -1,6 +1,6 @@
 # 03 · Pantallas
 
-Para 360-440 px de ancho. Se pueden tocar en `prototipo.html`. Todos los datos son inventados, también los umbrales del semáforo.
+Para 360-440 px de ancho. Se pueden tocar en `prototipo.html`. Todos los datos son inventados, también los umbrales del semáforo: en la app se quedan los actuales y no se toca `SEMAFORO`.
 
 **Reglas comunes**
 - Cabecera: contexto (14 px), título (28 px) y avatar de quien lleva esa parte.
@@ -32,7 +32,7 @@ Rehabilitación · Objetivos de la fase · Tu semana
 - **Semana:** ‹ › cambia de semana. Tocar un día lo abre en Rutinas.
 - **Rehabilitación:** ejercicios, series hechas y nota. Va dentro de la sesión.
 - **Objetivos de la fase:** fase, fecha de fin y dos cintas.
-- **Estado:** verde, amarillo, rojo o gris. El gris dice «Solo sensación, sin semáforo» o «Faltan datos», y cuáles.
+- **Estado:** verde, amarillo, rojo o gris. El gris dice «Solo sensación, sin semáforo» o «Faltan datos», y cuáles. Con 1 o 2 datos fuera y sin el mínimo es amarillo: «Amarillo · faltan datos · 2 de 5».
 - **Día de running:** la tarjeta pasa a ser el plan de carrera. Fuera del verde, el botón es secundario y lleva aviso.
 - **Vacío:** «Aún no tienes plan».
 
@@ -110,7 +110,7 @@ Los últimos 5 segundos, en rojo. El crono va por hora real: sigue aunque se cie
 | Estado | Aviso | Botón |
 |---|---|---|
 | Verde | Ninguno | «Empezar carrera», principal |
-| Amarillo | El motivo y «paseo de 30 minutos en llano» | «Correr igualmente», secundario |
+| Amarillo, también con «faltan datos» | El motivo y «paseo de 30 minutos en llano» | «Correr igualmente», secundario |
 | Rojo | El motivo y «movilidad y descanso» | «Correr igualmente», secundario |
 | Gris o sin check-in | «Faltan datos» o «Solo sensación, sin semáforo», y «Solo se corre en verde» | «Correr igualmente», secundario, y un enlace para completar los datos |
 
@@ -118,7 +118,9 @@ Todos se ven desde Ajustes › Estados del prototipo.
 
 **Corriendo** (C de noche): ronda, fase, velocidad (44 px), crono (96 px), cinta, fase siguiente, −15/+15, Pausar, Saltar y Terminar. Voz y metrónomo en el icono de sonido. El metrónomo solo suena al trotar.
 
-**Datos:** rondas, minutos por ronda, caminata, km, minutos, RPE de toda la carrera y de la última ronda, FC media, banda, FC máxima, cadencia, terreno, paradas, calzado, molestias (con «Ninguna»), tipo y notas. Desde el día siguiente, también las molestias de ese día. Todo opcional. El mismo formulario sirve para editar o apuntar un día pasado.
+**Datos:** rondas, minutos por ronda, caminata, km, minutos, RPE de toda la carrera y de la última ronda, FC media, banda, FC máxima, cadencia, terreno (Cinta · Calle · Otro, sin nada elegido), paradas, calzado, molestias (con «Ninguna»), tipo y notas. Desde el día siguiente, también las molestias de ese día. Todo opcional. El mismo formulario sirve para editar o apuntar un día pasado.
+
+**Carrera en la calle u otro terreno:** aviso gris en la carrera guardada, «Mantenimiento: no cuenta para cerrar la fase». Suma minutos y carga.
 
 **Carga:** últimos 7 días entre últimos 28, con los límites de la app (0,8 · 1,3 · 1,5). Con menos de tres carreras con RPE, «Sin dato».
 
@@ -141,6 +143,8 @@ Pantalla principal, de uso diario. En este orden:
 - **Resumen, Fuerza, Running y Cuerpo.**
 - **Running abre con la fase:** «Fase 1: minutos de trote · 4 de 8 rondas · Te faltan 4 rondas (40 minutos)». Debajo, los siete criterios de la carrera limpia, uno a uno, y un botón para completar datos. Al final, la fase 2.
 - **Con 8 rondas:** «Carrera no limpia» o «Faltan datos», y sigue en la fase 1. Solo si es limpia pasa a la fase 2.
+- **La tarjeta usa solo carreras en cinta.** Si la última fue en la calle, lo dice en gris: «Mantenimiento: no cuenta para cerrar la fase». Si a una con más rondas le falta el terreno, lo pide.
+- **Marcada como no válida** (`valida: false`): nunca es limpia, y sale como primer criterio.
 - **Cuerpo:** peso e historial de check-ins, con días sin luz y días sin anotar.
 - **Se conserva de la app actual aunque el prototipo no lo muestre:** selector de periodo, series por semana, reparto del RIR, calendario del semáforo, gráficos de VFC y sueño, y tarjetas de todas las fases.
 
@@ -151,5 +155,5 @@ Pantalla principal, de uso diario. En este orden:
 - **Tus datos:** historial de check-ins, guardar copia y recuperar copia.
 - **Aparcado:** «Borrar todo» queda fuera por decisión de Fernando.
 - **Falta y hay que conservar:** «Subir todo mi historial» y la foto de los avatares.
-- **Copias:** «Recuperar una copia» sustituye lo que hay. Hoy la app no lo hace; ver `07`, punto 6.1.
+- **Copias:** «Recuperar una copia» sustituye lo que hay. Antes descarga un archivo con lo de ahora, y no deja hacerlo con una sesión o una carrera en marcha. Hoy la app no lo hace; ver `07`, punto 6.1.
 - **«Estados del prototipo»** es solo para esta revisión. Cuatro grupos: general, semáforo, running y fase 1.

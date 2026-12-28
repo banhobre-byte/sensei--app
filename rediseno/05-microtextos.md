@@ -20,13 +20,16 @@
 | — | Añade VFC, pulso y temperatura para tener luz. |
 | 🟢 Luz verde… *(con «Buena» y TSB)* | Faltan datos |
 | — | Faltan {VFC, pulso en reposo y temperatura} · {1} de 5 datos. |
-| — | {Sueño corto}: valora no subir cargas. |
+| 🟡 Luz amarilla… *(1 o 2 fuera, sin el mínimo)* | Amarillo · faltan datos · {2} de 5 |
+| — | {Sueño corto}. Faltan {VFC, pulso en reposo y temperatura}. |
 | 🟡 Luz amarilla… *(con solo «Regular»)* | Amarillo por sensación · {0} de 5 datos |
 | 🔴 Luz roja… *(con solo «Mala»)* | Rojo por sensación · {0} de 5 datos |
 | 🟢 Luz verde — fuerza normal; el running puede salir | Verde: entrena normal |
 | 🟡 Luz amarilla — fuerza sin subir cargas (RIR 2)… | Amarillo: no subas cargas |
 | 🔴 Luz roja — descanso, movilidad y rehabilitación | Rojo: mejor descansa |
 | Todos los parámetros en rango, sensación buena. | Lo medido, en rango · {5} de 5 datos |
+
+«Faltan datos», en gris, solo sale si lo medido está en rango. Qué texto toca en cada combinación: tabla de `02`, paso 2.
 
 ## Sesión y descanso
 
@@ -93,12 +96,17 @@
 | — | ¿Mediste el pulso con banda? / ¿Hubo paradas? |
 | — | ¿Molestias al día siguiente? |
 | — | Molestias al día siguiente: apúntalo mañana. |
+| Terreno: ej. Cinta *(texto libre, relleno desde el plan)* | Cinta / Calle / Otro *(nada elegido)* |
+| — *(texto antiguo sin reconocer)* | Falta el dato. Pusiste «{Parque}». Elige uno si lo sabes. |
+| — *(en la calle u otro)* | Mantenimiento: no cuenta para cerrar la fase. |
+| — *(8 rondas sin terreno)* | Falta el dato: terreno. La carrera del {6/1} solo contará si fue en cinta. |
 | *(calzado relleno)* | Usar las últimas: {Zapatillas A} |
 | 📈 ACWR (carga aguda:crónica) | Carga aguda y crónica |
 | zona óptima / elevada — vigilar | Zona óptima / Elevada: vigila |
 | *(no se muestra)* | Sin dato. Hacen falta tres carreras con RPE. |
 | — | Te faltan {4} rondas ({40} minutos de trote). |
-| — | Se pasa con una carrera limpia de 10'/1' × 8. |
+| — | Se pasa con una carrera limpia de 10'/1' × 8, en cinta. |
+| No limpia *(con `valida: false`)* | Carrera válida: No cumple · Marcada como no válida en tu historial |
 | Limpia / No limpia / Faltan datos | Cumple / No cumple / Falta el dato *(cada criterio)* |
 | — | Carrera no limpia. Hiciste las rondas, pero sigues en la fase 1. |
 | — | Faltan datos. Aún no se da por buena. |
@@ -132,6 +140,9 @@
 | No se pudo subir el registro: el token no vale… | Tu clave ha caducado. Cámbiala en Ajustes. |
 | GitHub rechaza el token (error {401})… | GitHub no acepta esta clave. Revisa sus permisos. |
 | JSON inválido: {…} | Este texto no es una copia válida. |
+| — *(restaurar con sesión en marcha)* | Termina primero la sesión o la carrera. |
+| — *(falla la copia previa)* | No se pudo guardar lo de ahora. No se ha cambiado nada. |
+| — *(restaurada)* | Copia recuperada. Lo anterior, en Descargas. |
 | No se ha podido guardar el historial… | Móvil lleno. Guarda una copia ahora. |
 
 ## Conexiones, avisos y dudas

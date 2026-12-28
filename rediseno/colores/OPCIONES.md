@@ -214,8 +214,8 @@ No propongo de entrada tener las dos, clara y oscura: duplica la revisión de ca
 |---|---|---|
 | Descanso | `prototipo.html` › Empezar sesión › Hecha | Opción marcada frente a botón |
 | Running | `prototipo.html` › Ajustes › Estados del prototipo › «Hoy toca running» › «En verde» › Empezar carrera | C de noche |
-| Semáforo | `prototipo.html` › Ajustes › Estados del prototipo › «Semáforo en Hoy» | Verde, amarillo, rojo y los dos grises: «Solo sensación, sin semáforo» y «Faltan datos» |
-| Carrera limpia | `prototipo.html` › Ajustes › Estados del prototipo › «Fase 1 de 10 km» | Cumple, no cumple y falta el dato, con icono y palabra |
+| Semáforo | `prototipo.html` › Ajustes › Estados del prototipo › «Semáforo en Hoy» | Verde, amarillo (también «Amarillo · faltan datos · 2 de 5»), rojo y los dos grises: «Solo sensación, sin semáforo» y «Faltan datos» |
+| Carrera limpia | `prototipo.html` › Ajustes › Estados del prototipo › «Fase 1 de 10 km» | Cumple, no cumple y falta el dato, con icono y palabra. En la calle, «Mantenimiento», en gris y nunca en rojo |
 | Progreso | `prototipo.html` › Progreso | Barra elegida rellena, el resto con borde |
 | Nutrición | `prototipo.html` › Nutrición | Oliva solo en cinta y gráfico |
 

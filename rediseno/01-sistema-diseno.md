@@ -89,9 +89,12 @@ Siempre color + icono + palabra. Nunca solo color.
 | Mal | #b3201f | #fde7e5 | Círculo con raya | 5,6 |
 | Sin semáforo | #3d434b | Tarjeta | Persona | 10,0 |
 | Faltan datos | #3d434b | Tarjeta, o #e7eaee en un aviso | Triángulo | 10,0 en tarjeta |
+| Mantenimiento | #3d434b | #e7eaee | Gráfica | Los del aviso gris |
 
-- **Dos grises, dos iconos.** Persona: solo hay sensación. Triángulo: hay algo medido, pero no el mínimo.
+- **Dos grises, dos iconos.** Persona: solo hay sensación. Triángulo: lo medido está en rango, pero falta el mínimo.
 - **El triángulo gris no es un aviso amarillo.** Cambian el color y la palabra.
+- **Con 1 o 2 datos fuera es amarillo aunque falten datos:** «Amarillo · faltan datos · 2 de 5», con los colores del aviso.
+- **Mantenimiento:** carrera en la calle o en otro terreno. Nunca en rojo: no es un fallo.
 - **Por sensación:** mismo rojo o amarillo, con la palabra dentro: «Rojo por sensación · 0 de 5 datos».
 - **Criterios de la carrera limpia:** ✓ verde «Cumple», círculo rojo «No cumple», triángulo gris «Falta el dato».
 
@@ -142,7 +145,7 @@ Los controles usan además 15, 17, 18, 19 y 21 px. 12 px es el mínimo y nunca l
 | Botón secundario `.btn.s` | 52 px, `sup-2`, borde |
 | Botón de texto `.btn.t` / `.enlace` | 48 px, azul subrayado |
 | Botón de peligro `.btn.g` | 52 px. Solo quitar o descartar |
-| Opciones `.seg` / `.op` | 48 px (56 en RIR), separación 6 |
+| Opciones `.seg` / `.op` | 48 px (56 en RIR), separación 6. También el terreno: Cinta · Calle · Otro |
 | Contador `.num` | Cifra 44 en caja de 76, con − y + de 56 |
 | Serie marcada `.chip` | 48 px. Tocarla abre «Corregir serie» |
 | Fila de serie `.set-row` | Casillas y botón de 48 px de alto |

@@ -327,7 +327,7 @@ function CONDATOS(){
   });
   s.runs = {
     '-1:2':{rondas:4, bloque:10, cam:1, km:5.8, min:51, rpe:2, rpeUlt:2, banda:'si', par:'no', molSig:'no', fc:138, fcmax:149, cad:164, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Volumen', mol:['Ninguna']},
-    '-1:5':{rondas:4, bloque:10, km:5.8, min:51, rpe:3, fc:141, fcmax:null, cad:null, terr:'Parque', calz:null, notas:null, tipo:null, mol:[]},
+    '-1:5':{rondas:4, bloque:10, km:5.8, min:51, rpe:3, fc:141, fcmax:null, cad:null, terr:'Calle', calz:null, notas:null, tipo:null, mol:[]},
     '0:2':{rondas:4, bloque:10, cam:1, km:5.8, min:51, rpe:2, rpeUlt:2, banda:'si', par:'no', molSig:null, fc:136, fcmax:148, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:'Última ronda cómoda.', tipo:'Volumen', mol:['Ninguna']}
   };
   return s;
@@ -430,10 +430,10 @@ const enumera = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y
 /* Reglas, en orden:
    1. Tres o más datos fuera: rojo. Lo que falte por medir no puede mejorarlo.
    2. «Mal»: rojo por sensación, con los datos que haya.
-   3. Con el mínimo y uno o dos fuera: amarillo.
+   3. Uno o dos fuera: amarillo, también sin el mínimo. Lo que falte no puede mejorarlo; el título avisa de que faltan datos.
    4. «Regular»: amarillo por sensación.
    5. Con el mínimo y todo en rango: verde. Es la única forma de llegar al verde.
-   6. Sin el mínimo: gris. «Faltan datos» si hay alguno medido; «Solo sensación» si no hay ninguno. */
+   6. Lo medido en rango, pero sin el mínimo: gris. «Faltan datos» si hay alguno medido; «Solo sensación» si no hay ninguno. */
 function semaforo(d){
   const n = MEDIDOS.filter(k => d[k] != null).length, falta = MINIMO.filter(x => d[x[0]] == null).map(x => x[1]), cuenta = `${n} de 5 datos`, m = [];
   if(d.vfc != null && d.vfc < UMB.vfc) m.push('VFC baja');
@@ -441,13 +441,13 @@ function semaforo(d){
   if(d.temp != null && Math.abs(d.temp - UMB.temp) > UMB.dt + 1e-9) m.push('Temperatura fuera de rango');
   if(d.sueno != null && d.sueno < UMB.sueno) m.push('Sueño corto');
   if(d.tsb != null && d.tsb < UMB.tsb) m.push('Carga alta');
-  const fuera = m.join(' · '), sale = (c, tit, por) => Object.assign({}, d, {c, n, tit, por});
+  const fuera = m.join(' · '), faltan = `${falta.length === 1 ? 'Falta' : 'Faltan'} ${enumera(falta)}`, sale = (c, tit, por) => Object.assign({}, d, {c, n, tit, por});
   if(m.length >= 3) return sale('rojo', LUZ.rojo[2], `${fuera} · ${cuenta}`);
   if(d.sens === 'mal') return sale('rojo', `Rojo por sensación · ${cuenta}`, fuera || NOTAS_SENS.mal);
-  if(!falta.length && m.length) return sale('amarillo', LUZ.amarillo[2], `${fuera} · ${cuenta}`);
-  if(d.sens === 'regular') return sale('amarillo', `Amarillo por sensación · ${cuenta}`, fuera || NOTAS_SENS.regular);
+  if(m.length) return falta.length ? sale('amarillo', `Amarillo · faltan datos · ${n} de 5`, `${fuera}. ${faltan}.`) : sale('amarillo', LUZ.amarillo[2], `${fuera} · ${cuenta}`);
+  if(d.sens === 'regular') return sale('amarillo', `Amarillo por sensación · ${cuenta}`, NOTAS_SENS.regular);
   if(!falta.length) return sale('verde', LUZ.verde[2], `Lo medido, en rango · ${cuenta}`);
-  if(n) return sale('sin', LUZ.faltan[2], `${falta.length === 1 ? 'Falta' : 'Faltan'} ${enumera(falta)} · ${cuenta}.${m.length ? ` ${fuera}: valora no subir cargas.` : ''}`);
+  if(n) return sale('sin', LUZ.faltan[2], `${faltan} · ${cuenta}.`);
   return sale('sin', LUZ.sin[2], NOTAS_SENS[d.sens]);
 }
 const LUZ = {verde:['bien','ok','Verde: entrena normal'], amarillo:['aviso','alerta','Amarillo: no subas cargas'], rojo:['mal','para','Rojo: mejor descansa'], sin:['sin','persona','Solo sensación, sin semáforo'], faltan:['sin','alerta','Faltan datos']};
@@ -483,24 +483,44 @@ function cargaRatio(){
 const META = {rondas:8, bloque:10, km:10};
 /* Carrera limpia: cada criterio da 'si', 'no' o 'falta'. Un dato vacío nunca cuenta como cumplido */
 const LIMPIA = {fc:138, rpe:3, cam:1};
+const TERR = ['Cinta','Calle','Otro'];
+/* Terreno: se elige con botones. Los textos antiguos se leen así, y lo dudoso queda sin dato (null):
+   palabra suelta «cinta» → Cinta; «calle» o «asfalto» → Calle; «otro», solo → Otro.
+   Si lleva «no» o «sin», si nombra cinta y calle a la vez o si no se reconoce → null. */
+function leeTerr(t){
+  const s = String(t == null ? '' : t).trim().toLowerCase();
+  if(s === 'otro') return 'Otro';
+  if(/\b(no|sin)\b/.test(s)) return null;
+  const ci = /\bcinta\b/.test(s), ca = /\b(calle|asfalto)\b/.test(s);
+  return ci === ca ? null : ci ? 'Cinta' : 'Calle';
+}
+const MANT = 'Mantenimiento: no cuenta para cerrar la fase';
+const mantenimiento = r => ['Calle','Otro'].includes(leeTerr(r.terr)); // fuera de la cinta: suma minutos y carga, no decide la fase
 function criterios(r){
-  const v = (dato, ok) => dato == null ? 'falta' : ok ? 'si' : 'no', mol = r.mol || [], cinta = r.terr == null ? null : /^\s*cinta/i.test(r.terr);
-  return [
+  const v = (dato, ok) => dato == null ? 'falta' : ok ? 'si' : 'no', mol = r.mol || [], te = leeTerr(r.terr);
+  // «valida: false» viene del historial: solo se enseña cuando existe
+  return [...(r.valida === false ? [['Carrera válida', 'no', 'Marcada como no válida en tu historial']] : []),
     [`${META.rondas} rondas de ${META.bloque} minutos`, r.rondas == null || r.bloque == null ? 'falta' : r.rondas >= META.rondas && r.bloque >= META.bloque ? 'si' : 'no', r.rondas && r.bloque ? `${r.rondas} × ${dec(r.bloque)} min` : ''],
     ['Caminar 1 minuto entre rondas', v(r.cam, r.cam <= LIMPIA.cam), r.cam == null ? '' : dec(r.cam) + ' min'],
     [`FC media de ${LIMPIA.fc} o menos, con banda`, r.banda === 'si' ? v(r.fc, r.fc <= LIMPIA.fc) : 'falta', r.fc == null ? '' : r.fc + (r.banda === 'si' ? ' con banda' : r.banda === 'no' ? ' sin banda: no vale' : ', banda sin anotar')],
     [`RPE de ${LIMPIA.rpe} o menos en la última ronda`, v(r.rpeUlt, r.rpeUlt <= LIMPIA.rpe), r.rpeUlt == null ? '' : `RPE ${r.rpeUlt} de 5`],
     ['Sin molestias ese día', mol.length ? (mol[0] === 'Ninguna' ? 'si' : 'no') : 'falta', mol.join(', ')],
     ['Sin molestias al día siguiente', v(r.molSig, r.molSig === 'no'), r.molSig == null ? (r.hace === 0 ? 'Se sabe mañana' : '') : r.molSig === 'no' ? 'Ninguna' : 'Hubo molestias'],
-    ['En cinta y sin paradas', cinta === false || r.par === 'si' ? 'no' : cinta == null || r.par == null ? 'falta' : 'si', [r.terr, r.par == null ? '' : r.par === 'si' ? 'con paradas' : 'sin paradas'].filter(Boolean).join(', ')]
+    ['En cinta y sin paradas', r.par === 'si' ? 'no' : te !== 'Cinta' || r.par == null ? 'falta' : 'si', [te || 'Terreno sin dato', r.par == null ? '' : r.par === 'si' ? 'con paradas' : 'sin paradas'].filter(Boolean).join(', ')]
   ];
 }
-// Un criterio incumplido ya decide. Si no hay ninguno, un solo hueco deja «faltan datos»
+// Solo se aplica a carreras en cinta. Con «valida: false» nunca es limpia. Un criterio incumplido ya decide. Si no hay ninguno, un solo hueco deja «faltan datos»
 const veredicto = r => { const l = criterios(r).map(x => x[1]); return l.includes('no') ? 'no' : l.includes('falta') ? 'falta' : 'limpia'; };
-// La carrera que decide la fase: más rondas; a igualdad, la más cerca de ser limpia; después, la más reciente
+// La carrera que decide la fase, solo entre las de cinta: más rondas; a igualdad, la más cerca de ser limpia; después, la más reciente
 function carreraFase(){
   const p = {limpia:2, falta:1, no:0}, val = r => Math.min(r.rondas, META.rondas) * 10 + p[veredicto(r)];
-  return carreras().filter(r => r.bloque >= META.bloque && r.rondas).reduce((a, r) => !a || val(r) >= val(a) ? r : a, null);
+  return carreras().filter(r => leeTerr(r.terr) === 'Cinta' && r.bloque >= META.bloque && r.rondas).reduce((a, r) => !a || val(r) >= val(a) ? r : a, null);
+}
+// Lo que la tarjeta no usa, pero conviene explicar: la última carrera, si fue fuera de la cinta, y una con más rondas a la que le falta el terreno
+function avisosFase(n){
+  const l = carreras().filter(x => x.k), ult = l[l.length - 1], sin = l.filter(x => !leeTerr(x.terr) && x.valida !== false && x.bloque >= META.bloque && Math.min(x.rondas || 0, META.rondas) > n).pop();
+  return (ult && mantenimiento(ult) ? nota('info', 'progreso', `<b>${leeTerr(ult.terr)}, ${ult.f}.</b> ${MANT}.`) : '')
+    + (sin ? nota('info', 'alerta', `<b>Falta el dato: terreno.</b> La carrera del ${sin.f} solo contará si fue en cinta.`) + btn('hoja', ic('edita', 20) + 'Completar el terreno', 's', 'carrera:' + sin.k) : '');
 }
 function serieDe(id){
   if(id !== 'run') return SER[id];
@@ -565,7 +585,7 @@ function tarjetaRun(k){
   const r = S.runs[k];
   if(r){
     const f = (t, v) => `<li class="li"><span>${t}</span><b>${v == null || v === '' ? 'Sin anotar' : esc(v)}</b></li>`;
-    return `<section class="card foco col q-sempai"><h2 class="t2">Carrera guardada</h2><p class="t3">${esc(resRun(r))}</p><ul>${f('RPE de la última ronda', r.rpeUlt)}${f('Pulso con banda', r.banda && SINO[r.banda])}${f('FC máxima', r.fcmax)}${f('Cadencia (pasos/min)', r.cad)}${f('Terreno', r.terr)}${f('Paradas', r.par && SINO[r.par])}${f('Calzado', r.calz)}${f('Molestias ese día', (r.mol || []).join(', '))}${f('Molestias al día siguiente', r.molSig && SINO[r.molSig])}${f('Notas', r.notas)}</ul>${btn('hoja', ic('edita', 20) + 'Editar carrera', 's', 'carrera:' + k)}</section>`;
+    return `<section class="card foco col q-sempai"><h2 class="t2">Carrera guardada</h2><p class="t3">${esc(resRun(r))}</p>${mantenimiento(r) ? nota('info', 'progreso', MANT + '.') : ''}<ul>${f('RPE de la última ronda', r.rpeUlt)}${f('Pulso con banda', r.banda && SINO[r.banda])}${f('FC máxima', r.fcmax)}${f('Cadencia (pasos/min)', r.cad)}${f('Terreno', leeTerr(r.terr) || (r.terr ? `Falta el dato. Pusiste «${r.terr}»` : null))}${f('Paradas', r.par && SINO[r.par])}${f('Calzado', r.calz)}${f('Molestias ese día', (r.mol || []).join(', '))}${f('Molestias al día siguiente', r.molSig && SINO[r.molSig])}${f('Notas', r.notas)}</ul>${btn('hoja', ic('edita', 20) + 'Editar carrera', 's', 'carrera:' + k)}</section>`;
   }
   if(pasado(k)) return `<section class="card col"><h2 class="t2">Sin registro este día</h2><p class="sm">¿Corriste y no lo apuntaste?</p>${btn('hoja', ic('edita', 20) + 'Apuntar carrera', 's', 'carrera:' + k)}</section>`;
   const p = planRun(k), l = fases(p), av = k === hoyK() ? avisoRun() : null, fila = (a, b) => `<li class="li"><span>${a}</span><b>${b}</b></li>`;
@@ -674,15 +694,15 @@ function tarjetaFase(){
   const r = carreraFase(), n = r ? Math.min(r.rondas, META.rondas) : 0, ver = r ? veredicto(r) : 'falta', falta = META.rondas - n, km = S.fase2 ? 3.5 : null, sobre = '<p class="sm">Camino a los 10 km</p>';
   if(ver === 'limpia') return `<section class="card foco col q-sempai">${sobre}<h2 class="t1">Fase 2: distancia continua</h2>${km == null ? '<p class="t3">Trote seguido más largo: sin dato.</p>' : `<p class="t3">${dec(km)} de ${META.km} km sin parar</p>${cinta(km / META.km, `${km} de ${META.km} kilómetros`)}<p>Te faltan <b>${dec(META.km - km)} km</b> para la meta.</p>`}
     ${nota('bien', 'ok', `<b>Fase 1 completa.</b> 10'/1' × 8, carrera limpia del ${r.f}.`)}<details><summary>Ver los criterios</summary>${listaCriterios(r)}</details></section>`;
-  return `<section class="card foco col q-sempai">${sobre}<h2 class="t1">Fase 1: minutos de trote</h2><p class="t3">${n ? `${n} de ${META.rondas} rondas de 10 minutos` : 'Sin rondas de 10 minutos todavía'}</p>${cinta(n / META.rondas, `${n} de ${META.rondas} rondas`)}
+  return `<section class="card foco col q-sempai">${sobre}<h2 class="t1">Fase 1: minutos de trote</h2><p class="t3">${n ? `${n} de ${META.rondas} rondas de 10 minutos` : 'Sin rondas de 10 minutos en cinta todavía'}</p>${cinta(n / META.rondas, `${n} de ${META.rondas} rondas`)}
     ${falta ? `<p>Te faltan <b>${pl(falta, 'ronda', 'rondas')}</b> (${falta * META.bloque} minutos de trote).</p>` : ver === 'no' ? nota('mal', 'para', '<b>Carrera no limpia.</b> Hiciste las rondas, pero sigues en la fase 1.') : nota('info', 'alerta', '<b>Faltan datos.</b> Aún no se da por buena.')}
-    <p class="sm">Se pasa con una carrera limpia de 10'/1' × 8.</p>${r ? `<h3 class="t3">Tu carrera del ${r.f}</h3>${listaCriterios(r)}${r.k ? btn('hoja', ic('edita', 20) + 'Completar o corregir datos', 's', 'carrera:' + r.k) : ''}` : ''}
+    <p class="sm">Se pasa con una carrera limpia de 10'/1' × 8, en cinta.</p>${avisosFase(n)}${r ? `<h3 class="t3">Tu carrera del ${r.f}</h3>${listaCriterios(r)}${r.k ? btn('hoja', ic('edita', 20) + 'Completar o corregir datos', 's', 'carrera:' + r.k) : ''}` : ''}
     <div class="fila" style="border-top:1px solid var(--linea);padding-top:12px"><span class="sin">${ic('sigue', 20)}</span><p class="sm"><b>Después, fase 2.</b> Distancia continua hasta 10 km.</p></div></section>`;
 }
 V.progreso = () => {
   const q = U.pg === 'running' ? 'sempai' : 'sensei';
   let h = cab(q, 'Últimas 6 semanas', 'Tu progreso') + `<div class="seg cuatro">${[['resumen','Resumen'],['fuerza','Fuerza'],['running','Running'],['cuerpo','Cuerpo']].map(t => op('pg', t[0], t[1], U.pg === t[0])).join('')}</div>`;
-  if(U.pg === 'running') return h + tarjetaFase() + `<section class="card"><h2 class="t2">Minutos de trote</h2><p class="sm">Por carrera. La meta son 80, en una carrera limpia.</p>${grafico('run', 'var(--sempai)')}</section>` + tarjetaCarga();
+  if(U.pg === 'running') return h + tarjetaFase() + `<section class="card"><h2 class="t2">Minutos de trote</h2><p class="sm">Cuentan todas. La meta son 80, en una carrera limpia en cinta.</p>${grafico('run', 'var(--sempai)')}</section>` + tarjetaCarga();
   if(!S.hist) return h + vacio('sensei', 'Aún no hay nada que comparar', S.ses === 'hecha' ? 'Con dos sesiones verás tu tendencia.' : 'Tu primera sesión aparecerá aquí.', btn('tab', 'Ir a Hoy', 'p', 'hoy'));
   if(U.pg === 'resumen') h += `<section class="card foco q-sensei"><h2 class="t1">Tu fuerza sube</h2><p class="sm">3 dominadas más que hace seis semanas.</p>${grafico('dom', 'var(--sensei)')}</section>
     <div class="kpis"><div class="card kpi"><span class="sm">Remo unilateral</span><b>+5 kg</b><span class="sm">95 → 100 kg</span></div><div class="card kpi"><span class="sm">Trote por carrera</span><b>+10 min</b><span class="sm">30 → 40 min</span></div></div>
@@ -698,14 +718,14 @@ function historial(){
 
 const DEMOS = [
   ['General', [['datos','Datos de ejemplo'], ['ultima','Última serie'], ['nuevo','Sin registros'], ['vacio','Sin plan'], ['carga','Cargando'], ['error','Error al cargar'], ['off','Sin conexión']]],
-  ['Semáforo en Hoy', [['sem:bien','Solo «Bien»'], ['sem:regular','Solo «Regular»'], ['sem:mal','Solo «Mal»'], ['sem:tsb','«Bien» y TSB'], ['sem:verde','Verde'], ['sem:amarillo','Amarillo'], ['sem:rojo','Rojo']]],
-  ['Hoy toca running', [['run','Sin check-in'], ['run:verde','En verde'], ['run:amarillo','En amarillo'], ['run:rojo','En rojo'], ['run:mal','Rojo por sensación'], ['run:bien','Solo sensación'], ['run:tsb','Faltan datos'], ['finrun','Carrera terminada']]],
-  ['Fase 1 de 10 km, con 8 rondas', [['f1:no','No limpia'], ['f1:falta','Faltan datos'], ['f1:limpia','Limpia: pasa'], ['fase2','Fase 2 en marcha']]]
+  ['Semáforo en Hoy', [['sem:bien','Solo «Bien»'], ['sem:regular','Solo «Regular»'], ['sem:mal','Solo «Mal»'], ['sem:tsb','«Bien» y TSB'], ['sem:verde','Verde'], ['sem:amarillo','Amarillo'], ['sem:dos','Amarillo, faltan datos'],['sem:rojo','Rojo']]],
+  ['Hoy toca running', [['run','Sin check-in'], ['run:verde','En verde'], ['run:amarillo','En amarillo'], ['run:dos','Amarillo, faltan datos'],['run:rojo','En rojo'], ['run:mal','Rojo por sensación'], ['run:bien','Solo sensación'], ['run:tsb','Faltan datos'], ['finrun','Carrera terminada']]],
+  ['Fase 1 de 10 km, con 8 rondas', [['f1:no','No limpia'], ['f1:falta','Faltan datos'], ['f1:limpia','Limpia: pasa'], ['f1:calle','En la calle'], ['f1:texto','Terreno sin reconocer'], ['f1:valida','Marcada no válida'],['fase2','Fase 2 en marcha']]]
 ];
 // Check-ins y carreras de ejemplo para esos estados
-const DCI = {bien:{sens:'bien'}, regular:{sens:'regular'}, mal:{sens:'mal'}, tsb:{sens:'bien', tsb:4}, verde:{sens:'bien', sueno:7.5, fc:52, vfc:72, temp:35.1, tsb:4}, amarillo:{sens:'bien', sueno:5.8, fc:52, vfc:72, temp:35.1, tsb:4}, rojo:{sens:'regular', sueno:5.5, fc:64, vfc:48, temp:35.1, tsb:4}};
+const DCI = {bien:{sens:'bien'}, regular:{sens:'regular'}, mal:{sens:'mal'}, tsb:{sens:'bien', tsb:4}, dos:{sens:'bien', sueno:5.8, tsb:4}, verde:{sens:'bien', sueno:7.5, fc:52, vfc:72, temp:35.1, tsb:4}, amarillo:{sens:'bien', sueno:5.8, fc:52, vfc:72, temp:35.1, tsb:4}, rojo:{sens:'regular', sueno:5.5, fc:64, vfc:48, temp:35.1, tsb:4}};
 const D8 = {rondas:8, bloque:10, cam:1, km:11.25, min:95, rpe:3, rpeUlt:3, fc:136, banda:'si', par:'no', fcmax:151, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Larga', mol:['Ninguna'], molSig:'no'};
-const DF1 = {limpia:{}, no:{fc:160, rpe:5, rpeUlt:5, fcmax:174, mol:['Rodilla'], molSig:'si'}, falta:{fc:null, fcmax:null, banda:null, rpeUlt:null}};
+const DF1 = {limpia:{}, no:{fc:160, rpe:5, rpeUlt:5, fcmax:174, mol:['Rodilla'], molSig:'si'}, falta:{fc:null, fcmax:null, banda:null, rpeUlt:null}, calle:{terr:'Calle'}, texto:{terr:'Parque'}, valida:{valida:false}};
 V.ajustes = () => cab('sensei', 'Sensei', 'Ajustes') + `
   <section class="card"><h2 class="t2">Conexiones</h2>${ir('token', S.conectado ? 'Plan conectado' : 'Conectar mi plan', S.conectado ? 'Todo subido.' : S.plan ? 'Ahora usas uno de ejemplo.' : 'Necesitas tu clave de GitHub.')}${ir('icu', 'intervals.icu', S.icu ? 'Conectado. Última lectura: hoy, 7:40.' : 'Sin conectar.')}${ir('dudas', 'Botón de dudas', S.dudas ? 'Abre tu proyecto de Claude.' : 'Falta el enlace de tu proyecto.')}</section>
   <section class="card"><h2 class="t2">Durante la sesión</h2>${sw('sonido', 'Sonido', 'Pita al terminar el descanso.')}${sw('vibra', 'Vibración', 'Vibra al tocar y al avisar.')}${sw('pantalla', 'Pantalla encendida', navigator.wakeLock ? 'No se apaga en sesión ni corriendo.' : 'Este navegador no lo permite.')}${ir('alarma', 'Alarma con otra app abierta', S.cfg.avisos ? 'Activada.' : 'Desactivada.')}${ir('sonido', 'Voz y metrónomo', `Voz ${S.cfg.voz ? 'activada' : 'apagada'} · Metrónomo ${S.cfg.metro ? S.cfg.ppm + ' ppm' : 'apagado'}`)}</section>
@@ -776,7 +796,8 @@ function formCarrera(){
   const k = U.hoja === 'carrera' ? U.arg : S.rk, sino = (t, c) => seg(t, 'uf', [[c + ':si', 'Sí'], [c + ':no', 'No']], x => U.f[c] === x.split(':')[1]);
   return `<div class="par">${campo('rondas', 'Rondas', {modo:'numeric'})}${campo('bloque', 'Minutos por ronda')}${campo('cam', 'Minutos caminando entre rondas')}${campo('km', 'Kilómetros')}${campo('min', 'Minutos en total', {modo:'numeric'})}</div>
     ${seg('Esfuerzo de toda la carrera (RPE de 0 a 5)', 'rpe', [0,1,2,3,4,5].map(i => [i, String(i)]), i => U.f.rpe === i)}${seg('Esfuerzo en la última ronda (RPE de 0 a 5)', 'uf', [0,1,2,3,4,5].map(i => ['rpeUlt:' + i, String(i)]), x => U.f.rpeUlt === +x.split(':')[1])}<p class="xs">0 es nada; 5, el máximo.</p>
-    <div class="par">${campo('fc', 'FC media (lpm)', {modo:'numeric'})}${campo('fcmax', 'FC máxima (lpm)', {modo:'numeric'})}${campo('cad', 'Cadencia (pasos/min)', {modo:'numeric'})}${campo('terr', 'Terreno', {modo:'text', ph:'Cinta, parque…'})}</div>
+    <div class="par">${campo('fc', 'FC media (lpm)', {modo:'numeric'})}${campo('fcmax', 'FC máxima (lpm)', {modo:'numeric'})}${campo('cad', 'Cadencia (pasos/min)', {modo:'numeric'})}</div>
+    ${seg('Terreno', 'uf', TERR.map(x => ['terr:' + x, x]), x => leeTerr(U.f.terr) === x.split(':')[1])}${mantenimiento({terr:U.f.terr}) ? `<p class="sm">${MANT}.</p>` : U.f.terr && !leeTerr(U.f.terr) ? `<p class="sm">Falta el dato. Pusiste «${esc(U.f.terr)}». Elige uno si lo sabes.</p>` : ''}
     ${sino('¿Mediste el pulso con banda?', 'banda')}${sino('¿Hubo paradas?', 'par')}
     ${campo('calz', 'Calzado', {modo:'text'})}${S.calz && !U.f.calz ? btn('calz', 'Usar las últimas: ' + esc(S.calz), 't') : ''}
     ${seg('¿Alguna molestia?', 'mol', MOL.map(m => [m, m]), m => (U.f.mol || []).includes(m), true)}${k && pasado(k) ? sino('¿Molestias al día siguiente?', 'molSig') : '<p class="sm">Molestias al día siguiente: apúntalo mañana.</p>'}${seg('Tipo de carrera', 'tipoRun', ['Reactivación','Volumen','Larga','Recuperación'].map(m => [m, m]), m => U.f.tipo === m, true)}${campo('notas', 'Notas', {modo:'text'})}`;
@@ -811,7 +832,7 @@ H.cambio = () => { const i = ITEMS.find(x => x.id === U.arg), x = S.nut[S.nd][U.
 H.extra = () => cierra('Fuera del plan') + campo('exT', '¿Qué has tomado?', {modo:'text'}) + campo('exK', 'Kilocalorías (opcional)', {modo:'numeric', pista:'Si no lo sabes, déjalo vacío.'}) + `<div><p class="t3">Motivo (opcional)</p><p class="sm" style="margin-bottom:8px">Si no tocas ninguno, queda vacío.</p><div class="seg dos">${MOTIVOS.map(m => op('motivo', m[0], m[1], U.f.m === m[0])).join('')}</div></div>` + btn('guardaExt', 'Añadir');
 H.viernes = () => cierra('Control del viernes') + `${campo('peso', 'Peso en ayunas (kg)')}${campo('grasa', 'Grasa (%), opcional', {pista:'Solo vale como tendencia del mismo aparato.'})}${btn('guardaViernes', 'Guardar')}`;
 H.itamae = () => cierra('Resumen para Itamae') + `<div class="campo"><label for="txIt">Este texto se copia</label><textarea id="txIt" readonly style="min-height:300px">${esc(textoItamae())}</textarea></div>${btn('copiaIt', ic('copia', 20) + 'Copiar para Itamae')}`;
-H.restaura = () => cierra('Recuperar una copia') + `<p class="sm">Sustituye lo que hay en este prototipo.</p><div class="campo"><label for="f-copia">Texto de la copia</label><textarea id="f-copia" data-f="copia" aria-invalid="${!!U.e.copia}">${esc(U.f.copia || '')}</textarea>${U.e.copia ? `<span class="err" role="alert">${U.e.copia}</span>` : ''}</div>${btn('restaura', 'Recuperar')}`;
+H.restaura = () => cierra('Recuperar una copia') + `<p class="sm">Sustituye lo que hay en este prototipo. Antes se descarga un archivo con lo de ahora.</p><div class="campo"><label for="f-copia">Texto de la copia</label><textarea id="f-copia" data-f="copia" aria-invalid="${!!U.e.copia}">${esc(U.f.copia || '')}</textarea>${U.e.copia ? `<span class="err" role="alert">${U.e.copia}</span>` : ''}</div>${btn('restaura', 'Recuperar')}`;
 
 /* ================= Pintado ================= */
 function pinta(){
@@ -872,6 +893,12 @@ function acabaSesion(){
   S.desc = null; S.cro = null; S.full = s && s.rir == null && !sinRir(EXI[u.ex]) ? 'esfuerzo' : 'resumen';
 }
 function finDescanso(){ const l = S.desc && S.desc.lista; S.desc = null; U.msg = null; if(l) S.full = null; cierraToques(); }
+const enMarcha = () => S.ses === 'activa' || S.ses === 'pausa' || !!S.run;
+// Archivo fuera de la app. Devuelve false si no se pudo crear
+function descarga(nombre){
+  try{ const u = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'})), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; }
+  catch(e){ return false; }
+}
 const A = {
   tab(v){ S.tab = v; S.sem = 0; S.dia = S.hoy; limpia(); sube(); }, full(v){ S.full = v; cierraToques(); sube(); }, hoja(v){ abre(v); }, cierra(){ U.hoja = null; U.e = {}; },
   sem(v){ S.sem = Math.max(-1, Math.min(1, S.sem + +v)); limpia(); }, estaSemana(){ S.sem = 0; S.dia = S.hoy; limpia(); }, dia(v){ S.dia = +v; S.tab = 'rutinas'; limpia(); sube(); },
@@ -961,15 +988,16 @@ const A = {
   pausaRun(){ const r = S.run; if(r.pausa != null){ r.fin = Date.now() + r.pausa * 1000; r.pausa = null; } else r.pausa = restaRun(); toque(); },
   mueveRun(v){ const r = S.run, q = Math.max(1, restaRun() + +v), f = r.l[r.i]; f.s = Math.max(1, f.s + q - restaRun()); if(r.pausa != null) r.pausa = q; else r.fin = Date.now() + q * 1000; toque(); },
   fase(){ avanza(restaRun()); cierraToques(); toque(); }, finRun(){ sumaFase(restaRun()); acabaRun(); }, tiraRun(){ S.run = null; S.full = null; U.hoja = null; toast('Carrera descartada.'); },
-  uf(v){ const [c, x] = v.split(':'), n = c === 'rpeUlt' ? +x : x; U.f[c] = U.f[c] === n ? null : n; }, // otro toque lo deja vacío
+  uf(v){ const [c, x] = v.split(':'), n = c === 'rpeUlt' ? +x : x; U.f[c] = (c === 'terr' ? leeTerr(U.f[c]) : U.f[c]) === n ? null : n; }, // otro toque lo deja vacío
   rpe(v){ U.f.rpe = U.f.rpe === +v ? null : +v; }, tipoRun(v){ U.f.tipo = U.f.tipo === v ? null : v; }, calz(){ U.f.calz = S.calz; },
   mol(v){ const m = U.f.mol || []; U.f.mol = m.includes(v) ? m.filter(x => x !== v) : v === 'Ninguna' ? [v] : m.filter(x => x !== 'Ninguna').concat(v); },
   guardaCarrera(k){
     U.e = {}; const n = 'Revisa este número.';
-    const o = {rondas:lee('rondas', 1, 40, n, true), bloque:lee('bloque', .5, 180, n), cam:lee('cam', 0, 60, n), rpeUlt:U.f.rpeUlt == null ? null : U.f.rpeUlt, banda:U.f.banda || null, par:U.f.par || null, molSig:U.f.molSig || null, km:lee('km', .1, 60, n), min:lee('min', 1, 600, n, true), rpe:U.f.rpe == null ? null : U.f.rpe, fc:lee('fc', 60, 220, 'Entre 60 y 220.', true), fcmax:lee('fcmax', 60, 230, 'Entre 60 y 230.', true), cad:lee('cad', 80, 240, 'Entre 80 y 240.', true), terr:texto('terr'), calz:texto('calz'), notas:texto('notas'), tipo:U.f.tipo || null, mol:U.f.mol || []};
+    const o = {rondas:lee('rondas', 1, 40, n, true), bloque:lee('bloque', .5, 180, n), cam:lee('cam', 0, 60, n), rpeUlt:U.f.rpeUlt == null ? null : U.f.rpeUlt, banda:U.f.banda || null, par:U.f.par || null, molSig:U.f.molSig || null, km:lee('km', .1, 60, n), min:lee('min', 1, 600, n, true), rpe:U.f.rpe == null ? null : U.f.rpe, fc:lee('fc', 60, 220, 'Entre 60 y 220.', true), fcmax:lee('fcmax', 60, 230, 'Entre 60 y 230.', true), cad:lee('cad', 80, 240, 'Entre 80 y 240.', true), terr:U.f.terr || null, calz:texto('calz'), notas:texto('notas'), tipo:U.f.tipo || null, mol:U.f.mol || []};
     if(o.fc != null && o.fcmax != null && o.fcmax < o.fc) U.e.fcmax = 'No puede ser menor que la media.';
     if(Object.keys(U.e).length) return;
     if(Object.values(o).every(x => x == null || (Array.isArray(x) && !x.length))){ U.e.min = 'Escribe al menos un dato.'; return; }
+    if(S.runs[k] && S.runs[k].valida === false) o.valida = false; // editarla no la convierte en válida
     S.runs[k] = o; if(o.calz) S.calz = o.calz; U.hoja = null; U.f = {}; if(S.full === 'runlog'){ S.full = null; sube(); } toast('Datos guardados.');
   },
   guardaPlan(){ U.e = {}; const n = 'Revisa este número.', r = lee('pr', 1, 40, n, true), t = lee('pt', .5, 180, n), v = lee('pv', 1, 25, n), c = lee('pc', .5, 60, n); if(Object.keys(U.e).length) return; const p = {}; if(r != null) p.rondas = r; if(t != null) p.trote = t; if(v != null) p.vt = v; if(c != null) p.cam = c; S.planes[U.arg] = p; U.hoja = null; toast('Plan de este día cambiado.'); },
@@ -992,14 +1020,13 @@ const A = {
   copiaIt(){ copiar(textoItamae(), 'Copiado. Pégalo en el chat de Itamae.'); },
   pg(v){ U.pg = v; }, punto(v){ const [id, i] = v.split(':'); U.pt[id] = +i; },
   cfg(v){ S.cfg[v] = !S.cfg[v]; if(v === 'avisos') S.pregunto = true; toque(); if(v === 'sonido' && S.cfg.sonido) pita(); if(v === 'metro') audio(); },
-  copia(){
-    try{ const u = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'})), a = document.createElement('a'); a.href = u; a.download = 'sensei-prototipo-copia.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Copia creada. Mira en Descargas.'); }
-    catch(e){ toast('No se pudo crear la copia.'); }
-  },
+  copia(){ toast(descarga('sensei-prototipo-copia.json') ? 'Copia creada. Mira en Descargas.' : 'No se pudo crear la copia.'); },
   restaura(){
-    let o; U.e = {}; const t = String(U.f.copia || '').trim(); if(!t){ U.e.copia = 'Pega primero el texto.'; return; }
+    let o; U.e = {}; if(enMarcha()){ U.e.copia = 'Termina primero la sesión o la carrera.'; return; }
+    const t = String(U.f.copia || '').trim(); if(!t){ U.e.copia = 'Pega primero el texto.'; return; }
     try{ o = JSON.parse(t); }catch(e){} if(!o || o.v !== 3 || !o.log || !o.nut || !o.cfg){ U.e.copia = 'Este texto no es una copia válida.'; return; }
-    S = Object.assign(BASE(), o, {full:null, desc:null, cro:null, run:null}); U.hoja = null; limpia(); toast('Copia recuperada.'); sube();
+    if(!descarga('sensei-prototipo-antes-de-recuperar.json')){ U.e.copia = 'No se pudo guardar lo de ahora. No se ha cambiado nada.'; return; }
+    S = Object.assign(BASE(), o, {full:null, desc:null, cro:null, run:null}); U.hoja = null; limpia(); toast('Copia recuperada. Lo anterior, en Descargas.'); sube();
   },
   reintenta(){ U.carga = true; setTimeout(() => { U.carga = false; S.err = false; pinta(); toast('Plan cargado.'); }, 1200); },
   demo(v){

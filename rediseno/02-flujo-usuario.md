@@ -47,23 +47,24 @@ Hoy o Rutinas → Running → Datos de la carrera
 
 ### Paso 2 · Semáforo: medido no es lo mismo que sentido
 
-| Lo que ha dado | Qué ve | Color |
-|---|---|---|
-| Nada | «¿Cómo estás hoy?» | Ninguno |
-| Solo «Bien» | «Solo sensación, sin semáforo» | Gris, icono de persona |
-| Solo «Regular» | «Amarillo por sensación · 0 de 5 datos» | Amarillo |
-| Solo «Mal» | «Rojo por sensación · 0 de 5 datos» | Rojo |
-| Algo medido, sin el mínimo | «Faltan datos», cuáles y cuántos hay | Gris, triángulo |
-| El mínimo, todo en rango | «Verde: entrena normal» y «3 de 5 datos» | Verde |
-| El mínimo, con 1-2 fuera | «Amarillo: no subas cargas» y el motivo | Amarillo |
-| 3 o más fuera | «Rojo: mejor descansa» y el motivo | Rojo |
+Todas las combinaciones. `{n}` es cuántos datos medidos hay, de cinco.
+
+| Datos medidos | Sin responder | Bien | Regular | Mal |
+|---|---|---|---|---|
+| **Ninguno** | Sin luz: «¿Cómo estás hoy?» | Gris, persona: «Solo sensación, sin semáforo» | Amarillo: «Amarillo por sensación · 0 de 5 datos» | Rojo: «Rojo por sensación · 0 de 5 datos» |
+| **Sin el mínimo, en rango** | Gris, triángulo: «Faltan datos» | Gris, triángulo: «Faltan datos» | Amarillo: «Amarillo por sensación · {n} de 5 datos» | Rojo: «Rojo por sensación · {n} de 5 datos» |
+| **Sin el mínimo, 1-2 fuera** | Amarillo: «Amarillo · faltan datos · {n} de 5» | Amarillo: «Amarillo · faltan datos · {n} de 5» | Amarillo: «Amarillo · faltan datos · {n} de 5» | Rojo: «Rojo por sensación · {n} de 5 datos» |
+| **Con el mínimo, en rango** | Verde: «Verde: entrena normal» | Verde: «Verde: entrena normal» | Amarillo: «Amarillo por sensación · {n} de 5 datos» | Rojo: «Rojo por sensación · {n} de 5 datos» |
+| **Con el mínimo, 1-2 fuera** | Amarillo: «Amarillo: no subas cargas» | Amarillo: «Amarillo: no subas cargas» | Amarillo: «Amarillo: no subas cargas» | Rojo: «Rojo por sensación · {n} de 5 datos» |
+| **3 o más fuera, con o sin el mínimo** | Rojo: «Rojo: mejor descansa» | Rojo: «Rojo: mejor descansa» | Rojo: «Rojo: mejor descansa» | Rojo: «Rojo: mejor descansa» |
 
 - Medidos son cinco: sueño, pulso, VFC, temperatura y TSB. Siempre se dice cuántos hay.
+- **Los umbrales de la maqueta son de ejemplo.** En la app se quedan los actuales: no se toca `SEMAFORO` (`index.html:2145`).
 - **Mínimo: VFC, pulso en reposo y temperatura, los tres.** Son las señales del cuerpo esa mañana. El TSB sale del entrenamiento y el sueño es solo una parte: suman, pero no sustituyen.
-- **El verde solo sale con el mínimo.** «Bien» más el TSB dice «Faltan datos».
+- **El verde solo sale con el mínimo.** «Bien» más un TSB en rango dice «Faltan datos».
 - **«Mal» y «Regular» mandan sobre lo que falte.** Con datos, el título sigue diciendo «por sensación» y cuántos hay, salvo que lo medido ya dé esa luz.
-- **Tres fuera es rojo aunque falte el mínimo.** Lo que queda por medir no puede mejorarlo.
-- Con 1-2 fuera y sin el mínimo: «Faltan datos», más «valora no subir cargas».
+- **Lo que falta no puede mejorar lo medido.** Aunque falte el mínimo, tres fuera es rojo y uno o dos, amarillo. Debajo salen el motivo y qué falta: «Sueño corto. Faltan VFC, pulso en reposo y temperatura.»
+- **Gris solo si lo medido está en rango y falta el mínimo**, o si solo hay «Bien».
 - Sin sensación, sale la luz que toque y «Sensación: sin anotar».
 - **Consecuencia que debes conocer:** la VFC y la temperatura no llegan por intervals.icu (`index.html:2231`). Hay que escribirlas a mano. El día que no lo hagas, no habrá verde.
 
@@ -126,9 +127,10 @@ Si la última es de repeticiones fijas o por segundos, va directo al resumen. Si
 
 - **Solo se corre en verde.** Entonces, «Empezar carrera» es el botón principal.
 - En rojo, en amarillo, en gris o sin check-in: aviso con el motivo y «Correr igualmente», secundario. No se bloquea: decide él.
-- En rojo se propone movilidad y descanso; en amarillo, un paseo de 30 minutos en llano. Si faltan datos, hay un enlace para completarlos.
+- En rojo se propone movilidad y descanso; en amarillo, un paseo de 30 minutos en llano. En gris o sin check-in, hay un enlace para completar los datos. En «Amarillo · faltan datos» no: completarlos no lo pondría en verde.
 - Pantalla oscura, encendida, con voz y metrónomo a un toque.
 - Al acabar se guarda lo medido: rondas enteras, caminata entre rondas, km y minutos. Lo demás nace vacío.
+- El terreno se elige con tres botones, Cinta · Calle · Otro. Ninguno viene marcado.
 - El calzado no se rellena solo: hay un botón «Usar las últimas».
 - Una carrera guardada se puede editar. Un día pasado se puede apuntar.
 
@@ -140,7 +142,7 @@ La semana enseña lo hecho y los huecos. Tocar un hueco abre Rutinas en ese día
 
 | Fase | Se mide en | Se pasa cuando |
 |---|---|---|
-| 1. Minutos de trote | Rondas de 10 minutos en una carrera | Completa **una carrera limpia** de 10'/1' × 8 (80 minutos) |
+| 1. Minutos de trote | Rondas de 10 minutos en una carrera en cinta | Completa **una carrera limpia** de 10'/1' × 8 (80 minutos), en cinta |
 | 2. Distancia continua | Kilómetros sin parar | Llega a 10 km |
 
 **Carrera limpia.** Tiene que cumplir todo:
@@ -155,6 +157,12 @@ La semana enseña lo hecho y los huecos. Tocar un hueco abre Rutinas en ese día
 | Molestias al día siguiente | No |
 | Cinta | En cinta y sin paradas |
 
+Los techos, 138 y 3, son los de `metas.running` (`fcMax` y `rpeMax`), confirmados por Sensei.
+
+- **Solo se juzgan las carreras en cinta.** La tarjeta de fase no usa las demás.
+- **Calle u «Otro»:** «Mantenimiento: no cuenta para cerrar la fase», en gris. No es ni limpia ni no limpia. Sus minutos y su carga sí cuentan.
+- **Sin terreno anotado:** «Falta el dato». No decide la fase hasta que Fernando diga dónde fue.
+- **Marcada con `valida: false` en `progreso.json`:** nunca es limpia, aunque cumpla los siete criterios. La app ya lo hace y debe seguir.
 - **Uno no se cumple:** «Carrera no limpia». Sigue en la fase 1.
 - **Ninguno falla, pero falta algún dato:** «Faltan datos». No se da por buena. El pulso sin banda cuenta como dato que falta.
 - **El día de la carrera nunca se puede cerrar la fase:** las molestias del día siguiente se saben mañana.
