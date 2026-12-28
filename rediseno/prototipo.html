@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>Sensei · prototipo de rediseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* ===== Tokens (ver 01-sistema-diseno.md) ===== */
+:root{
+  --fondo:#0d0d0d; --sup-1:#161513; --sup-2:#1c1a17; --sup-3:#2b2823;
+  --linea:#2b2823; --borde:#6f675b;
+  --oro:#e0a83e; --oro-pulsado:#c48f2e; --oro-canto:#8a6c2f; --oro-velo:#241c0e; --tinta:#0d0d0d;
+  --texto:#f2ede2; --texto-2:#c9c3b6; --texto-3:#9a9488;
+  --bien:#8fc98f; --bien-relleno:#5c8a5c; --bien-velo:#16221a;
+  --aviso:#f2cf63; --aviso-velo:#241d10;
+  --mal:#f0a090; --mal-relleno:#c1503f; --mal-velo:#261512;
+  --carrera:#3987e5;
+  --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px;
+  --r1:8px; --r2:12px; --r3:16px; --r4:24px;
+  --titular:'Space Grotesk',Roboto,'Segoe UI',system-ui,sans-serif;
+  --cuerpo:Roboto,'Segoe UI',system-ui,-apple-system,sans-serif;
+  --tabs:68px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; background:#050505; color:var(--texto); font:400 16px/1.45 var(--cuerpo); overscroll-behavior-y:none;}
+button,input,select,textarea{font:inherit; color:inherit;}
+button{cursor:pointer; touch-action:manipulation;}
+h1,h2,h3,p,ul,ol{margin:0; padding:0;} ul,ol{list-style:none;}
+:focus-visible{outline:3px solid var(--texto); outline-offset:2px;}
+#marco{max-width:440px; min-height:100vh; margin:0 auto; background:var(--fondo); position:relative; font-variant-numeric:tabular-nums;}
+#main{padding:var(--e5) var(--e4) calc(var(--tabs) + var(--e6) + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:var(--e4);}
+
+/* Texto */
+.t1{font:700 28px/1.12 var(--titular); letter-spacing:-.3px;}
+.t2{font:700 20px/1.2 var(--titular);}
+.t3{font-size:16px; font-weight:600; line-height:1.3;}
+.sm{font-size:14px; color:var(--texto-2); line-height:1.4;}
+.xs{font-size:12px; color:var(--texto-3); line-height:1.35;}
+.oro{color:var(--oro);} .bien{color:var(--bien);} .aviso{color:var(--aviso);} .mal{color:var(--mal);}
+.fila{display:flex; align-items:center; gap:var(--e3);} .entre{justify-content:space-between;}
+.col{display:flex; flex-direction:column; gap:var(--e3);} .crece{flex:1; min-width:0;} .centro{text-align:center;}
+
+/* Tarjeta */
+.card{background:var(--sup-1); border:1px solid var(--linea); border-radius:var(--r3); padding:var(--e4);}
+.card.foco{background:linear-gradient(160deg,var(--oro-velo),var(--sup-1)); border-color:var(--oro-canto);}
+.nota{display:flex; gap:var(--e2); align-items:flex-start; padding:var(--e3); border-radius:var(--r2); font-size:14px; line-height:1.4;}
+.nota.n-mal{background:var(--mal-velo); color:var(--mal);} .nota.n-aviso{background:var(--aviso-velo); color:var(--aviso);}
+.nota.n-bien{background:var(--bien-velo); color:var(--bien);} .nota.n-info{background:var(--sup-2); color:var(--texto-2);}
+.nota svg{flex:none; margin-top:1px;}
+
+/* Botones: el canto de 3 px se hunde al pulsar */
+.btn{display:flex; align-items:center; justify-content:center; gap:var(--e2); width:100%; min-height:56px; padding:0 var(--e4);
+  border:0; border-radius:var(--r3); font:700 18px/1.15 var(--titular); transition:transform .07s, box-shadow .07s, background .12s;}
+.btn.p{background:var(--oro); color:var(--tinta); box-shadow:0 3px 0 var(--oro-canto);}
+.btn.s{background:var(--sup-2); color:var(--texto); border:1px solid var(--borde); box-shadow:0 3px 0 #000; font-size:16px; min-height:52px;}
+.btn.g{background:var(--mal-velo); color:var(--mal); border:1px solid var(--mal-relleno); font-size:16px; min-height:52px;}
+.btn.t{background:transparent; color:var(--texto-2); font:600 15px var(--cuerpo); min-height:48px;}
+.btn.xl{min-height:68px; font-size:21px;}
+@media (hover:hover){ .btn.p:hover{background:#eab755;} .btn.s:hover{background:var(--sup-3);} .btn.t:hover{color:var(--texto);} }
+.btn.p:active{background:var(--oro-pulsado); transform:translateY(3px); box-shadow:0 0 0 var(--oro-canto);}
+.btn.s:active{background:var(--sup-3); transform:translateY(3px); box-shadow:0 0 0 #000;}
+.btn.t:active,.btn.g:active{opacity:.7;}
+.btn:disabled{background:var(--sup-3); color:var(--texto-3); box-shadow:none; transform:none; cursor:default;}
+.ico{width:48px; height:48px; flex:none; display:grid; place-items:center; border:1px solid var(--linea); border-radius:var(--r2); background:var(--sup-1); color:var(--texto); padding:0;}
+.ico:active{background:var(--sup-3);}
+.enlace{background:none; border:0; min-height:48px; padding:0 var(--e1); color:var(--oro); font-weight:600; font-size:15px;}
+.enlace:active{opacity:.6;}
+.giro{width:18px; height:18px; border:3px solid currentColor; border-right-color:transparent; border-radius:50%; animation:giro .8s linear infinite;}
+@keyframes giro{to{transform:rotate(1turn);}}
+
+/* Opciones segmentadas */
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px;}
+.op{min-height:48px; padding:4px; border:1px solid var(--borde); border-radius:var(--r2); background:var(--sup-2); color:var(--texto-2); font-weight:600; font-size:15px; line-height:1.15;}
+.op:active{background:var(--sup-3);} .op[aria-pressed=true]{background:var(--oro); border-color:var(--oro); color:var(--tinta);}
+.op small{display:block; font-size:12px; font-weight:500;}
+.op.no[aria-pressed=true]{background:var(--sup-3); color:var(--texto); border-color:var(--texto-3);}
+
+/* La cinta: progreso de Sensei, sacada de la cinta con círculo de los avatares */
+.cinta{position:relative; height:8px; margin:6px 9px; border-radius:4px; background:var(--sup-3);}
+.cinta i{position:absolute; left:-9px; top:0; bottom:0; border-radius:4px; background:var(--oro); transition:width .35s;}
+.cinta b{position:absolute; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--oro); border:4px solid var(--fondo); box-shadow:0 0 0 2px var(--oro); transition:left .35s;}
+.cinta.run i,.cinta.run b{background:var(--carrera);} .cinta.run b{box-shadow:0 0 0 2px var(--carrera);}
+
+.av{width:52px; height:52px; border-radius:50%; border:2px solid var(--oro-canto); flex:none; display:block;}
+.av.gr{width:128px; height:128px; border-width:3px;}
+
+/* Semana */
+.sem{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+.dia{min-height:60px; padding:6px 0; border:1px solid transparent; border-radius:var(--r2); background:transparent; color:var(--texto-2); font-size:12px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px;}
+.dia b{font:700 17px/1 var(--titular); color:var(--texto);} .dia svg,.dia span{height:14px;}
+.dia[aria-pressed=true]{background:var(--sup-2); border-color:var(--oro);} .dia.hoy{color:var(--oro);} .dia.hoy b{color:var(--oro);}
+
+/* Listas */
+.li{display:grid; grid-template-columns:1fr auto; gap:2px var(--e3); padding:10px 0; border-top:1px solid var(--linea);}
+.li:first-child{border-top:0;} .li .sm{grid-column:1/-1;} .carga{font:700 17px var(--titular); color:var(--oro);}
+.sel{display:flex; align-items:center; gap:var(--e3); width:100%; min-height:56px; padding:var(--e2) 0; background:none; border:0; border-top:1px solid var(--linea); text-align:left;}
+.sel:first-of-type{border-top:0;} .sel:active{opacity:.6;}
+.sw{width:52px; height:32px; border-radius:16px; border:2px solid var(--borde); background:var(--sup-2); position:relative; flex:none; transition:background .15s;}
+.sw::after{content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:var(--texto-3); transition:left .15s;}
+[aria-checked=true] .sw{background:var(--oro); border-color:var(--oro);} [aria-checked=true] .sw::after{left:24px; background:var(--tinta);}
+
+/* Formularios */
+.campo{display:flex; flex-direction:column; gap:6px;} .campo label{font-size:14px; font-weight:600;}
+.campo input,.campo textarea{width:100%; min-height:52px; padding:0 var(--e3); font-size:17px; background:var(--sup-2); border:1px solid var(--borde); border-radius:var(--r2);}
+.campo textarea{padding:var(--e3); min-height:120px; resize:vertical;}
+.campo input:focus,.campo textarea:focus,.num input:focus{outline:none; border-color:var(--oro); box-shadow:0 0 0 1px var(--oro);}
+.campo [aria-invalid=true],.num [aria-invalid=true]{border-color:var(--mal); box-shadow:0 0 0 1px var(--mal);}
+.err{color:var(--mal); font-size:14px; font-weight:600;}
+::placeholder{color:var(--texto-3); opacity:1;}
+
+/* Barra inferior */
+#tabs{position:fixed; z-index:10; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:440px; display:grid; grid-template-columns:repeat(4,1fr);
+  background:var(--sup-1); border-top:1px solid var(--linea); padding-bottom:env(safe-area-inset-bottom);}
+#tabs[hidden]{display:none;}
+.tab{min-height:var(--tabs); border:0; background:none; color:var(--texto-3); font-size:12px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;}
+.tab i{display:grid; place-items:center; width:56px; height:30px; border-radius:15px;} .tab:active i{background:var(--sup-3);}
+.tab[aria-current=page]{color:var(--oro);} .tab[aria-current=page] i{background:var(--oro-velo);}
+
+/* Pantalla completa */
+#full{position:fixed; z-index:20; inset:0 0 0 50%; transform:translateX(-50%); width:100%; max-width:440px; background:var(--fondo); overflow-y:auto; display:flex; flex-direction:column; gap:var(--e4);
+  padding:var(--e4) var(--e4) calc(var(--e5) + env(safe-area-inset-bottom));}
+#full>*,#hoja>*{flex-shrink:0;} #toast.arriba{bottom:auto; top:calc(12px + env(safe-area-inset-top));}
+#full[hidden]{display:none;} .abajo{margin-top:auto; display:flex; flex-direction:column; gap:var(--e3);}
+.nums{display:grid; grid-template-columns:1fr 1fr; gap:var(--e3);}
+.num{display:flex; flex-direction:column; align-items:center; gap:var(--e2); min-width:0;} .num label{font-size:14px; font-weight:600; color:var(--texto-2);}
+.num input{width:100%; height:76px; text-align:center; font:700 44px var(--titular); background:var(--sup-2); border:1px solid var(--borde); border-radius:var(--r2); padding:0;}
+.pasos{display:grid; grid-template-columns:1fr 1fr; gap:var(--e2); width:100%;}
+.paso{height:56px; border:1px solid var(--borde); border-radius:var(--r2); background:var(--sup-2); font:700 26px var(--titular); box-shadow:0 3px 0 #000;}
+.paso:active{background:var(--sup-3); transform:translateY(3px); box-shadow:none;}
+.hechas{display:flex; flex-wrap:wrap; gap:6px;}
+.hechas span{padding:6px 10px; border-radius:var(--r1); background:var(--bien-velo); color:var(--bien); font-weight:600; font-size:14px;}
+.hechas span.pend{background:var(--sup-2); color:var(--texto-3);}
+.crono{font:700 96px/1 var(--titular); letter-spacing:-3px; text-align:center;} .crono.fin{color:var(--mal);}
+.meta{font:700 44px/1.05 var(--titular);} .meta span{color:var(--oro);}
+
+/* Hoja inferior */
+#velo{position:fixed; z-index:30; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:flex-end; justify-content:center;} #velo[hidden]{display:none;}
+#hoja{width:100%; max-width:440px; max-height:88vh; overflow-y:auto; background:var(--sup-1); border:1px solid var(--linea); border-bottom:0; border-radius:var(--r4) var(--r4) 0 0;
+  padding:var(--e5) var(--e4) calc(var(--e5) + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:var(--e4); box-shadow:0 -12px 32px rgba(0,0,0,.6); animation:sube .2s ease-out;}
+#hoja:focus{outline:none;} @keyframes sube{from{transform:translateY(40px); opacity:0;}}
+
+#toast{position:fixed; z-index:40; left:50%; bottom:calc(var(--tabs) + 16px + env(safe-area-inset-bottom)); width:calc(100% - 32px); max-width:408px; transform:translate(-50%,16px); opacity:0; pointer-events:none;
+  background:var(--texto); color:var(--tinta); border-radius:var(--r2); padding:14px var(--e4); font-weight:600; font-size:15px; box-shadow:0 8px 24px rgba(0,0,0,.6); transition:opacity .18s, transform .18s;}
+#toast.ver{opacity:1; transform:translate(-50%,0);}
+
+/* Carga y gráficos */
+.esq{border-radius:var(--r3); background:linear-gradient(100deg,var(--sup-1) 30%,var(--sup-3) 50%,var(--sup-1) 70%); background-size:300% 100%; animation:luz 1.4s linear infinite;}
+@keyframes luz{from{background-position:100% 0;} to{background-position:-50% 0;}}
+.vacio{display:flex; flex-direction:column; align-items:center; gap:var(--e3); text-align:center; padding:var(--e5) var(--e4);}
+.graf{display:block; width:100%; margin-top:var(--e2);} .graf text{font:500 12px var(--cuerpo); fill:var(--texto-3);} .graf .toca{cursor:pointer; fill:transparent;}
+table{width:100%; border-collapse:collapse; font-size:14px;} td{padding:8px 0; border-top:1px solid var(--linea);} td+td{text-align:right;}
+summary{min-height:48px; line-height:48px; cursor:pointer; font-weight:600; font-size:15px; color:var(--texto-2);}
+.kpis{display:grid; grid-template-columns:1fr 1fr; gap:var(--e3);} .kpi b{display:block; font:700 28px/1.2 var(--titular);}
+.proto{border-style:dashed; border-color:var(--borde);}
+@media (max-height:700px){ .crono{font-size:72px;} .meta{font-size:34px;} .num input{height:60px; font-size:36px;} }
+@media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
+</style>
+</head>
+<body>
+<div id="marco">
+  <main id="main"></main>
+  <nav id="tabs" aria-label="Secciones"></nav>
+  <div id="full" hidden></div>
+</div>
+<div id="velo" hidden><div id="hoja" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Este prototipo necesita JavaScript.</noscript>
+
+<script>
+'use strict';
+/* ================= Utilidades ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec = n => String(Math.round(n * 100) / 100).replace('.', ',');
+const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const leeNum = s => { const v = String(s == null ? '' : s).trim(); return /^-?\d+([.,]\d+)?$/.test(v) ? parseFloat(v.replace(',', '.')) : NaN; };
+const reloj = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const pl = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+
+const TRAZOS = {
+  hoy:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',
+  nutricion:'<path d="M7 3v8M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 3c-2 2-3 4.5-3 8h3v10"/>',
+  progreso:'<path d="M4 19h16M6 15l4-4 3 3 5-6"/>',
+  ajustes:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  atras:'<path d="M15 5l-7 7 7 7"/>', pausa:'<path d="M9 6v12M15 6v12"/>', mas:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  ok:'<path d="M5 13l4 4L19 7"/>', alerta:'<path d="M12 4L2.5 20h19zM12 10v4M12 17v.2"/>', baja:'<path d="M6 9l6 6 6-6"/>', sigue:'<path d="M9 5l7 7-7 7"/>',
+  para:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', red:'<path d="M3 3l18 18M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 5-2.6M19 12.5a10 10 0 0 0-3-2M12 20v.2"/>'
+};
+const ic = (n, t = 24) => `<svg aria-hidden="true" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TRAZOS[n]}</svg>`;
+
+/* Avatares actuales de la app, montados desde sus piezas comunes */
+const AV = (() => {
+  const cara = '<path d="M136 190L132 246L118 244Q112 280 140 296L148 298L170 350L236 398Q256 406 276 398L342 350L364 298L372 296Q400 280 394 244L380 246L376 190Q256 150 136 190Z" fill="url(#c)" stroke="#5e2412" stroke-width="7" stroke-linejoin="round"/><path d="M170 350L236 398Q256 406 276 398L342 350L364 298Q330 352 256 372Q196 362 148 298Z" fill="#b9573a" opacity=".5"/>';
+  const cuello = '<path d="M204 350H308V384L256 446L204 384Z" fill="#a94c30"/>';
+  const nariz = '<path d="M256 300L248 322L260 325" fill="none" stroke="#8a3a20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+  const solapas = '<path d="M322 374L346 390C326 446 292 486 254 512H190C250 478 302 430 322 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/><path d="M190 374L166 390C186 446 220 486 258 512H322C262 478 210 430 190 374Z" fill="#e0a83e" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/>';
+  const base = (f1, f2, h, y, cuerpo) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 4 448 448"><defs><radialGradient id="f" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></radialGradient><linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="${y}"><stop offset="0" stop-color="${h[0]}"/><stop offset=".5" stop-color="${h[1]}"/><stop offset="1" stop-color="${h[2]}"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a078"/><stop offset="1" stop-color="#dd7a53"/></linearGradient></defs><rect width="512" height="512" fill="url(#f)"/>${cuerpo}</svg>`);
+  return {
+    sensei: base('#6b3512', '#14100d', ['#ffd257', '#f59331', '#cf4f22'], 250,
+      '<path d="M134 262L82 226L120 218L62 150L128 164L96 74L170 118L176 34L228 92L276 6L302 90L366 40L358 116L432 82L396 164L456 158L398 218L432 232L378 262Z" fill="url(#h)" stroke="#7d2c12" stroke-width="7" stroke-linejoin="round"/><path d="M170 190L138 118L196 158L200 84L242 142L274 62L292 144L340 92L330 160L380 134L346 194Z" fill="#ffe08a" opacity=".55"/><path d="M372 200C412 184 440 196 482 170L474 212C446 230 412 222 376 226Z" fill="#1b1815" stroke="#7a6440" stroke-width="4"/><path d="M370 212C404 226 420 252 458 264L430 288C402 274 384 250 364 232Z" fill="#26211c" stroke="#7a6440" stroke-width="4"/>' + cuello +
+      '<path d="M34 512C44 436 116 408 196 382L256 452L316 382C396 408 468 436 478 512Z" fill="#26211d" stroke="#7a6440" stroke-width="5"/>' + solapas + cara +
+      '<path d="M130 176Q256 136 382 176L380 226Q256 188 132 226Z" fill="#1b1815"/><circle cx="256" cy="181" r="18" fill="#e0a83e"/><path d="M158 258L236 284Q230 306 202 306Q170 304 158 258Z" fill="#fff8ea"/><path d="M354 258L276 284Q282 306 310 306Q342 304 354 258Z" fill="#fff8ea"/><circle cx="208" cy="288" r="14" fill="#2a1009"/><circle cx="304" cy="288" r="14" fill="#2a1009"/><circle cx="212" cy="284" r="4.5" fill="#fff"/><circle cx="308" cy="284" r="4.5" fill="#fff"/><path d="M146 232L240 268L238 290L150 258Z" fill="#2a1009"/><path d="M366 226L342 236L336 262L364 252ZM328 241L272 268L274 290L322 268Z" fill="#2a1009"/>' + nariz +
+      '<path d="M212 352Q266 366 316 326L308 350Q276 374 240 364Z" fill="#fff8ea" stroke="#2a1009" stroke-width="8" stroke-linejoin="round"/><path d="M310 316Q322 318 328 328" fill="none" stroke="#2a1009" stroke-width="8" stroke-linecap="round"/>'),
+    sempai: base('#12405f', '#0f1012', ['#a8f0ff', '#35a7e8', '#1c4fa8'], 270,
+      '<path d="M130 250L112 178L128 112L172 62L196 74L262 22L272 52L356 20L340 60L436 52L396 98L484 122L422 148L472 196L408 200L430 246L378 256Z" fill="url(#h)" stroke="#12305f" stroke-width="7" stroke-linejoin="round"/><path d="M150 180L160 120L200 92L196 122L272 66L266 104L352 74L330 116L408 112L366 150L416 164L360 186Z" fill="#d6f8ff" opacity=".5"/>' + cuello +
+      '<path d="M34 512C44 440 90 414 150 398L196 380Q206 440 256 446Q306 440 316 380L362 398C422 414 468 440 478 512Z" fill="#dd7a53" stroke="#5e2412" stroke-width="5"/><path d="M122 512L146 396L200 376Q208 438 256 442Q304 438 312 376L366 396L390 512Z" fill="#26211d" stroke="#14100d" stroke-width="6" stroke-linejoin="round"/><path d="M186 378Q194 452 256 456Q318 452 326 378" fill="none" stroke="#e0a83e" stroke-width="13"/>' + cara +
+      '<path d="M130 182Q256 142 382 182L380 222Q256 184 132 222Z" fill="#1b1815"/><path d="M131 196Q256 156 381 196L381 206Q256 166 131 206Z" fill="#e0a83e"/><path d="M160 266L236 278Q232 306 202 306Q170 306 160 266Z" fill="#fff8ea"/><path d="M352 256L276 278Q282 306 310 306Q344 304 352 256Z" fill="#fff8ea"/><circle cx="212" cy="288" r="14" fill="#0e1f3a"/><circle cx="308" cy="287" r="14" fill="#0e1f3a"/><circle cx="216" cy="284" r="4.5" fill="#fff"/><circle cx="312" cy="283" r="4.5" fill="#fff"/><path d="M148 248L240 262L238 282L152 268Z" fill="#12264a"/><path d="M272 252Q310 214 368 226L364 246Q316 240 276 272Z" fill="#12264a"/>' + nariz +
+      '<path d="M206 330Q262 358 310 342Q298 370 262 372Q222 368 206 330Z" fill="#fff8ea" stroke="#2a1009" stroke-width="8" stroke-linejoin="round"/><g transform="rotate(-24 344 318)"><rect x="322" y="309" width="42" height="17" rx="8" fill="#f8dfb8" stroke="#8a5a34" stroke-width="3"/></g>'),
+    itamae: base('#1f4a26', '#0f1012', ['#d6f58a', '#63b548', '#1f6b3a'], 270,
+      '<path d="M140 286L92 262L118 246L64 206L118 200L78 142L146 156L256 120L366 156L434 142L394 200L448 206L394 246L420 262L372 286Z" fill="url(#h)" stroke="#143f22" stroke-width="7" stroke-linejoin="round"/><path d="M142 176C84 150 98 66 164 74C176 14 254 4 280 42C326 8 392 38 380 90C432 98 424 158 370 176Z" fill="#fff8ea" stroke="#5b4c39" stroke-width="7" stroke-linejoin="round"/><path d="M190 160Q176 128 184 100M256 152V88M322 160Q338 130 330 104" fill="none" stroke="#cdbfa5" stroke-width="8" stroke-linecap="round"/>' + cuello +
+      '<path d="M34 512C44 436 116 408 196 382L256 452L316 382C396 408 468 436 478 512Z" fill="#fff8ea" stroke="#5b4c39" stroke-width="5"/>' + solapas + cara +
+      '<path d="M130 170Q256 130 382 170L380 222Q256 184 132 222Z" fill="#1b1815"/><circle cx="256" cy="177" r="18" fill="#e0a83e"/><path d="M158 272L238 280Q232 304 202 304Q170 304 158 272Z" fill="#fff8ea"/><path d="M354 272L274 280Q280 304 310 304Q342 304 354 272Z" fill="#fff8ea"/><circle cx="206" cy="288" r="13" fill="#10281a"/><circle cx="302" cy="288" r="13" fill="#10281a"/><path d="M154 272L240 281M358 272L272 281" stroke="#2a1009" stroke-width="8" stroke-linecap="round"/><path d="M144 240L238 254L238 272L150 262Z" fill="#17402a"/><path d="M368 240L274 254L274 272L362 262Z" fill="#17402a"/>' + nariz +
+      '<path d="M234 376L256 370L278 376L268 398Q256 404 244 398Z" fill="#17402a"/><path d="M208 340Q262 362 312 330" fill="none" stroke="#2a1009" stroke-width="10" stroke-linecap="round"/><path d="M290 344L388 366" stroke="#5e2412" stroke-width="14" stroke-linecap="round"/><path d="M290 344L388 366" stroke="#f2cf8a" stroke-width="7" stroke-linecap="round"/>')
+  };
+})();
+const avatar = (q, gr) => `<img class="av${gr ? ' gr' : ''}" src="${AV[q]}" alt="">`;
+
+/* ================= Datos de ejemplo ================= */
+// Ejercicios y cargas inspirados en la plantilla de week.json; las marcas anteriores son inventadas para la demo.
+const EX = [
+  {id:'dom', n:'Dominadas neutras', kg:0, pc:true, s:4, rir:1, desc:180, prev:[10,9,9,8]},
+  {id:'remo', n:'Remo unilateral con apoyo', kg:100, s:4, rir:1, desc:180, prev:[12,12,11,10], ojo:'Nunca al fallo: protege la lumbar.'},
+  {id:'jalon', n:'Jalón agarre ancho', kg:115, s:4, rir:1, desc:120, prev:[12,11,10,10]},
+  {id:'pull', n:'Pullover en polea', kg:30, s:3, rir:1, desc:90, prev:[15,14,13]},
+  {id:'curl', n:'Curl martillo', kg:12.5, s:3, rir:0, desc:90, prev:[12,11,10]}
+];
+const TOTAL = EX.reduce((a, e) => a + e.s, 0);
+const HOY = 4;
+const SEM = [
+  {l:'L', n:4, dia:'Lunes', t:'Pierna', k:'f', hecho:'8 ejercicios · 25 series'},
+  {l:'M', n:5, dia:'Martes', t:'Descanso', k:'d', txt:'Movilidad suave y colgado en barra.'},
+  {l:'X', n:6, dia:'Miércoles', t:'Running', k:'r', hecho:'4 × 10 min · FC 134 · RPE 3'},
+  {l:'J', n:7, dia:'Jueves', t:'Running', k:'r', hecho:'4 × 10 min · FC 131 · RPE 2'},
+  {l:'V', n:8, dia:'Viernes', t:'Tracción', k:'f'},
+  {l:'S', n:9, dia:'Sábado', t:'Running', k:'r'},
+  {l:'D', n:10, dia:'Domingo', t:'Empuje', k:'f', lista:[['Fondos con lastre','12,5 kg',4],['Press de pecho en máquina','50 kg',4],['Aperturas en polea alta','50 kg',3],['Elevaciones laterales','7 kg',4]]}
+];
+const RUN = (() => {
+  const a = [{f:'Calentamiento', s:240, v:5}];
+  for(let r = 1; r <= 4; r++) a.push({f:'Trote', s:600, v:7, r}, {f:'Caminar', s:60, v:5, r});
+  a.push({f:'Enfriamiento', s:180, v:5});
+  return a;
+})();
+const MENU = [
+  {id:'c1', n:'Comida 1', i:[
+    {id:'whey', t:'2 cacitos de whey', k:240, eq:['2 batidos de 330 ml']},
+    {id:'plat', t:'2 plátanos', k:210, eq:['1 plátano y 1 vaso de leche']},
+    {id:'avena', t:'1 vaso de avena (90 g)', k:340, eq:[]},
+    {id:'leche', t:'½ litro de leche desnatada', k:175, eq:['1 skyr', 'Queso batido 0 %']}]},
+  {id:'c2', n:'Comida 2 · 21:00', i:[
+    {id:'pollo', t:'1 táper de pollo (⅓ kg)', k:365, eq:['Pavo', 'Merluza', 'Atún']},
+    {id:'arroz', t:'1 táper de arroz (¼ kg en crudo)', k:900, eq:['1 barra de pan de 250 g', '1 kg de patata o boniato']},
+    {id:'aceite', t:'3 cucharadas de aceite de oliva', k:270, eq:['½ aguacate y 1 cucharada de aceite']},
+    {id:'huevos', t:'2 huevos', k:140, eq:['2 lonchas de queso']},
+    {id:'verdura', t:'Verdura libre', k:50, eq:['Ensalada de bolsa']}]}
+];
+const KCAL = 2850;
+const SER = {
+  dom:{u:'reps', tipo:'linea', p:[['27/11',33],['4/12',34],['11/12',34],['18/12',35],['25/12',37],['1/1',36]]},
+  remo:{u:'kg', tipo:'linea', p:[['27/11',95],['4/12',95],['11/12',97.5],['18/12',97.5],['25/12',100],['1/1',100]]},
+  run:{u:'min', tipo:'barras', p:[['19/12',30],['23/12',30],['26/12',40],['30/12',40],['6/1',40],['7/1',40]]},
+  peso:{u:'kg', tipo:'linea', p:[['4/12',85.4],['11/12',85.1],['18/12',85.2],['25/12',85.6],['1/1',85.3],['8/1',85.1]]}
+};
+
+/* ================= Estado ================= */
+const CLAVE = 'prototipo_sensei_rediseno_v1'; // aparte de las claves «sensei_» de la app real
+const INI = () => ({v:1, inicio:false, plan:false, hist:false, conectado:false, dia:HOY, tab:'hoy', full:'bienvenida', off:false, err:false,
+  ci:null, log:{}, salt:{}, ses:'nada', exi:0, desc:null, run:null, runFin:null, nut:{hoy:{}, ayer:{}}, ext:{hoy:[], ayer:[]}, prot:{hoy:null, ayer:null}, nd:'hoy',
+  cfg:{sonido:true, vibra:true, avisos:false}, pregunto:false});
+const CONDATOS = () => Object.assign(INI(), {inicio:true, plan:true, hist:true, full:null});
+let S = INI();
+try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && g.v === 1) S = Object.assign(INI(), g); }catch(e){}
+const guarda = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} };
+// Estado de pantalla, no se guarda
+const U = {hoja:null, arg:null, f:{}, e:{}, carga:true, espera:false, kg:'', reps:'', rir:null, pt:{}, pg:'resumen', msg:null};
+
+/* ================= Lógica ================= */
+const serie = id => S.log[id] || [];
+const hechoEx = e => S.salt[e.id] || serie(e.id).length >= e.s;
+const nSeries = () => EX.reduce((a, e) => a + serie(e.id).length, 0);
+const previas = e => S.hist ? e.prev : [];
+const carga = (e, kg) => kg > 0 ? dec(kg) + ' kg' : (e.pc ? 'Peso corporal' : '0 kg');
+function siguiente(){
+  for(let j = 0; j < EX.length; j++){ const i = (S.exi + j) % EX.length; if(!hechoEx(EX[i])) return i; }
+  return -1;
+}
+function prepara(){
+  const e = EX[S.exi], l = serie(e.id), ult = l[l.length - 1];
+  const kg = ult ? ult.kg : e.kg, r = previas(e)[l.length];
+  U.kg = kg > 0 ? dec(kg) : ''; U.reps = r ? String(r) : ''; U.rir = null; U.e = {};
+}
+function pita(){
+  if(S.cfg.vibra && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  if(!S.cfg.sonido) return;
+  try{
+    const c = U.audio || (U.audio = new (window.AudioContext || window.webkitAudioContext)());
+    if(c.state === 'suspended') c.resume();
+    [0, .3].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.value = .2; o.start(c.currentTime + t); o.stop(c.currentTime + t + .18); });
+  }catch(e){}
+}
+const toque = () => { if(S.cfg.vibra && navigator.vibrate) navigator.vibrate(12); };
+let tToast;
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('ver'), 2600); }
+
+// Mismos umbrales que computeSemaforo() en la app actual; aquí exige al menos una respuesta
+function semaforo(d){
+  const m = [];
+  if(d.vfc != null && d.vfc < 90) m.push('VFC baja');
+  if(d.fc != null && d.fc >= 52) m.push('Pulso alto');
+  if(d.temp != null && Math.abs(d.temp - 35.4) > .3 + 1e-9) m.push('Temperatura fuera de rango');
+  if(d.sueno != null && d.sueno < 7) m.push('Sueño corto');
+  if(d.tsb != null && d.tsb < -10) m.push('Carga alta');
+  const medidos = ['vfc','fc','temp','sueno','tsb'].filter(k => d[k] != null).length;
+  const c = m.length >= 3 || d.sens === 'mal' ? 'rojo' : m.length || d.sens === 'regular' ? 'amarillo' : 'verde';
+  return Object.assign({}, d, {c, por: m.length ? m.join(' · ') : medidos ? pl(medidos, 'dato', 'datos') + ' en rango' : 'Según tu sensación, sin datos medidos'});
+}
+const LUZ = {verde:['bien','ok','Verde: entrena normal'], amarillo:['aviso','alerta','Amarillo: no subas cargas'], rojo:['mal','para','Rojo: mejor descansa']};
+function kcal(){
+  let t = 0; MENU.forEach(c => c.i.forEach(i => { const m = S.nut[S.nd][i.id]; if(m && m.e !== 'no') t += i.k; }));
+  S.ext[S.nd].forEach(x => { if(x.k) t += x.k; }); return t;
+}
+
+/* ================= Piezas ================= */
+const cinta = (f, txt, cls = '') => { const p = Math.max(0, Math.min(100, f * 100)); return `<div class="cinta ${cls}" role="img" aria-label="${esc(txt)}"><i style="width:calc(${p}% + 9px)"></i><b style="left:${p}%"></b></div>`; };
+const btn = (a, t, c = 'p', v = '', x = '') => `<button type="button" class="btn ${c}" data-a="${a}" data-v="${esc(v)}" ${x}>${t}</button>`;
+const op = (a, v, t, on, c = '') => `<button type="button" class="op ${c}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
+const nota = (c, i, t) => `<p class="nota n-${c}">${ic(i, 20)}<span>${t}</span></p>`;
+const campo = (id, l, o = {}) => `<div class="campo"><label for="f-${id}">${l}</label><input id="f-${id}" data-f="${id}" type="${o.tipo || 'text'}" inputmode="${o.modo || 'decimal'}" autocomplete="off" placeholder="${esc(o.ph || '')}" value="${esc(U.f[id] || '')}" aria-invalid="${!!U.e[id]}" ${U.e[id] ? `aria-describedby="e-${id}"` : ''}>${U.e[id] ? `<span class="err" id="e-${id}">${U.e[id]}</span>` : o.pista ? `<span class="xs">${o.pista}</span>` : ''}</div>`;
+const vacio = (q, t, s, b) => `<section class="card vacio">${avatar(q, 1)}<h2 class="t2">${t}</h2><p class="sm">${s}</p>${b}</section>`;
+const cab = (q, sobre, t) => `<header class="fila entre"><div class="crece"><p class="sm">${sobre}</p><h1 class="t1">${t}</h1></div>${avatar(q)}</header>`;
+const cierra = t => `<div class="fila entre"><h2 class="t2" id="hojaT">${t}</h2><button type="button" class="ico" data-a="cierra" aria-label="Cerrar">${ic('baja')}</button></div>`;
+
+function grafico(id, color = 'var(--oro)'){
+  const s = SER[id], n = s.p.length, W = 320, H = 132, b = 108, vals = s.p.map(p => p[1]);
+  const hi = Math.max(...vals), lo = s.tipo === 'barras' ? 0 : Math.min(...vals), ran = (hi - lo) || 1, base = s.tipo === 'barras' ? b : b - 14;
+  const w = W / n, x = i => w * i + w / 2, y = v => base - (v - lo) / ran * (base - 16);
+  const k = U.pt[id] == null ? n - 1 : U.pt[id], sel = s.p[k];
+  let g = `<line x1="0" x2="${W}" y1="${b}" y2="${b}" stroke="var(--sup-3)"/>`;
+  if(s.tipo === 'barras') g += s.p.map((p, i) => `<path d="M${x(i) - 12} ${b}V${y(p[1]) + 4}q0-4 4-4h16q4 0 4 4V${b}z" fill="${color}" opacity="${i === k ? 1 : .5}"/>`).join('');
+  else g += `<line x1="${x(k)}" x2="${x(k)}" y1="8" y2="${b}" stroke="var(--borde)"/><polyline points="${s.p.map((p, i) => x(i) + ',' + y(p[1])).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>` + s.p.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[1])}" r="${i === k ? 6 : 4}" fill="${color}" stroke="var(--sup-1)" stroke-width="2"/>`).join('');
+  g += s.p.map((p, i) => `<text x="${x(i)}" y="126" text-anchor="middle">${p[0]}</text><rect class="toca" x="${w * i}" y="0" width="${w}" height="${H}" data-a="punto" data-v="${id}:${i}" role="button" tabindex="0" aria-label="${p[0]}: ${dec(p[1])} ${s.u}"/>`).join('');
+  return `<p class="sm" style="margin-top:8px"><b class="t2" style="color:var(--texto)">${dec(sel[1])} ${s.u}</b> · ${sel[0]}</p><svg class="graf" viewBox="0 0 ${W} ${H}">${g}</svg>
+    <details><summary>Ver los datos</summary><table>${s.p.map(p => `<tr><td>${p[0]}</td><td>${dec(p[1])} ${s.u}</td></tr>`).join('')}</table></details>`;
+}
+
+/* ================= Pestañas ================= */
+const V = {};
+V.hoy = () => {
+  const d = SEM[S.dia], esHoy = S.dia === HOY, runOk = i => i === 5 && S.runFin;
+  const listo = i => !!SEM[i].hecho && S.hist || (i === HOY && S.ses === 'hecha') || !!runOk(i);
+  if(!S.plan) return cab('sensei', 'Viernes, 8 de enero', 'Hola') + vacio('sensei', 'Aún no tienes plan', 'Conéctalo o prueba uno de ejemplo.', btn('hoja', 'Conectar mi plan', 'p', 'token') + btn('ejemplo', 'Probar con un ejemplo', 's'));
+  const titulo = esHoy ? 'Hoy toca ' + d.t : d.t;
+  let h = cab(d.k === 'r' ? 'sempai' : 'sensei', `${d.dia}, ${d.n} de enero`, titulo);
+  h += `<div class="sem" role="group" aria-label="Semana">${SEM.map((x, i) => `<button type="button" class="dia${i === HOY ? ' hoy' : ''}" data-a="dia" data-v="${i}" aria-pressed="${i === S.dia}" aria-label="${x.dia} ${x.n}, ${x.t}${listo(i) ? ', hecho' : ''}">${x.l}<b>${x.n}</b>${listo(i) ? `<span class="bien">${ic('ok', 14)}</span>` : `<span>${x.k === 'd' ? '–' : '·'}</span>`}</button>`).join('')}</div>`;
+
+  if(esHoy){
+    // Sesión: el botón va arriba, antes que la lista
+    const n = nSeries(), rojo = S.ci && S.ci.c === 'rojo', c = S.ses;
+    const bt = c === 'hecha' ? btn('full', 'Ver el resumen', 's', 'resumen') : btn('entrena', c === 'activa' || c === 'pausa' ? 'Seguir donde ibas' : rojo ? 'Entrenar igualmente' : 'Empezar sesión', rojo && c === 'nada' ? 's' : 'p');
+    if(!S.ci) h += `<section class="card col"><div><h2 class="t3">¿Cómo estás hoy?</h2><p class="sm">Un toque ajusta tu sesión.</p></div><div class="seg">${op('sens', 'bien', 'Bien')}${op('sens', 'regular', 'Regular')}${op('sens', 'mal', 'Mal')}</div><button type="button" class="enlace" data-a="checkin">Añadir sueño, pulso y VFC</button></section>`;
+    else { const z = LUZ[S.ci.c]; h += `<button type="button" class="card fila" style="width:100%;text-align:left" data-a="checkin"><span class="${z[0]}">${ic(z[1], 32)}</span><span class="crece"><b class="t3 ${z[0]}">${z[2]}</b><br><span class="sm">${esc(S.ci.por)}</span></span>${ic('sigue', 20)}</button>`; }
+    h += `<section class="card foco col"><div class="fila entre"><h2 class="t2 oro">${d.t}</h2><span class="sm">${EX.length} ejercicios · ${TOTAL} series</span></div>`;
+    if(n) h += cinta(n / TOTAL, `${n} de ${TOTAL} series`) + `<p class="sm">${c === 'pausa' ? 'En pausa · ' : c === 'hecha' ? 'Guardada · ' : ''}${n} de ${TOTAL} series</p>`;
+    if(S.ci && S.ci.c === 'amarillo' && c !== 'hecha') h += nota('aviso', 'alerta', 'Misma carga y deja dos en reserva.');
+    if(rojo && c !== 'hecha') h += nota('mal', 'para', 'Hoy conviene movilidad y descanso.');
+    h += bt + `<ul>${EX.map(e => { const l = serie(e.id), p = previas(e); return `<li class="li"><span class="t3">${e.n}</span><span class="carga">${e.pc ? 'PC' : dec(e.kg) + ' kg'}</span><span class="sm">${S.salt[e.id] && l.length < e.s ? 'Saltado · ' : ''}${l.length ? `<span class="bien">Hoy: ${l.map(x => x.reps).join(' · ')}</span>` : p.length ? 'Última vez: ' + p.join(' · ') : pl(e.s, 'serie', 'series') + ' · primera vez'}</span></li>`; }).join('')}</ul></section>`;
+  } else if(listo(S.dia)){
+    h += `<section class="card col">${nota('bien', 'ok', 'Sesión guardada')}<p class="t3">${runOk(S.dia) ? esc(S.runFin) : d.hecho}</p></section>`;
+  } else if(d.k === 'd'){
+    h += `<section class="card col"><h2 class="t2">Día de descanso</h2><p class="sm">${d.txt}</p></section>`;
+  } else if(S.dia < HOY){
+    h += `<section class="card col"><h2 class="t3">Sin registro este día</h2><p class="sm">No pasa nada. Tu semana sigue.</p></section>`;
+  } else if(d.k === 'r'){
+    h += `<section class="card foco col"><div class="fila entre"><h2 class="t2 oro">4 × 10 min de trote</h2><span class="sm">51 min</span></div><ul><li class="li"><span>Calentar</span><b>4 min a 5 km/h</b></li><li class="li"><span>Trotar, 4 veces</span><b>10 min a 7 km/h</b></li><li class="li"><span>Caminar entre rondas</span><b>1 min a 5 km/h</b></li><li class="li"><span>Enfriar</span><b>3 min a 5 km/h</b></li></ul>${btn('corre', S.run ? 'Seguir la carrera' : 'Empezar carrera')}</section>`;
+  } else h += `<section class="card"><h2 class="t2 oro">${d.t}</h2><ul>${d.lista.map(x => `<li class="li"><span class="t3">${x[0]}</span><span class="carga">${x[1]}</span><span class="sm">${x[2]} series</span></li>`).join('')}</ul></section>`;
+
+  if(!esHoy) h += btn('dia', 'Volver a hoy', 't', HOY);
+  const tot = SEM.filter(x => x.k !== 'd').length, he = SEM.filter((x, i) => listo(i)).length;
+  h += `<section><div class="fila entre"><h2 class="t3">Tu semana</h2><span class="sm">${he} de ${tot} entrenos</span></div>${cinta(he / tot, `${he} de ${tot} entrenos`)}</section>`;
+  return h;
+};
+
+V.nutricion = () => {
+  let h = cab('itamae', S.nd === 'hoy' ? 'Viernes, 8 de enero' : 'Jueves, 7 de enero', S.nd === 'hoy' ? '¿Qué has comido?' : '¿Qué comiste ayer?');
+  if(!S.plan) return h + vacio('itamae', 'Aún no hay menú', 'Llegará al conectar tu plan.', btn('hoja', 'Conectar mi plan', 'p', 'token'));
+  const k = kcal(), m = S.nut[S.nd], tot = MENU.reduce((a, c) => a + c.i.length, 0), n = Object.keys(m).length;
+  h += `<div class="seg">${op('nd', 'ayer', 'Ayer', S.nd === 'ayer')}${op('nd', 'hoy', 'Hoy', S.nd === 'hoy')}</div>
+    <section class="card"><p><b class="t1">${mil(k)}</b> <span class="sm">de ${mil(KCAL)} kcal aprox.</span></p>${cinta(k / KCAL, `${k} de ${KCAL} kilocalorías`)}<p class="sm">${n ? `${n} de ${tot} alimentos anotados` : 'Solo cuenta lo que marques.'}</p></section>`;
+  MENU.forEach(c => {
+    h += `<section class="card"><h2 class="t2">${c.n}</h2>${c.i.some(i => !m[i.id]) ? `<div style="margin:12px 0 4px">${btn('todo', 'Comí todo lo del plan', 's', c.id)}</div>` : ''}`;
+    h += c.i.map(i => { const x = m[i.id]; return `<div class="li"><span class="t3">${i.t}</span><span class="sm" style="grid-column:auto">${i.k} kcal</span>${x && x.e === 'cambio' ? `<span class="sm">Cambiado por: ${esc(x.d)}</span>` : ''}<div class="seg" style="grid-column:1/-1;margin-top:6px">${op('come', i.id + ':ok', 'Comido', x && x.e === 'ok')}${op('hoja', 'cambio:' + i.id, 'Cambio', x && x.e === 'cambio')}${op('come', i.id + ':no', 'No comí', x && x.e === 'no', 'no')}</div></div>`; }).join('') + '</section>';
+  });
+  h += `<section class="card col"><h2 class="t2">Fuera del plan</h2>${S.ext[S.nd].length ? `<ul>${S.ext[S.nd].map((x, i) => `<li class="fila entre"><span class="crece">${esc(x.t)}${x.k ? ` <span class="sm">· ${esc(x.k)} kcal</span>` : ''}</span><button type="button" class="enlace" data-a="quitaExt" data-v="${i}" aria-label="Quitar ${esc(x.t)}">Quitar</button></li>`).join('')}</ul>` : '<p class="sm">Nada anotado.</p>'}${btn('hoja', 'Añadir algo', 's', 'extra')}</section>
+    <section class="card col"><h2 class="t3">¿Tomaste proteína tras entrenar?</h2><div class="seg">${op('prot', 'si', 'Sí', S.prot[S.nd] === 'si')}${op('prot', 'no', 'No', S.prot[S.nd] === 'no', 'no')}</div></section><p class="xs centro">Se guarda solo, con cada toque.</p>`;
+  return h;
+};
+
+V.progreso = () => {
+  let h = cab(U.pg === 'running' ? 'sempai' : 'sensei', 'Últimas 6 semanas', 'Tu progreso');
+  if(!S.hist) return h + (S.ses === 'hecha' ? vacio('sensei', 'Primera sesión guardada', 'Con dos sesiones verás tu tendencia.', btn('full', 'Ver el resumen', 's', 'resumen')) : vacio('sensei', 'Aún no hay nada que comparar', 'Tu primera sesión aparecerá aquí.', btn('tab', 'Ir a la sesión', 'p', 'hoy')));
+  h += `<div class="seg">${[['resumen','Resumen'],['fuerza','Fuerza'],['running','Running'],['cuerpo','Cuerpo']].map(t => op('pg', t[0], t[1], U.pg === t[0])).join('')}</div>`;
+  if(U.pg === 'resumen') h += `<section class="card foco"><h2 class="t1">Tu fuerza sube</h2><p class="sm">3 dominadas más que hace seis semanas.</p>${grafico('dom')}</section>
+    <div class="kpis"><div class="card kpi"><span class="sm">Remo unilateral</span><b>+5 kg</b><span class="sm">95 → 100 kg</span></div><div class="card kpi"><span class="sm">Trote por sesión</span><b>+10 min</b><span class="sm">30 → 40 min</span></div></div>
+    <section class="card"><h2 class="t3">Vigila esto</h2><p class="sm">Dominadas: una menos que la semana anterior.</p></section>`;
+  if(U.pg === 'fuerza') h += `<section class="card"><h2 class="t2">Dominadas neutras</h2><p class="sm">Repeticiones totales por sesión</p>${grafico('dom')}</section><section class="card"><h2 class="t2">Remo unilateral con apoyo</h2><p class="sm">Carga de trabajo por sesión</p>${grafico('remo')}</section>`;
+  if(U.pg === 'running') h += `<section class="card"><h2 class="t2">Minutos de trote</h2><p class="sm">Camino a los 10 km de verano</p>${grafico('run', 'var(--carrera)')}</section>`;
+  if(U.pg === 'cuerpo') h += `<section class="card"><h2 class="t2">Peso en ayunas</h2><p class="sm">Mira la tendencia, no un día.</p>${grafico('peso')}</section>`;
+  return h + '<p class="xs centro">Datos de ejemplo.</p>';
+};
+
+V.ajustes = () => {
+  const sw = (k, t, s) => `<button type="button" class="sel" role="switch" aria-checked="${S.cfg[k]}" data-a="cfg" data-v="${k}"><span class="crece"><b class="t3">${t}</b><br><span class="sm">${s}</span></span><span class="sw"></span></button>`;
+  const ir = (v, t, s) => `<button type="button" class="sel" data-a="hoja" data-v="${v}"><span class="crece"><b class="t3">${t}</b><br><span class="sm">${s}</span></span>${ic('sigue', 20)}</button>`;
+  return cab('sensei', 'Sensei', 'Ajustes') + `
+  <section class="card"><h2 class="t2">Tu plan</h2>${ir('token', S.conectado ? 'Plan conectado' : 'Conectar mi plan', S.conectado ? 'Todo subido.' : S.plan ? 'Ahora usas uno de ejemplo.' : 'Necesitas tu clave de GitHub.')}</section>
+  <section class="card"><h2 class="t2">Durante la sesión</h2>${sw('sonido', 'Sonido', 'Pita al terminar el descanso.')}${sw('vibra', 'Vibración', 'Vibra al tocar y al avisar.')}${sw('avisos', 'Avisos', 'Te avisa con otra app abierta.')}</section>
+  <section class="card"><h2 class="t2">Tus datos</h2><button type="button" class="sel" data-a="copia"><span class="crece"><b class="t3">Guardar una copia</b><br><span class="sm">Se descarga en este móvil.</span></span>${ic('sigue', 20)}</button>${ir('restaura', 'Recuperar una copia', 'Pega el texto de tu copia.')}</section>
+  <section class="card proto col"><div><h2 class="t2">Estados del prototipo</h2><p class="sm">Solo para revisar el diseño.</p></div>
+    ${btn('demo', 'Con datos de ejemplo', 's', 'datos')}${btn('demo', 'Primer uso', 's', 'primer')}${btn('demo', 'Todo vacío', 's', 'vacio')}${btn('demo', 'Pantalla de carga', 's', 'carga')}${btn('demo', 'Error al cargar', 's', 'error')}${btn('demo', S.off ? 'Volver a tener conexión' : 'Sin conexión', 's', 'off')}</section>
+  ${btn('hoja', 'Borrar todo', 'g', 'borra')}`;
+};
+
+/* ================= Pantallas completas ================= */
+const F = {};
+F.bienvenida = () => `<div class="abajo centro" style="align-items:center;margin-bottom:auto"><div class="fila" style="gap:0">${avatar('sempai')}${avatar('sensei', 1)}${avatar('itamae')}</div><h1 class="t1" style="font-size:40px">Sensei</h1><p class="t3">Tu plan de hoy, claro y a mano.</p></div>
+  <div class="abajo"><p class="sm centro">Sin cuenta. Tus datos quedan en el móvil.</p>${btn('ejemplo', 'Probar con un ejemplo', 'p xl')}${btn('hoja', 'Conectar mi plan', 's', 'token')}${btn('hoja', 'Recuperar una copia', 't', 'restaura')}</div>`;
+
+F.sesion = () => {
+  if(S.desc) return descanso();
+  const e = EX[S.exi], l = serie(e.id), p = previas(e), n = nSeries(), fin = hechoEx(e), kg = leeNum(U.kg), r = leeNum(U.reps);
+  let h = `<div class="fila"><button type="button" class="ico" data-a="hoja" data-v="terminar" aria-label="Pausar o terminar">${ic('pausa')}</button><button type="button" class="crece enlace" data-a="hoja" data-v="lista">Ejercicio ${S.exi + 1} de ${EX.length} ▾</button><button type="button" class="ico" data-a="hoja" data-v="mas" aria-label="Más opciones">${ic('mas')}</button></div>
+    ${cinta(n / TOTAL, `${n} de ${TOTAL} series`)}<div><h1 class="t1">${e.n}</h1><p class="sm">${p.length ? 'Última vez: ' + p.join(' · ') : 'Primera vez: fija tu punto de partida.'}</p></div>`;
+  if(e.ojo) h += nota('mal', 'alerta', e.ojo);
+  h += `<div class="hechas">${Array.from({length: Math.max(e.s, l.length)}, (_, i) => l[i] ? `<span>${l[i].kg > 0 ? dec(l[i].kg) + ' × ' : ''}${l[i].reps}${l[i].extra ? '+' + l[i].extra : ''}</span>` : `<span class="pend">Serie ${i + 1}</span>`).join('')}</div>`;
+  if(fin) return h + `<div class="abajo">${nota(S.salt[e.id] ? 'info' : 'bien', S.salt[e.id] ? 'para' : 'ok', S.salt[e.id] ? 'Saltado. Guardamos solo lo hecho.' : 'Ejercicio completo.')}${S.salt[e.id] ? btn('recupera', 'Recuperar ejercicio', 's') : ''}${siguiente() < 0 ? btn('termina', 'Guardar sesión', 'p xl') : btn('salta1', 'Siguiente ejercicio', 'p xl', siguiente())}</div>`;
+  const num = (k, t, v, ph) => `<div class="num"><label for="n-${k}">${t}</label><input id="n-${k}" data-n="${k}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" value="${esc(v)}" placeholder="${ph}" aria-invalid="${!!U.e[k]}"><div class="pasos"><button type="button" class="paso" data-a="paso" data-v="${k}:-1" aria-label="Menos ${t.toLowerCase()}">−</button><button type="button" class="paso" data-a="paso" data-v="${k}:1" aria-label="Más ${t.toLowerCase()}">+</button></div></div>`;
+  return h + `<section class="card col"><p class="t3 oro centro">Serie ${l.length + 1} de ${e.s}</p><div class="nums">${num('kg', e.pc ? 'Lastre (kg)' : 'Kilos', U.kg, e.pc ? '0' : 'kg')}${num('reps', 'Repeticiones', U.reps, '–')}</div>
+    ${U.e.kg || U.e.reps ? `<p class="err centro" role="alert">${U.e.kg || U.e.reps}</p>` : ''}
+    <div><p class="sm centro" style="margin-bottom:6px">¿Cuántas te quedaban? Objetivo: ${e.rir}</p>${rirs('rir', U.rir)}</div></section>
+    <div class="abajo">${btn('hecha', `<span id="txHecha">${textoHecha(e, kg, r)}</span>`, 'p xl')}</div>`;
+};
+const rirs = (a, v) => `<div class="seg" role="group" aria-label="Repeticiones en reserva">${[0,1,2,3,4].map(i => op(a, i, `${i}<small>RPE ${10 - i}</small>`, v === i)).join('')}</div>`;
+const textoHecha = (e, kg, r) => r > 0 ? `Hecha: ${kg > 0 ? dec(kg) + ' kg × ' : ''}${dec(r)}${kg > 0 ? '' : ' reps'}` : 'Marcar serie hecha';
+
+function descanso(){
+  const e = EX[S.exi], l = serie(e.id), d = S.desc, a = serie(d.ex), u = a[a.length - 1], q = Math.max(0, Math.ceil((d.fin - Date.now()) / 1000));
+  const r = previas(e)[l.length], kg = l.length ? l[l.length - 1].kg : e.kg;
+  return `<p class="t3 centro">Descanso</p>${U.msg ? `<p class="t3 centro ${U.msg[0]}" role="status">${U.msg[1]}</p>` : ''}
+    <div class="crono" id="crono">${reloj(q)}</div><div id="cintaD">${cinta(1 - q / d.dur, 'Descanso')}</div>
+    <div class="seg">${btn('mueve', '−15 s', 's', -15)}${btn('mueve', '+15 s', 's', 15)}</div>
+    <section class="card foco centro"><p class="sm">Ahora viene: serie ${l.length + 1} de ${e.s}</p><p class="t2" style="margin:4px 0 8px">${e.n}</p><p class="meta">${carga(e, kg)}${r ? ` <span>× ${r}</span>` : ''}</p></section>
+    ${u && u.rir == null ? `<div><p class="sm centro" style="margin-bottom:6px">¿Cuántas te quedaban antes?</p>${rirs('rirAntes', null)}</div>` : ''}
+    ${!S.pregunto && !S.cfg.avisos ? `<section class="card col"><p class="t3">¿Te aviso al acabar el descanso?</p><div class="seg">${op('avisa', 'no', 'Ahora no')}${op('avisa', 'si', 'Avísame')}</div></section>` : ''}
+    <div class="abajo">${btn('yadesc', 'Empezar ya', 'p xl')}${btn('hoja', 'Añadir reps tras una pausa', 't', 'pausa:' + d.ex)}${btn('deshaz', 'Deshacer la última serie', 't')}</div>`;
+}
+
+F.resumen = () => {
+  const n = nSeries(), vol = EX.reduce((a, e) => a + serie(e.id).reduce((b, s) => b + s.kg * (s.reps + (s.extra || 0)), 0), 0);
+  let mas = 0, sinRir = 0;
+  EX.forEach(e => serie(e.id).forEach((s, i) => { const p = previas(e)[i]; if(p && s.kg === e.kg && s.reps > p) mas++; if(s.rir == null) sinRir++; }));
+  const hechos = EX.filter(e => serie(e.id).length);
+  return `<div class="centro col" style="align-items:center;padding-top:16px">${avatar('sensei', 1)}<h1 class="t1">${n ? 'Sesión guardada' : 'Sesión sin registros'}</h1><p class="t3 ${mas ? 'bien' : ''}">${mas ? `Mejoras en ${pl(mas, 'serie', 'series')}.` : n ? 'Hecho. Ya cuenta.' : 'No has anotado ninguna serie.'}</p></div>
+    <div class="kpis"><div class="card kpi"><span class="sm">Series</span><b>${n} de ${TOTAL}</b></div><div class="card kpi"><span class="sm">Kilos movidos</span><b>${mil(vol)}</b><span class="xs">Sin contar tu peso</span></div></div>
+    ${sinRir ? nota('info', 'alerta', `${pl(sinRir, 'serie', 'series')} sin esfuerzo: queda vacío.`) : ''}
+    ${hechos.length ? `<section class="card"><ul>${hechos.map(e => `<li class="li"><span class="t3">${e.n}</span><span class="bien">${serie(e.id).map(s => s.reps + (s.extra ? '+' + s.extra : '')).join(' · ')}</span></li>`).join('')}</ul></section>` : ''}
+    ${S.off ? nota('info', 'red', 'Se subirá cuando vuelva la conexión.') : ''}
+    <div class="abajo">${btn('sal', 'Volver a Hoy', 'p')}${n ? btn('copiaRes', 'Copiar el resumen', 's') : ''}</div>`;
+};
+
+F.run = () => {
+  const r = S.run, f = RUN[r.i], sig = RUN[r.i + 1], q = restaRun();
+  return `<div class="fila entre">${avatar('sempai')}<p class="t3 centro crece">${f.r ? `Ronda ${f.r} de 4` : 'Running'}</p><span style="width:52px"></span></div>
+    <div class="centro"><h1 class="t1 oro">${f.f}</h1><p class="meta" style="margin-top:8px">${dec(f.v)} km/h</p></div><div class="crono" id="crono">${reloj(q)}</div>
+    <div id="cintaD">${cinta((r.i + 1 - q / f.s) / RUN.length, 'Carrera', 'run')}</div><p class="sm centro">${r.pausa != null ? 'En pausa' : sig ? 'Después: ' + sig.f + ', ' + sig.s / 60 + ' min' : 'Última fase'}</p>
+    <div class="abajo">${btn('pausaRun', r.pausa != null ? 'Seguir' : 'Pausar', 'p xl')}${btn('fase', 'Saltar esta fase', 's')}${btn('hoja', 'Terminar carrera', 't', 'finrun')}</div>`;
+};
+F.runlog = () => `<div class="centro col" style="align-items:center">${avatar('sempai', 1)}<h1 class="t1">Carrera guardada</h1><p class="t3">${dec(S.run.km)} km · ${Math.round(S.run.seg / 60)} min</p><p class="sm">Completa lo que sepas. Lo demás, vacío.</p></div>
+  <section class="card col"><div><p class="t3" style="margin-bottom:8px">¿Qué esfuerzo ha sido? (RPE)</p><div class="seg">${[1,2,3,4,5].map(i => op('rpe', i, `${i}<small>${['Muy suave','Suave','Medio','Duro','Máximo'][i - 1]}</small>`, U.f.rpe === i)).join('')}</div></div>${campo('fcm', 'Pulso medio (lpm)', {ph:'133', modo:'numeric'})}
+  <div><p class="t3" style="margin-bottom:8px">¿Alguna molestia?</p><div class="seg" style="grid-auto-flow:row;grid-template-columns:1fr 1fr">${['Ninguna','Lumbar','Rodilla','Tobillo','Fascia plantar'].map(m => op('mol', m, m, (U.f.mol || []).includes(m))).join('')}</div></div></section>
+  <div class="abajo">${btn('guardaRun', 'Guardar datos')}</div>`;
+
+/* ================= Hojas ================= */
+const H = {};
+H.checkin = () => cierra('¿Cómo estás hoy?') + `<div class="seg">${['bien','regular','mal'].map(x => op('sensF', x, x[0].toUpperCase() + x.slice(1), U.f.sens === x)).join('')}</div>${U.e.sens ? `<p class="err" role="alert">${U.e.sens}</p>` : ''}
+  <p class="sm">Todo lo demás es opcional.</p>${campo('sueno', 'Sueño (horas)', {ph:'7,5'})}${campo('fc', 'Pulso en reposo (lpm)', {ph:'47', modo:'numeric'})}${campo('vfc', 'VFC media (ms)', {ph:'108', modo:'numeric', pista:'Variación entre latidos: la da tu anillo.'})}
+  <details ${U.e.temp || U.e.tsb || U.f.temp || U.f.tsb ? 'open' : ''}><summary>Temperatura y carga</summary><div class="col">${campo('temp', 'Temperatura de la piel (°C)', {ph:'35,4'})}${campo('tsb', 'Carga del Suunto (TSB)', {ph:'6'})}${btn('signo', 'Cambiar signo (±)', 's')}</div></details>${btn('guardaCi', 'Guardar')}`;
+H.token = () => cierra('Conectar mi plan') + `<p class="sm">Pega tu clave de GitHub. Se guarda aquí.</p>${campo('token', 'Clave de acceso', {tipo:'password', modo:'text', ph:'github_pat_…'})}${nota('aviso', 'alerta', 'Prototipo: no pegues tu clave real. Sirve «github_pat_prueba».')}${btn('conecta', U.espera ? '<span class="giro"></span> Comprobando…' : 'Conectar', 'p', '', U.espera ? 'disabled' : '')}`;
+H.lista = () => cierra('Tus ejercicios') + `<div>${EX.map((e, i) => `<button type="button" class="sel" data-a="salta1" data-v="${i}"><span class="${hechoEx(e) ? 'bien' : i === S.exi ? 'oro' : 'sm'}">${ic(S.salt[e.id] ? 'para' : hechoEx(e) ? 'ok' : 'sigue', 22)}</span><span class="crece t3">${e.n}</span><span class="sm">${S.salt[e.id] ? 'Saltado · ' : ''}${serie(e.id).length}/${e.s}</span></button>`).join('')}</div>`;
+H.mas = () => { const e = EX[S.exi], l = serie(e.id); return cierra('Más opciones') + `${btn('hoja', 'Añadir reps tras una pausa', 's', 'pausa:' + e.id, l.length ? '' : 'disabled')}${btn('deshaz', 'Deshacer la última serie', 's', '', l.length ? '' : 'disabled')}${btn('saltaEx', l.length ? 'Dejar aquí este ejercicio' : 'Saltar este ejercicio', 's', '', hechoEx(e) ? 'disabled' : '')}${btn('duda', 'Copiar una duda para el equipo', 's')}`; };
+H.pausa = () => { const l = serie(U.arg), u = l[l.length - 1]; return cierra('Rest-pause') + `<p class="sm">Descansa 15–20 segundos y saca alguna más.</p><p class="meta centro">${u.reps} <span>+ ${U.f.extra || 0}</span></p><div class="pasos"><button type="button" class="paso" data-a="extra" data-v="-1" aria-label="Una menos">−</button><button type="button" class="paso" data-a="extra" data-v="1" aria-label="Una más">+</button></div>${btn('guardaExtra', 'Añadir a la serie')}`; };
+H.terminar = () => { const n = nSeries(), f = EX.filter(e => !hechoEx(e)).length; return cierra('¿Lo dejamos aquí?') + `<p>Llevas <b>${n} de ${TOTAL} series</b>. ${f ? `Faltan ${pl(f, 'ejercicio', 'ejercicios')}.` : ''}</p>${btn('cierra', 'Seguir entrenando')}${btn('pausa', 'Pausar y seguir luego', 's')}${btn('termina', 'Terminar y guardar lo hecho', 's')}`; };
+H.finrun = () => cierra('¿Terminar la carrera?') + `<p class="sm">Guardamos solo lo que has corrido.</p>${btn('cierra', 'Seguir corriendo')}${btn('finRun', 'Terminar y guardar', 's')}${btn('tiraRun', 'Descartar carrera', 'g')}`;
+H.cambio = () => { const i = MENU.flatMap(c => c.i).find(x => x.id === U.arg); return cierra('¿Qué comiste?') + `<p class="sm">En lugar de: ${i.t}</p>${i.eq.map(q => btn('cambia', esc(q), 's', q)).join('')}${campo('otro', 'Otra cosa', {modo:'text', ph:'Por ejemplo, lentejas'})}${btn('cambia', 'Guardar cambio')}`; };
+H.extra = () => cierra('Fuera del plan') + campo('exT', '¿Qué has tomado?', {modo:'text', ph:'Por ejemplo, un helado'}) + campo('exK', 'Kilocalorías (opcional)', {modo:'numeric', ph:'200', pista:'Si no lo sabes, déjalo vacío.'}) + btn('guardaExt', 'Añadir');
+H.restaura = () => cierra('Recuperar una copia') + `<p class="sm">Sustituye lo que hay en este prototipo.</p><div class="campo"><label for="f-copia">Texto de la copia</label><textarea id="f-copia" data-f="copia" aria-invalid="${!!U.e.copia}">${esc(U.f.copia || '')}</textarea>${U.e.copia ? `<span class="err" role="alert">${U.e.copia}</span>` : ''}</div>${btn('restaura', 'Recuperar')}`;
+H.borra = () => cierra('¿Borrar todo?') + `<p>Perderás tus registros. No se puede deshacer.</p>${btn('cierra', 'No borrar')}${btn('demo', 'Borrar todo', 'g', 'primer')}`;
+
+/* ================= Pintado ================= */
+function pinta(){
+  const act = document.activeElement, ref = act && act.dataset && act.dataset.a ? [act.dataset.a, act.dataset.v] : null, idf = act && act.id;
+  const M = $('main'), T = $('tabs'), X = $('full'), W = $('velo');
+  if(!V[S.tab]) S.tab = 'hoy';
+  T.hidden = !S.inicio;
+  $('toast').classList.toggle('arriba', !!S.full); // que no tape el botón principal
+  if(U.carga) M.innerHTML = `<div role="status" aria-label="Cargando"><p class="sm">Preparando tu día…</p></div>${[60, 64, 130, 320].map(a => `<div class="esq" style="height:${a}px"></div>`).join('')}`;
+  else if(S.err) M.innerHTML = cab('sensei', 'Viernes, 8 de enero', 'Algo ha fallado') + vacio('sensei', 'No hemos podido cargar tu plan', 'Tus registros siguen a salvo.', btn('reintenta', 'Reintentar'));
+  else M.innerHTML = (S.off ? nota('info', 'red', 'Sin conexión. Todo se guarda aquí.') : '') + V[S.tab]();
+  T.innerHTML = [['hoy','Hoy'],['nutricion','Nutrición'],['progreso','Progreso'],['ajustes','Ajustes']].map(t => `<button type="button" class="tab" data-a="tab" data-v="${t[0]}" ${S.tab === t[0] ? 'aria-current="page"' : ''}><i>${ic(t[0])}</i>${t[1]}</button>`).join('');
+  X.hidden = !S.full; X.innerHTML = S.full ? F[S.full]() : '';
+  const abierta = !W.hidden; W.hidden = !U.hoja;
+  if(U.hoja) $('hoja').innerHTML = H[U.hoja](); else $('hoja').innerHTML = '';
+  document.body.style.overflow = S.full || U.hoja ? 'hidden' : '';
+  M.inert = T.inert = !!(S.full || U.hoja); X.inert = !!U.hoja;
+  $('hoja').setAttribute('aria-labelledby', 'hojaT');
+  // El foco vuelve al mismo control tras repintar
+  if(U.hoja && !abierta) $('hoja').focus();
+  else {
+    let el = idf ? $(idf) : null;
+    if(!el && ref) el = Array.from(document.querySelectorAll('[data-a]')).find(x => x.dataset.a === ref[0] && x.dataset.v === ref[1]);
+    if(el && document.activeElement !== el) el.focus({preventScroll:true});
+  }
+  guarda();
+}
+function abre(h){ const p = h.split(':'); U.hoja = p[0]; U.arg = p[1] || null; U.f = {}; U.e = {}; $('hoja').scrollTop = 0; }
+const sube = () => { window.scrollTo(0, 0); $('full').scrollTop = 0; };
+function lee(id, min, max, msg, entero){
+  const t = String(U.f[id] == null ? '' : U.f[id]).trim(); if(t === '') return null; // vacío = sin dato, nunca un valor inventado
+  const v = leeNum(t); if(isNaN(v) || v < min || v > max || (entero && v % 1)){ U.e[id] = msg; return null; } return v;
+}
+
+/* ================= Acciones ================= */
+const A = {
+  tab(v){ S.tab = v; sube(); }, dia(v){ S.dia = +v; }, full(v){ S.full = v; sube(); }, hoja(v){ abre(v); }, cierra(){ U.hoja = null; U.e = {}; },
+  ejemplo(){ Object.assign(S, {inicio:true, plan:true, hist:true, full:null, tab:'hoy', dia:HOY}); U.hoja = null; toast('Listo. Hoy toca Tracción.'); sube(); },
+  sens(v){ S.ci = semaforo({sens:v}); toast('Anotado.'); }, sensF(v){ U.f.sens = U.f.sens === v ? null : v; delete U.e.sens; },
+  checkin(){ abre('checkin'); if(S.ci) ['sens','sueno','fc','vfc','temp','tsb'].forEach(k => { if(S.ci[k] != null) U.f[k] = k === 'sens' ? S.ci[k] : dec(S.ci[k]); }); },
+  signo(){ const v = String(U.f.tsb || '').trim(); if(v) U.f.tsb = v[0] === '-' ? v.slice(1) : '-' + v; },
+  guardaCi(){
+    U.e = {};
+    const d = {sens:U.f.sens || null, sueno:lee('sueno', 0, 16, 'Pon entre 0 y 16 horas.'), fc:lee('fc', 30, 120, 'Pon entre 30 y 120.', true), vfc:lee('vfc', 5, 300, 'Pon entre 5 y 300.', true), temp:lee('temp', 30, 42, 'Pon entre 30 y 42 grados.'), tsb:lee('tsb', -100, 100, 'Pon entre −100 y 100.')};
+    if(Object.keys(U.e).length) return;
+    if(Object.values(d).every(x => x == null)){ U.e.sens = 'Marca cómo estás o añade un dato.'; return; }
+    S.ci = semaforo(d); U.hoja = null; toast('Anotado.');
+  },
+  conecta(){
+    const t = String(U.f.token || '').trim(); U.e = {};
+    if(!t){ U.e.token = 'Pega tu clave para continuar.'; return; }
+    if(!/^(github_pat_|ghp_)/.test(t)){ U.e.token = 'La clave empieza por github_pat_.'; return; }
+    if(S.off){ U.e.token = 'Sin conexión. Prueba dentro de un rato.'; return; }
+    U.espera = true;
+    setTimeout(() => { U.espera = false; U.f = {}; U.hoja = null; const nuevo = !S.inicio || !S.plan; Object.assign(S, {inicio:true, plan:true, conectado:true}); if(S.full === 'bienvenida') S.full = null; if(nuevo){ S.tab = 'hoy'; S.dia = HOY; } toast('Plan conectado.'); pinta(); }, 1100);
+  },
+  entrena(){ S.ses = 'activa'; S.full = 'sesion'; const i = siguiente(); if(i >= 0) S.exi = i; prepara(); sube(); },
+  paso(v){
+    const [k, d] = v.split(':'), n = leeNum(U[k]), a = isNaN(n) ? 0 : n;
+    if(k === 'kg'){ const s = d < 0 ? (a <= 20 ? .5 : 2.5) : (a < 20 ? .5 : 2.5); U.kg = dec(Math.max(0, a + d * s)); } else U.reps = String(Math.max(0, Math.round(a) + +d));
+    U.e = {}; toque();
+  },
+  rir(v){ U.rir = U.rir === +v ? null : +v; toque(); },
+  rirAntes(v){ const l = serie(S.desc.ex); l[l.length - 1].rir = +v; toque(); },
+  hecha(){
+    const e = EX[S.exi], kg = String(U.kg).trim() === '' && e.pc ? 0 : leeNum(U.kg), r = leeNum(U.reps); U.e = {};
+    if(isNaN(kg) || kg < 0 || kg > 500) U.e.kg = 'Revisa los kilos: entre 0 y 500.';
+    else if(isNaN(r) || r < 1 || r > 100 || r % 1) U.e.reps = 'Pon las repeticiones: entre 1 y 100.';
+    if(U.e.kg || U.e.reps) return;
+    const l = S.log[e.id] || (S.log[e.id] = []), p = previas(e)[l.length], dif = r - p;
+    l.push({kg, reps:r, rir:U.rir});
+    U.msg = p && kg === e.kg ? (dif > 0 ? ['bien', `+${pl(dif, 'repetición', 'repeticiones')} sobre la última vez`] : dif === 0 ? ['bien', 'Igualas la última vez'] : ['', 'Serie guardada']) : ['', 'Serie guardada'];
+    S.ses = 'activa'; toque();
+    const i = siguiente(); if(i < 0){ A.termina(); return; }
+    S.desc = {ex:e.id, dur:e.desc, fin:Date.now() + e.desc * 1000}; S.exi = i; prepara(); sube();
+  },
+  mueve(v){ const d = S.desc, q = d.fin - Date.now() + v * 1000; d.fin = Date.now() + Math.max(1000, q); d.dur = Math.max(d.dur, Math.ceil(q / 1000)); toque(); },
+  yadesc(){ S.desc = null; U.msg = null; sube(); },
+  avisa(v){ S.pregunto = true; S.cfg.avisos = v === 'si'; toast(v === 'si' ? 'Avisos activados (simulado).' : 'Vale. Está en Ajustes.'); },
+  deshaz(){ const id = S.desc ? S.desc.ex : EX[S.exi].id, l = serie(id); if(l.length) l.pop(); S.desc = null; S.exi = EX.findIndex(e => e.id === id); U.hoja = null; prepara(); toast('Serie quitada.'); },
+  salta1(v){ S.exi = +v; S.desc = null; U.hoja = null; prepara(); sube(); },
+  saltaEx(){ S.salt[EX[S.exi].id] = true; U.hoja = null; const i = siguiente(); if(i >= 0) S.exi = i; prepara(); toast('Ejercicio saltado.'); sube(); },
+  recupera(){ delete S.salt[EX[S.exi].id]; prepara(); },
+  extra(v){ U.f.extra = Math.max(0, Math.min(20, (U.f.extra || 0) + +v)); toque(); },
+  guardaExtra(){ const l = serie(U.arg); if(U.f.extra) l[l.length - 1].extra = U.f.extra; U.hoja = null; toast(U.f.extra ? 'Repeticiones añadidas.' : 'Sin cambios.'); },
+  pausa(){ Object.assign(S, {ses:'pausa', desc:null, full:null, tab:'hoy', dia:HOY}); U.hoja = null; toast('En pausa. Te esperamos aquí.'); sube(); },
+  termina(){ Object.assign(S, {ses: nSeries() ? 'hecha' : 'nada', desc:null, full:'resumen'}); U.hoja = null; sube(); },
+  sal(){ Object.assign(S, {full:null, tab:'hoy', dia:HOY}); sube(); },
+  copiaRes(){ copiar('Tracción · viernes, 8 de enero\n' + EX.filter(e => serie(e.id).length).map(e => e.n + ': ' + serie(e.id).map(s => (s.kg > 0 ? dec(s.kg) + ' kg × ' : '') + s.reps + (s.extra ? '+' + s.extra : '') + (s.rir == null ? '' : ' RIR ' + s.rir)).join(', ')).join('\n'), 'Resumen copiado.'); },
+  duda(){ const e = EX[S.exi]; copiar(`[Tracción · viernes 8]\nEn ${e.n}, serie ${Math.min(serie(e.id).length + 1, e.s)} de ${e.s}\nDuda: `, 'Copiado. Pégalo en tu chat.'); U.hoja = null; },
+  corre(){ if(!S.run || S.run.i >= RUN.length) S.run = {i:0, fin:Date.now() + RUN[0].s * 1000, pausa:null, km:0, seg:0}; S.full = 'run'; sube(); },
+  pausaRun(){ const r = S.run; if(r.pausa != null){ r.fin = Date.now() + r.pausa * 1000; r.pausa = null; } else r.pausa = restaRun(); toque(); },
+  fase(){ avanza(restaRun()); toque(); },
+  finRun(){ sumaFase(restaRun()); acabaRun(); }, tiraRun(){ S.run = null; S.full = null; U.hoja = null; toast('Carrera descartada.'); },
+  rpe(v){ U.f.rpe = U.f.rpe === +v ? null : +v; },
+  mol(v){ let m = U.f.mol || []; m = m.includes(v) ? m.filter(x => x !== v) : v === 'Ninguna' ? [v] : m.filter(x => x !== 'Ninguna').concat(v); U.f.mol = m; },
+  guardaRun(){
+    U.e = {}; const fc = lee('fcm', 60, 220, 'Pon entre 60 y 220.', true); if(U.e.fcm) return;
+    const m = U.f.mol || [];
+    S.runFin = [dec(S.run.km) + ' km', Math.round(S.run.seg / 60) + ' min', fc ? 'FC ' + fc : '', U.f.rpe ? 'RPE ' + U.f.rpe : '', m.length ? (m[0] === 'Ninguna' ? 'Sin molestias' : 'Molestia: ' + m.join(', ').toLowerCase()) : ''].filter(Boolean).join(' · ');
+    S.run = null; S.full = null; U.f = {}; toast('Datos guardados.'); sube();
+  },
+  nd(v){ S.nd = v; }, come(v){ const [id, e] = v.split(':'), m = S.nut[S.nd]; if(m[id] && m[id].e === e) delete m[id]; else m[id] = {e}; toque(); },
+  todo(v){ const m = S.nut[S.nd]; MENU.find(c => c.id === v).i.forEach(i => { if(!m[i.id]) m[i.id] = {e:'ok'}; }); toast('Comida anotada.'); toque(); },
+  cambia(v){ const t = v || String(U.f.otro || '').trim(); U.e = {}; if(!t){ U.e.otro = 'Escribe qué comiste.'; return; } S.nut[S.nd][U.arg] = {e:'cambio', d:t.slice(0, 80)}; U.hoja = null; toast('Cambio guardado.'); },
+  guardaExt(){ U.e = {}; const t = String(U.f.exT || '').trim(), k = lee('exK', 0, 5000, 'Pon entre 0 y 5000.'); if(!t) U.e.exT = 'Escribe qué has tomado.'; if(Object.keys(U.e).length) return; S.ext[S.nd].push({t:t.slice(0, 80), k}); U.hoja = null; toast('Añadido.'); },
+  quitaExt(v){ S.ext[S.nd].splice(+v, 1); toast('Quitado.'); }, prot(v){ S.prot[S.nd] = S.prot[S.nd] === v ? null : v; toque(); },
+  pg(v){ U.pg = v; }, punto(v){ const [id, i] = v.split(':'); U.pt[id] = +i; },
+  cfg(v){ S.cfg[v] = !S.cfg[v]; if(v === 'avisos') S.pregunto = true; toque(); if(v === 'sonido' && S.cfg.sonido) pita(); },
+  copia(){
+    try{ const u = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'})), a = document.createElement('a'); a.href = u; a.download = 'sensei-prototipo-copia.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Copia creada. Mira en Descargas.'); }
+    catch(e){ toast('No se pudo crear la copia.'); }
+  },
+  restaura(){
+    let o; U.e = {}; const t = String(U.f.copia || '').trim(); if(!t){ U.e.copia = 'Pega primero el texto.'; return; }
+    try{ o = JSON.parse(t); }catch(e){} if(!o || o.v !== 1 || !o.log || !o.nut || !o.cfg){ U.e.copia = 'Este texto no es una copia válida.'; return; }
+    S = Object.assign(INI(), o, {full:null, desc:null, run:null, inicio:true}); U.hoja = null; prepara(); toast('Copia recuperada.'); sube();
+  },
+  reintenta(){ U.carga = true; setTimeout(() => { U.carga = false; S.err = false; pinta(); toast('Plan cargado.'); }, 1200); },
+  demo(v){
+    U.hoja = null; U.pt = {}; U.pg = 'resumen';
+    if(v === 'datos'){ S = CONDATOS(); toast('Datos de ejemplo cargados.'); }
+    if(v === 'primer') S = INI();
+    if(v === 'vacio') S = Object.assign(INI(), {inicio:true, full:null});
+    if(v === 'carga'){ S.tab = 'hoy'; U.carga = true; setTimeout(() => { U.carga = false; pinta(); }, 2500); }
+    if(v === 'error'){ S.tab = 'hoy'; S.err = true; }
+    if(v === 'off') S.off = !S.off;
+    sube();
+  }
+};
+function copiar(t, ok){
+  const mal = () => toast('No se pudo copiar.');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(ok), mal);
+  else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let b = false; try{ b = document.execCommand('copy'); }catch(e){} a.remove(); b ? toast(ok) : mal(); }
+}
+
+/* ================= Crono: siempre contra la hora real ================= */
+const restaRun = () => S.run.pausa != null ? S.run.pausa : Math.max(0, Math.ceil((S.run.fin - Date.now()) / 1000));
+function sumaFase(q){ const f = RUN[S.run.i], s = f.s - q; S.run.seg += s; S.run.km += f.v * s / 3600; }
+function acabaRun(){ S.run.i = RUN.length; S.full = 'runlog'; U.hoja = null; U.f = {}; U.e = {}; sube(); }
+function avanza(q){
+  const r = S.run; sumaFase(q);
+  if(r.i + 1 >= RUN.length){ acabaRun(); return; }
+  r.i++; r.fin = (q ? Date.now() : r.fin) + RUN[r.i].s * 1000; if(r.pausa != null) r.pausa = RUN[r.i].s;
+}
+setInterval(() => {
+  const c = $('crono');
+  if(S.full === 'sesion' && S.desc){
+    const q = Math.ceil((S.desc.fin - Date.now()) / 1000);
+    if(q <= 0){ S.desc = null; U.msg = null; pita(); if(!U.hoja) toast('¡A por la siguiente!'); pinta(); return; }
+    if(c && c.textContent !== reloj(q)){ c.textContent = reloj(q); c.classList.toggle('fin', q <= 5); $('cintaD').innerHTML = cinta(1 - q / S.desc.dur, 'Descanso'); }
+  } else if(S.run && S.run.i < RUN.length && S.run.pausa == null){
+    const q = restaRun();
+    if(q <= 0){ avanza(0); pita(); pinta(); return; }
+    if(S.full === 'run' && c && c.textContent !== reloj(q)){ c.textContent = reloj(q); $('cintaD').innerHTML = cinta((S.run.i + 1 - q / RUN[S.run.i].s) / RUN.length, 'Carrera', 'run'); }
+  }
+}, 250);
+
+/* ================= Eventos ================= */
+document.addEventListener('click', ev => {
+  if(ev.target === $('velo')){ if(!U.espera){ A.cierra(); pinta(); } return; }
+  const el = ev.target.closest('[data-a]'); if(!el || el.disabled) return;
+  if(U.espera && el.dataset.a !== 'conecta') return; // comprobando la clave
+  A[el.dataset.a](el.dataset.v || '', el); pinta();
+  const mal = el.classList.contains('btn') && document.querySelector('[aria-invalid=true]'); if(mal) mal.focus();
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if(t.dataset.f) U.f[t.dataset.f] = t.value;
+  if(t.dataset.n){ U[t.dataset.n] = t.value; const x = $('txHecha'); if(x) x.textContent = textoHecha(EX[S.exi], leeNum(U.kg), leeNum(U.reps)); }
+});
+document.addEventListener('keydown', ev => {
+  if(ev.key === 'Escape' && U.hoja && !U.espera){ A.cierra(); pinta(); }
+  if((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('rect[data-a]')){ ev.preventDefault(); A.punto(ev.target.dataset.v); pinta(); }
+});
+
+/* ================= Arranque ================= */
+if(S.full === 'run' && !S.run || S.full === 'runlog' && !S.run) S.full = null;
+prepara(); pinta();
+setTimeout(() => { U.carga = false; pinta(); }, 700);
+</script>
+</body>
+</html>
