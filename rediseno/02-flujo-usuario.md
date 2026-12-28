@@ -50,15 +50,22 @@ Hoy o Rutinas → Running → Datos de la carrera
 | Lo que ha dado | Qué ve | Color |
 |---|---|---|
 | Nada | «¿Cómo estás hoy?» | Ninguno |
-| Solo sensación | «Solo sensación, sin semáforo», cómo se nota y un consejo si no está bien | Gris, icono de persona |
-| Algún dato medido, todo en rango | «Verde: entrena normal · 2 de 5 datos» | Verde |
-| 1-2 fuera de rango, o medido + «Regular» | «Amarillo: no subas cargas» y el motivo | Amarillo |
-| 3 o más fuera, o medido + «Mal» | «Rojo: mejor descansa» y el motivo | Rojo |
-| Medido sin sensación | La luz que toque y «Sensación: sin anotar» | El que toque |
+| Solo «Bien» | «Solo sensación, sin semáforo» | Gris, icono de persona |
+| Solo «Regular» | «Amarillo por sensación · 0 de 5 datos» | Amarillo |
+| Solo «Mal» | «Rojo por sensación · 0 de 5 datos» | Rojo |
+| Algo medido, sin el mínimo | «Faltan datos», cuáles y cuántos hay | Gris, triángulo |
+| El mínimo, todo en rango | «Verde: entrena normal» y «3 de 5 datos» | Verde |
+| El mínimo, con 1-2 fuera | «Amarillo: no subas cargas» y el motivo | Amarillo |
+| 3 o más fuera | «Rojo: mejor descansa» y el motivo | Rojo |
 
-- Medidos son cinco: sueño, pulso, VFC, temperatura y TSB.
-- Siempre se dice cuántos hay. Un verde con un dato no vale lo mismo que con cinco.
-- **Consecuencia que debes conocer:** hoy «Mala» sola da rojo. Con tu regla, sola ya no da luz: da el consejo «Valora descansar».
+- Medidos son cinco: sueño, pulso, VFC, temperatura y TSB. Siempre se dice cuántos hay.
+- **Mínimo: VFC, pulso en reposo y temperatura, los tres.** Son las señales del cuerpo esa mañana. El TSB sale del entrenamiento y el sueño es solo una parte: suman, pero no sustituyen.
+- **El verde solo sale con el mínimo.** «Bien» más el TSB dice «Faltan datos».
+- **«Mal» y «Regular» mandan sobre lo que falte.** Con datos, el título sigue diciendo «por sensación» y cuántos hay, salvo que lo medido ya dé esa luz.
+- **Tres fuera es rojo aunque falte el mínimo.** Lo que queda por medir no puede mejorarlo.
+- Con 1-2 fuera y sin el mínimo: «Faltan datos», más «valora no subir cargas».
+- Sin sensación, sale la luz que toque y «Sensación: sin anotar».
+- **Consecuencia que debes conocer:** la VFC y la temperatura no llegan por intervals.icu (`index.html:2231`). Hay que escribirlas a mano. El día que no lo hagas, no habrá verde.
 
 ### Paso 3 · Ordenar los ejercicios
 
@@ -73,7 +80,7 @@ Tres botones con palabra en cada ejercicio de Rutinas: **Subir · Bajar · Hacer
 | Traer el último al siguiente turno | Hasta 5 toques | 1: «Hacer ahora» |
 | Ordenar dentro de la sesión | No se puede | Lista de ejercicios, con flechas |
 
-Dos toques seguidos en la misma flecha, en menos de 1,2 segundos, mueven **el mismo** ejercicio aunque ya no esté bajo el dedo. El movido se rodea en azul. «Hacer ahora» lo pone delante del primer pendiente; no toca lo ya hecho.
+Dos toques seguidos **en el mismo sitio de la pantalla**, en menos de 1,2 segundos, mueven el mismo ejercicio aunque ya no esté bajo el dedo. Mismo sitio es a 24 px o menos y sin desplazar la lista. Si el segundo toque cae en otro ejercicio, se mueve ese, por rápido que sea. En Rutinas, el movido se rodea en azul. «Hacer ahora» lo pone delante del primer pendiente; no toca lo ya hecho.
 
 ### Paso 4 · La serie
 
@@ -113,11 +120,15 @@ Si la última es de repeticiones fijas o por segundos, va directo al resumen. Si
 - Si la alternativa no trae kcal, pone «sin dato» y arriba «Faltan las kcal de 1 alimento». No copia las del original.
 - Fuera del plan: motivo opcional. Sin tocar, «Motivo sin anotar».
 - «Resumen para Itamae» enseña el texto antes de copiarlo.
+- **Decidido:** se guarda en el móvil con cada toque y se subirá a sensei-data agrupado, solo desde el cambio. El texto para Itamae queda como respaldo.
 
 ### Paso 8 · Correr
 
+- **Solo se corre en verde.** Entonces, «Empezar carrera» es el botón principal.
+- En rojo, en amarillo, en gris o sin check-in: aviso con el motivo y «Correr igualmente», secundario. No se bloquea: decide él.
+- En rojo se propone movilidad y descanso; en amarillo, un paseo de 30 minutos en llano. Si faltan datos, hay un enlace para completarlos.
 - Pantalla oscura, encendida, con voz y metrónomo a un toque.
-- Al acabar se guarda lo medido: rondas, km y minutos. Lo demás nace vacío.
+- Al acabar se guarda lo medido: rondas enteras, caminata entre rondas, km y minutos. Lo demás nace vacío.
 - El calzado no se rellena solo: hay un botón «Usar las últimas».
 - Una carrera guardada se puede editar. Un día pasado se puede apuntar.
 
@@ -129,10 +140,26 @@ La semana enseña lo hecho y los huecos. Tocar un hueco abre Rutinas en ese día
 
 | Fase | Se mide en | Se pasa cuando |
 |---|---|---|
-| 1. Minutos de trote | Rondas de 10 minutos en una carrera | Completa 10'/1' × 8 (80 minutos) |
+| 1. Minutos de trote | Rondas de 10 minutos en una carrera | Completa **una carrera limpia** de 10'/1' × 8 (80 minutos) |
 | 2. Distancia continua | Kilómetros sin parar | Llega a 10 km |
 
-Progreso › Running enseña la fase, dónde está y qué falta. He tomado «completar» como **una** carrera con las ocho rondas; ver la pregunta en `RESUMEN.md`.
+**Carrera limpia.** Tiene que cumplir todo:
+
+| Criterio | Cumple si |
+|---|---|
+| Rondas | 8 enteras, de 10 minutos |
+| Caminata entre rondas | 1 minuto |
+| Pulso | FC media de 138 o menos, medida con banda |
+| Esfuerzo | RPE de 3 o menos sobre 5 en la última ronda |
+| Molestias ese día | «Ninguna» |
+| Molestias al día siguiente | No |
+| Cinta | En cinta y sin paradas |
+
+- **Uno no se cumple:** «Carrera no limpia». Sigue en la fase 1.
+- **Ninguno falla, pero falta algún dato:** «Faltan datos». No se da por buena. El pulso sin banda cuenta como dato que falta.
+- **El día de la carrera nunca se puede cerrar la fase:** las molestias del día siguiente se saben mañana.
+
+Progreso › Running enseña la fase, dónde está y cada criterio con «Cumple», «No cumple» o «Falta el dato».
 
 ## 4. Coste en toques
 

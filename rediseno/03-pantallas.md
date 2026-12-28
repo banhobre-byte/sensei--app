@@ -32,7 +32,8 @@ Rehabilitación · Objetivos de la fase · Tu semana
 - **Semana:** ‹ › cambia de semana. Tocar un día lo abre en Rutinas.
 - **Rehabilitación:** ejercicios, series hechas y nota. Va dentro de la sesión.
 - **Objetivos de la fase:** fase, fecha de fin y dos cintas.
-- **Día de running:** la tarjeta pasa a ser el plan de carrera.
+- **Estado:** verde, amarillo, rojo o gris. El gris dice «Solo sensación, sin semáforo» o «Faltan datos», y cuáles.
+- **Día de running:** la tarjeta pasa a ser el plan de carrera. Fuera del verde, el botón es secundario y lleva aviso.
 - **Vacío:** «Aún no tienes plan».
 
 ## 2. Rutinas · ¿qué hay y en qué orden?
@@ -50,6 +51,7 @@ Rehabilitación · Objetivos de la fase · Tu semana
 - **Objetivo y resultado separados.** El objetivo es texto gris. La casilla está vacía hasta que él escribe.
 - **«Marcar» sin repeticiones no guarda:** «Escribe las repeticiones que hiciste.» Para registrar en un toque está Sesión, donde el botón dice lo que guarda.
 - **Kilos:** salen con el valor del plan porque el motor lee de ahí el peso objetivo. No cuentan hasta marcar.
+- **En rojo:** como en Hoy, «Entrenar igualmente», secundario.
 - **Hoy:** marcar arranca el descanso y luego vuelve a la lista.
 - **Día pasado:** «Sin registro. Apunta aquí lo que hiciste.» No arranca descanso.
 - **Semana próxima:** «Esta semana aún no tiene plan».
@@ -103,11 +105,20 @@ Los últimos 5 segundos, en rojo. El crono va por hora real: sigue aunque se cie
 
 ## 4. Running
 
-**Plan** (Hoy o Rutinas): 10'/1' × 4, fases, «Empezar carrera», «Cambiar el plan de este día», voz y metrónomo. En Rutinas, también la carga aguda y crónica.
+**Plan** (Hoy o Rutinas): 10'/1' × 4, fases, botón de empezar, «Cambiar el plan de este día», voz y metrónomo. En Rutinas, también la carga aguda y crónica.
+
+| Estado | Aviso | Botón |
+|---|---|---|
+| Verde | Ninguno | «Empezar carrera», principal |
+| Amarillo | El motivo y «paseo de 30 minutos en llano» | «Correr igualmente», secundario |
+| Rojo | El motivo y «movilidad y descanso» | «Correr igualmente», secundario |
+| Gris o sin check-in | «Faltan datos» o «Solo sensación, sin semáforo», y «Solo se corre en verde» | «Correr igualmente», secundario, y un enlace para completar los datos |
+
+Todos se ven desde Ajustes › Estados del prototipo.
 
 **Corriendo** (C de noche): ronda, fase, velocidad (44 px), crono (96 px), cinta, fase siguiente, −15/+15, Pausar, Saltar y Terminar. Voz y metrónomo en el icono de sonido. El metrónomo solo suena al trotar.
 
-**Datos:** rondas, minutos por ronda, km, minutos, RPE de 0 a 5, FC media, FC máxima, cadencia, terreno, calzado, molestias (con «Ninguna»), tipo y notas. Todo opcional. El mismo formulario sirve para editar o apuntar un día pasado.
+**Datos:** rondas, minutos por ronda, caminata, km, minutos, RPE de toda la carrera y de la última ronda, FC media, banda, FC máxima, cadencia, terreno, paradas, calzado, molestias (con «Ninguna»), tipo y notas. Desde el día siguiente, también las molestias de ese día. Todo opcional. El mismo formulario sirve para editar o apuntar un día pasado.
 
 **Carga:** últimos 7 días entre últimos 28, con los límites de la app (0,8 · 1,3 · 1,5). Con menos de tres carreras con RPE, «Sin dato».
 
@@ -128,7 +139,8 @@ Pantalla principal, de uso diario. En este orden:
 ## 6. Progreso · ¿voy a mejor?
 
 - **Resumen, Fuerza, Running y Cuerpo.**
-- **Running abre con la fase:** «Fase 1: minutos de trote · 4 de 8 rondas · Te faltan 4 rondas (40 minutos)». Debajo, la fase 2.
+- **Running abre con la fase:** «Fase 1: minutos de trote · 4 de 8 rondas · Te faltan 4 rondas (40 minutos)». Debajo, los siete criterios de la carrera limpia, uno a uno, y un botón para completar datos. Al final, la fase 2.
+- **Con 8 rondas:** «Carrera no limpia» o «Faltan datos», y sigue en la fase 1. Solo si es limpia pasa a la fase 2.
 - **Cuerpo:** peso e historial de check-ins, con días sin luz y días sin anotar.
 - **Se conserva de la app actual aunque el prototipo no lo muestre:** selector de periodo, series por semana, reparto del RIR, calendario del semáforo, gráficos de VFC y sueño, y tarjetas de todas las fases.
 
@@ -139,4 +151,5 @@ Pantalla principal, de uso diario. En este orden:
 - **Tus datos:** historial de check-ins, guardar copia y recuperar copia.
 - **Aparcado:** «Borrar todo» queda fuera por decisión de Fernando.
 - **Falta y hay que conservar:** «Subir todo mi historial» y la foto de los avatares.
-- **«Estados del prototipo»** es solo para esta revisión.
+- **Copias:** «Recuperar una copia» sustituye lo que hay. Hoy la app no lo hace; ver `07`, punto 6.1.
+- **«Estados del prototipo»** es solo para esta revisión. Cuatro grupos: general, semáforo, running y fase 1.

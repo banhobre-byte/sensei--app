@@ -11,17 +11,23 @@ Fuerza y running, camino de los 10 km. Usará Nutrición a diario.
 | Momento | Qué puede pasar | Cómo queda |
 |---|---|---|
 | Máquina ocupada | Quiere adelantar otro ejercicio, con las manos sudadas | «Hacer ahora», un toque |
-| Mueve tres puestos seguidos | El segundo toque movía otro ejercicio | Mueve siempre el mismo |
+| Mueve tres puestos seguidos | El segundo toque movía otro ejercicio | En el mismo sitio, mueve siempre el mismo |
+| Sube uno y enseguida otro | Podía moverse otra vez el primero | Se mueve el que toca |
 | Toca dos veces «Hecha» | Se saltaba el descanso | «Empezar ya» está en otro sitio; 700 ms sin toques |
 | Olvida el esfuerzo | La app ponía el del plan | Queda vacío |
 | Marca «Bien» y nada más | Salía verde | «Solo sensación, sin semáforo» |
+| Marca «Bien» y anota el TSB | Salía verde | «Faltan datos», y cuáles |
+| Marca «Mal» y nada más | Salía rojo, sin decir por qué | «Rojo por sensación · 0 de 5 datos» |
+| Le toca correr y está en rojo | «Empezar carrera», sin aviso | Aviso y «Correr igualmente», secundario |
+| Hace 8 rondas con el pulso alto | Pasaba a la fase 2 | «Carrera no limpia», y qué criterio falla |
 | Cambia pavo por merluza | Contaba las kcal del pavo | 270 → 230 kcal |
 | Cambia por algo sin kcal | — | «Sin dato», y el total avisa |
 
 **Lo que aún puede frustrarle**
 - Marcar series en Rutinas pide escribir las repeticiones. Es más lento que en Sesión, a propósito.
-- Un «Mal» sin datos ya no da rojo. Puede esperar que la app sea más tajante.
-- La mayoría de equivalentes saldrán «sin dato» hasta que Itamae añada sus kcal.
+- La VFC y la temperatura se escriben a mano. Si no las pone, no hay verde, y sin verde se le desaconseja correr.
+- Una carrera limpia pide siete criterios. Uno se responde al día siguiente, y puede olvidarse.
+- La mayoría de equivalentes saldrán «sin dato» hasta que Itamae añada sus kcal en el campo nuevo.
 - Ajustes sigue siendo una pantalla larga.
 
 **Dejaría la app si:** guardara algo que no ha hecho, o perdiera su historial.
@@ -47,14 +53,15 @@ Fuerza y running, camino de los 10 km. Usará Nutrición a diario.
 ## 5. Dani, 42 años · prepara su primer 10 km
 
 - **Se confunde:** «Tu progreso» abre con fuerza; la fase de los 10 km está en la pestaña Running.
-- **Le encanta:** la pantalla oscura y «Te faltan 4 rondas».
-- **Le frustra:** anotar a mano el pulso que ya tiene su reloj.
+- **Le encanta:** la pantalla oscura, «Te faltan 4 rondas» y ver qué criterios cumple.
+- **Le frustra:** anotar a mano el pulso que ya tiene su reloj, y no poder cerrar la fase corriendo en la calle.
 
 ## Qué sigue abierto
 
 | Problema | Quién | Gravedad |
 |---|---|---|
-| Kcal de los equivalentes sin dato | Fernando | Alta: usará Nutrición a diario |
+| Kcal de los equivalentes sin dato | Fernando | Alta: usará Nutrición a diario. Decidido el campo; faltan las cifras |
+| Verde solo si escribe VFC y temperatura | Fernando | Media: depende de que lo haga cada mañana |
 | Añadir series o ejercicios propios | Iván | Media. No está pedido |
 | No se explica cómo se hace un ejercicio | Rosa | Baja para Fernando |
 | Dudas y «más» sin palabra visible | Rosa | Baja |
@@ -65,12 +72,12 @@ Es criterio, no hay datos de uso que lo respalden.
 
 1. **Registrar solo lo hecho.** Nada marcado de antemano, corregir en un toque y vacíos a la vista. *En el prototipo.*
 2. **Menos fricción con manos sudadas.** Orden en un toque, protección contra el doble toque y esfuerzo durante el descanso. *En el prototipo.*
-3. **Saber qué falta para los 10 km.** Fase actual y distancia hasta la siguiente. *En el prototipo.*
+3. **Saber qué falta para los 10 km.** Fase actual, distancia hasta la siguiente y criterios de carrera limpia. *En el prototipo.*
 
 ## Cómo comprobarlo de verdad
 
 Una sesión de Fernando en el gimnasio con el prototipo. Mirar cinco cosas:
-- Si reordena sin fijarse.
+- Si reordena sin fijarse, y si se mueve siempre el ejercicio que quería.
 - Si algún doble toque se cuela.
 - Cuántas series quedan sin esfuerzo.
 - Si distingue de un vistazo el botón de la opción marcada.

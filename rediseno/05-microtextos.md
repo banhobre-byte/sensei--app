@@ -5,7 +5,7 @@
 - Se habla de tú. Verbos concretos: «Guardar», «Seguir», «Quitar».
 - Un error dice qué hacer.
 - Sin emojis en botones ni títulos.
-- **Si falta un dato, se dice.** «Sin anotar» si depende de Fernando. «Sin dato» si no ha llegado o no se puede calcular.
+- **Si falta un dato, se dice.** «Sin anotar» si depende de Fernando. «Sin dato» si no ha llegado o no se puede calcular. «Faltan datos» si hay algo, pero no basta para concluir.
 - **Objetivo** es lo que pide el plan. **Hecha** es lo que él ha marcado. No se mezclan.
 
 «Antes» copia el texto de `index.html`. «—» significa que ahora no existe. `{}` marca un dato variable.
@@ -15,16 +15,18 @@
 | Antes | Después |
 |---|---|
 | Check-in matutino | ¿Cómo estás hoy? |
-| Toca para registrar cómo estás hoy. | La luz sale con datos medidos. |
+| Toca para registrar cómo estás hoy. | El verde pide VFC, pulso y temperatura. |
 | 🟢 Luz verde… *(con solo «Buena»)* | Solo sensación, sin semáforo |
-| — | Añade un dato medido para tener luz. |
-| — | Te notas regular. Valora no subir cargas. |
-| — | Te notas mal. Valora descansar. |
+| — | Añade VFC, pulso y temperatura para tener luz. |
+| 🟢 Luz verde… *(con «Buena» y TSB)* | Faltan datos |
+| — | Faltan {VFC, pulso en reposo y temperatura} · {1} de 5 datos. |
+| — | {Sueño corto}: valora no subir cargas. |
+| 🟡 Luz amarilla… *(con solo «Regular»)* | Amarillo por sensación · {0} de 5 datos |
+| 🔴 Luz roja… *(con solo «Mala»)* | Rojo por sensación · {0} de 5 datos |
 | 🟢 Luz verde — fuerza normal; el running puede salir | Verde: entrena normal |
 | 🟡 Luz amarilla — fuerza sin subir cargas (RIR 2)… | Amarillo: no subas cargas |
 | 🔴 Luz roja — descanso, movilidad y rehabilitación | Rojo: mejor descansa |
-| …sin running, paseo de 30' en llano | Hoy, paseo de 30 minutos en llano. |
-| Todos los parámetros en rango, sensación buena. | Lo medido, en rango · {3} de 5 datos |
+| Todos los parámetros en rango, sensación buena. | Lo medido, en rango · {5} de 5 datos |
 
 ## Sesión y descanso
 
@@ -75,25 +77,39 @@
 
 | Antes | Después |
 |---|---|
-| ▶ Empezar carrera | Empezar carrera |
+| ▶ Empezar carrera *(en verde)* | Empezar carrera |
+| ▶ Empezar carrera *(sin verde)* | Correr igualmente |
+| …sin running, paseo de 30' en llano | Hoy no se corre: paseo de 30 minutos en llano. |
+| 🔴 …descanso, movilidad y rehabilitación | Hoy no se corre: movilidad y descanso. |
+| — | Hoy no has anotado cómo estás. Solo se corre en verde. |
+| — | Completar mis datos de hoy |
 | ✏️ Editar plan de hoy | Cambiar el plan de este día |
 | ↺ Restaurar plan original de Sempai | Volver al plan de Sempai |
 | ⏭ Saltar fase | Saltar esta fase |
 | ¿Dejar la carrera aquí? | ¿Terminar la carrera? |
 | Solo lo que sepas — puedes dejar campos vacíos… | Completa lo que sepas. Lo demás, vacío. |
-| RPE (1-5) | Esfuerzo (RPE de 0 a 5) |
+| RPE (1-5) | Esfuerzo de toda la carrera (RPE de 0 a 5) |
+| — | Esfuerzo en la última ronda (RPE de 0 a 5) |
+| — | ¿Mediste el pulso con banda? / ¿Hubo paradas? |
+| — | ¿Molestias al día siguiente? |
+| — | Molestias al día siguiente: apúntalo mañana. |
 | *(calzado relleno)* | Usar las últimas: {Zapatillas A} |
 | 📈 ACWR (carga aguda:crónica) | Carga aguda y crónica |
 | zona óptima / elevada — vigilar | Zona óptima / Elevada: vigila |
 | *(no se muestra)* | Sin dato. Hacen falta tres carreras con RPE. |
-| — | Te faltan {4} rondas ({40} minutos de trote) para pasar. |
+| — | Te faltan {4} rondas ({40} minutos de trote). |
+| — | Se pasa con una carrera limpia de 10'/1' × 8. |
+| Limpia / No limpia / Faltan datos | Cumple / No cumple / Falta el dato *(cada criterio)* |
+| — | Carrera no limpia. Hiciste las rondas, pero sigues en la fase 1. |
+| — | Faltan datos. Aún no se da por buena. |
+| — | Fase 1 completa. 10'/1' × 8, carrera limpia del {6/1}. |
 
 ## Nutrición
 
 | Antes | Después |
 |---|---|
 | ✓ tal cual / ↔ sustitución / — omitido | Comido / Cambio / No comí |
-| Nutrición del día guardada. | Se guarda solo, con cada toque. |
+| Nutrición del día guardada. | Se guarda aquí con cada toque. Se subirá agrupado. |
 | — | No hay nada elegido hasta que toques. |
 | ~{270} kcal *(aunque lo cambies)* | {270} → {230} kcal |
 | — | Faltan las kcal de {1} alimento. |

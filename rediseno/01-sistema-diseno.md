@@ -88,6 +88,12 @@ Siempre color + icono + palabra. Nunca solo color.
 | Aviso | #704e00 | #fff0c2 | Triángulo | 6,7 |
 | Mal | #b3201f | #fde7e5 | Círculo con raya | 5,6 |
 | Sin semáforo | #3d434b | Tarjeta | Persona | 10,0 |
+| Faltan datos | #3d434b | Tarjeta, o #e7eaee en un aviso | Triángulo | 10,0 en tarjeta |
+
+- **Dos grises, dos iconos.** Persona: solo hay sensación. Triángulo: hay algo medido, pero no el mínimo.
+- **El triángulo gris no es un aviso amarillo.** Cambian el color y la palabra.
+- **Por sensación:** mismo rojo o amarillo, con la palabra dentro: «Rojo por sensación · 0 de 5 datos».
+- **Criterios de la carrera limpia:** ✓ verde «Cumple», círculo rojo «No cumple», triángulo gris «Falta el dato».
 
 ## 4. Botón, opción marcada y título: los tres negros
 
@@ -104,6 +110,7 @@ En la C, los tres comparten color. Se separan por **forma**, así que también s
 - **Regla corta:** relleno negro = pulsa. Borde grueso con ✓ = elegido. Sin caja = se lee.
 - **Por qué la opción no va rellena:** «RIR 2» marcado y «Hecha» salen cerca. Con los dos en negro parecerían dos botones.
 - **Contraste:** letra del botón 18,1; texto de la opción marcada 18,1; su borde sobre blanco 18,1.
+- **Cuándo no hay botón principal:** entrenar en rojo y correr fuera del verde. El botón pasa a secundario, dice «igualmente» y lleva el motivo encima.
 - **Excepción:** en las pestañas de Progreso no cabe el ✓. Quedan el borde grueso y la negrita. El interruptor encendido sí va en negro, pero su forma no se confunde con un botón.
 
 ## 5. Tipografía
@@ -156,7 +163,8 @@ Los controles usan además 15, 17, 18, 19 y 21 px. 12 px es el mínimo y nunca l
 | Error | Borde rojo y frase que dice cómo arreglarlo |
 | Objetivo sin hacer | Texto gris «obj. 12» dentro de la casilla |
 | Serie hecha | Verde, ✓ y la palabra «Hecha» |
-| Sin dato | «Sin anotar» o «Sin dato». Nunca un cero ni un valor supuesto |
+| Sin dato | «Sin anotar», «Sin dato» o «Faltan datos». Nunca un cero ni un valor supuesto |
+| Orden repetido | Otro toque a 24 px o menos, antes de 1,2 s, mueve el mismo ejercicio. No se ve |
 | Bloqueo antidoble toque | 700 ms sin aceptar toques al cambiar de pantalla. No se ve |
 | Cargando / vacío / sin conexión | Bloques con brillo / avatar + frase + botón / franja gris |
 

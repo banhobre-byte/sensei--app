@@ -213,7 +213,9 @@ No propongo de entrada tener las dos, clara y oscura: duplica la revisión de ca
 | Pantalla | Dónde | Qué mirar |
 |---|---|---|
 | Descanso | `prototipo.html` › Empezar sesión › Hecha | Opción marcada frente a botón |
-| Running | `prototipo.html` › Ajustes › «Hoy toca running» | C de noche |
+| Running | `prototipo.html` › Ajustes › Estados del prototipo › «Hoy toca running» › «En verde» › Empezar carrera | C de noche |
+| Semáforo | `prototipo.html` › Ajustes › Estados del prototipo › «Semáforo en Hoy» | Verde, amarillo, rojo y los dos grises: «Solo sensación, sin semáforo» y «Faltan datos» |
+| Carrera limpia | `prototipo.html` › Ajustes › Estados del prototipo › «Fase 1 de 10 km» | Cumple, no cumple y falta el dato, con icono y palabra |
 | Progreso | `prototipo.html` › Progreso | Barra elegida rellena, el resto con borde |
 | Nutrición | `prototipo.html` › Nutrición | Oliva solo en cinta y gráfico |
 
@@ -222,4 +224,5 @@ No propongo de entrada tener las dos, clara y oscura: duplica la revisión de ca
 - **No he visto ni el comparador ni el prototipo funcionando.** No tenía permiso para ejecutar código; están revisados leyéndolos.
 - Los contrastes están calculados a mano. La pestaña «Colores» los recalcula en tu móvil.
 - No he probado ninguna paleta en un gimnasio, corriendo ni con personas daltónicas.
+- En el comparador, «¿Cómo estás hoy?» supone los 5 datos medidos y en rango, solo para ver los tres colores. Las reglas completas del semáforo son las del prototipo.
 - En el comparador, la Sesión conserva el diseño de la primera entrega, con el esfuerzo en la misma pantalla. Sirve para comparar colores. El flujo bueno es el del prototipo.

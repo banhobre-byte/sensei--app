@@ -161,14 +161,15 @@ const nota = (c, i, t) => `<p class="nota n-${c}">${ic(i, 20)}<span>${t}</span><
 /* Datos de ejemplo: cargas del prototipo; las marcas anteriores son inventadas */
 const EX = [['Remo unilateral con apoyo', '100 kg', '12 · 12 · 11 · 10'], ['Dominadas neutras', 'PC', '10 · 9 · 9 · 8'], ['Jalón agarre ancho', '115 kg', '12 · 11 · 10 · 10'], ['Pullover en polea', '30 kg', '15 · 14 · 13'], ['Curl martillo', '12,5 kg', '12 · 11 · 10']];
 const SEM = [['L', 4, 1], ['M', 5, 0], ['X', 6, 1], ['J', 7, 1], ['V', 8, 0], ['S', 9, 0], ['D', 10, 0]];
-const LUZ = {bien:['bien', 'ok', 'Verde: entrena normal'], regular:['aviso', 'alerta', 'Amarillo: no subas cargas'], mal:['mal', 'para', 'Rojo: mejor descansa']};
+// Solo para ver los colores: supone los 5 datos medidos y en rango. Las reglas completas están en ../prototipo.html
+const LUZ = {bien:['bien', 'ok', 'Verde: entrena normal · 5 de 5 datos'], regular:['aviso', 'alerta', 'Amarillo por sensación · 5 de 5 datos'], mal:['mal', 'para', 'Rojo por sensación · 5 de 5 datos']};
 const S = {pal:'cinturon', ver:'hoy', sens:null, kg:100, reps:12, rir:null, hechas:[]};
 try{ const p = location.hash.slice(1) || localStorage.getItem('comparador_sensei_paleta'); if(Object.keys(PAL).includes(p)) S.pal = p; }catch(e){}
 
 function hoy(){
   $('v-hoy').innerHTML = `<header class="fila entre"><div class="crece"><p class="sm">Viernes, 8 de enero</p><h1 class="t1">Hoy toca Tracción</h1></div>${avatar('sensei')}</header>
   <div class="sem">${SEM.map((d, i) => `<div class="dia${i === 4 ? ' hoy' : ''}">${d[0]}<b>${d[1]}</b><span class="${d[2] ? 'bien' : ''}">${d[2] ? ic('ok', 14) : i === 1 ? '–' : '·'}</span></div>`).join('')}</div>
-  <section class="card col"><div><h2 class="t3">¿Cómo estás hoy?</h2><p class="sm">Toca los tres: verás éxito, aviso y error.</p></div>
+  <section class="card col"><div><h2 class="t3">¿Cómo estás hoy?</h2><p class="sm">Ejemplo con los 5 datos medidos. Toca los tres.</p></div>
     <div class="seg">${['bien', 'regular', 'mal'].map(x => op('sens', x, x[0].toUpperCase() + x.slice(1), S.sens === x)).join('')}</div>${S.sens ? nota(...LUZ[S.sens]) : ''}</section>
   <section class="card foco col"><div class="fila entre"><h2 class="t2 acc">Tracción</h2><span class="sm">5 ejercicios · 18 series</span></div>
     <button type="button" class="btn" data-a="ver" data-v="sesion">Empezar sesión</button>

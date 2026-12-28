@@ -308,13 +308,13 @@ const SER = {
   kcal:{u:'kcal al día', tipo:'barras', ref:KCAL, p:[['14/12',2410],['21/12',2690],['28/12',2480]]}
 };
 const OBJ = [{t:'Dominadas (total de 4 series)', a:32, m:36, u:''}, {t:'Remo unilateral', a:100, m:105, u:' kg'}];
-// Historial de check-ins: también enseña un día sin luz y un día sin anotar
-const CIH = [['Jueves 7','verde','4 de 5 datos · Te notabas bien'], ['Miércoles 6','amarillo','Sueño corto · 5 de 5 datos'], ['Martes 5','sin','Te notabas bien'], ['Lunes 4',null,''], ['Domingo 3','verde','5 de 5 datos · Sin sensación anotada'], ['Sábado 2','rojo','Te notabas mal · 3 de 5 datos']];
+// Historial de check-ins: [día, clave de LUZ, detalle, título si no es el normal]. Enseña también días sin luz y sin anotar
+const CIH = [['Jueves 7','verde','4 de 5 datos · Te notabas bien'], ['Miércoles 6','amarillo','Sueño corto · 5 de 5 datos'], ['Martes 5','sin','Te notabas bien'], ['Lunes 4',null,''], ['Domingo 3','verde','5 de 5 datos · Sin sensación anotada'], ['Sábado 2','rojo','Te notabas mal','Rojo por sensación · 3 de 5 datos'], ['Viernes 1','faltan','Faltaban VFC y temperatura · 2 de 5 datos']];
 
 /* ================= Estado ================= */
-const CLAVE = 'prototipo_sensei_rediseno_v2'; // aparte de las claves «sensei_» de la app real
+const CLAVE = 'prototipo_sensei_rediseno_v3'; // aparte de las claves «sensei_» de la app real
 const sinRir = e => !!e.fijo || e.tipo === 'seg'; // repeticiones fijas y segundos: nunca se pregunta el esfuerzo
-const BASE = () => ({v:2, plan:true, hist:false, conectado:false, hoy:4, sem:0, dia:4, tab:'hoy', full:null, off:false, err:false, fase2:false,
+const BASE = () => ({v:3, plan:true, hist:false, conectado:false, hoy:4, sem:0, dia:4, tab:'hoy', full:null, off:false, err:false, fase2:false,
   ci:null, log:{}, salt:{}, orden:{}, ses:'nada', ex:null, desc:null, cro:null, ult:null, run:null, runs:{}, rk:null, planes:{}, calz:'',
   nut:{hoy:{}, ayer:{}}, ext:{hoy:[], ayer:[]}, prot:{hoy:null, ayer:null}, pmin:{hoy:'', ayer:''}, nd:'hoy', viernes:null, icu:false, dudas:'',
   cfg:{sonido:true, vibra:true, avisos:false, pantalla:true, voz:true, metro:false, ppm:170}, pregunto:false});
@@ -326,14 +326,14 @@ function CONDATOS(){
     RUT[r].ex.forEach(e => { s.log[k][e.id] = e.prev.map((n, i) => ({kg:e.kg, reps:n, extra:0, rir:sinRir(e) || i === 1 ? null : e.rir})); });
   });
   s.runs = {
-    '-1:2':{rondas:4, bloque:10, km:5.8, min:51, rpe:2, fc:138, fcmax:149, cad:164, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Volumen', mol:['Ninguna']},
+    '-1:2':{rondas:4, bloque:10, cam:1, km:5.8, min:51, rpe:2, rpeUlt:2, banda:'si', par:'no', molSig:'no', fc:138, fcmax:149, cad:164, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Volumen', mol:['Ninguna']},
     '-1:5':{rondas:4, bloque:10, km:5.8, min:51, rpe:3, fc:141, fcmax:null, cad:null, terr:'Parque', calz:null, notas:null, tipo:null, mol:[]},
-    '0:2':{rondas:4, bloque:10, km:5.8, min:51, rpe:2, fc:136, fcmax:148, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:'Última ronda cómoda.', tipo:'Volumen', mol:['Ninguna']}
+    '0:2':{rondas:4, bloque:10, cam:1, km:5.8, min:51, rpe:2, rpeUlt:2, banda:'si', par:'no', molSig:null, fc:136, fcmax:148, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:'Última ronda cómoda.', tipo:'Volumen', mol:['Ninguna']}
   };
   return s;
 }
 let S = CONDATOS();
-try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && g.v === 2) S = Object.assign(BASE(), g); }catch(e){}
+try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && g.v === 3) S = Object.assign(BASE(), g); }catch(e){}
 const guarda = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} };
 // Estado de pantalla, no se guarda
 const U = {hoja:null, arg:'', f:{}, e:{}, carga:true, espera:false, kg:'', reps:'', manual:false, pt:{}, pg:'resumen', msg:null, br:{}, er:null, ab:{}, mov:null, cerrojo:0, wl:null, wlp:false, mn:0, cp:false};
@@ -419,24 +419,48 @@ function despierta(){
 let tToast;
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('ver'), 2600); }
 
-/* ================= Semáforo: solo con datos medidos ================= */
+/* ================= Semáforo ================= */
 // Umbrales de EJEMPLO. La app conserva los suyos (SEMAFORO en index.html).
 const UMB = {vfc:60, fc:60, temp:35, dt:.5, sueno:7, tsb:-10};
 const MEDIDOS = ['sueno','fc','vfc','temp','tsb'];
+// Mínimo para una luz medida: los tres. Sueño y TSB suman, pero no los sustituyen.
+const MINIMO = [['vfc','VFC'], ['fc','pulso en reposo'], ['temp','temperatura']];
 const NOTAS_SENS = {bien:'Te notas bien.', regular:'Te notas regular.', mal:'Te notas mal.'};
+const enumera = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+/* Reglas, en orden:
+   1. Tres o más datos fuera: rojo. Lo que falte por medir no puede mejorarlo.
+   2. «Mal»: rojo por sensación, con los datos que haya.
+   3. Con el mínimo y uno o dos fuera: amarillo.
+   4. «Regular»: amarillo por sensación.
+   5. Con el mínimo y todo en rango: verde. Es la única forma de llegar al verde.
+   6. Sin el mínimo: gris. «Faltan datos» si hay alguno medido; «Solo sensación» si no hay ninguno. */
 function semaforo(d){
-  const n = MEDIDOS.filter(k => d[k] != null).length;
-  if(!n) return Object.assign({}, d, {c:'sin', n, por:NOTAS_SENS[d.sens] + ({bien:'', regular:' Valora no subir cargas.', mal:' Valora descansar.'}[d.sens])});
-  const m = [];
+  const n = MEDIDOS.filter(k => d[k] != null).length, falta = MINIMO.filter(x => d[x[0]] == null).map(x => x[1]), cuenta = `${n} de 5 datos`, m = [];
   if(d.vfc != null && d.vfc < UMB.vfc) m.push('VFC baja');
   if(d.fc != null && d.fc >= UMB.fc) m.push('Pulso alto');
   if(d.temp != null && Math.abs(d.temp - UMB.temp) > UMB.dt + 1e-9) m.push('Temperatura fuera de rango');
   if(d.sueno != null && d.sueno < UMB.sueno) m.push('Sueño corto');
   if(d.tsb != null && d.tsb < UMB.tsb) m.push('Carga alta');
-  const c = m.length >= 3 || d.sens === 'mal' ? 'rojo' : m.length || d.sens === 'regular' ? 'amarillo' : 'verde';
-  return Object.assign({}, d, {c, n, por:(m.length ? m.join(' · ') : 'Lo medido, en rango') + ` · ${n} de 5 datos`});
+  const fuera = m.join(' · '), sale = (c, tit, por) => Object.assign({}, d, {c, n, tit, por});
+  if(m.length >= 3) return sale('rojo', LUZ.rojo[2], `${fuera} · ${cuenta}`);
+  if(d.sens === 'mal') return sale('rojo', `Rojo por sensación · ${cuenta}`, fuera || NOTAS_SENS.mal);
+  if(!falta.length && m.length) return sale('amarillo', LUZ.amarillo[2], `${fuera} · ${cuenta}`);
+  if(d.sens === 'regular') return sale('amarillo', `Amarillo por sensación · ${cuenta}`, fuera || NOTAS_SENS.regular);
+  if(!falta.length) return sale('verde', LUZ.verde[2], `Lo medido, en rango · ${cuenta}`);
+  if(n) return sale('sin', LUZ.faltan[2], `${falta.length === 1 ? 'Falta' : 'Faltan'} ${enumera(falta)} · ${cuenta}.${m.length ? ` ${fuera}: valora no subir cargas.` : ''}`);
+  return sale('sin', LUZ.sin[2], NOTAS_SENS[d.sens]);
 }
-const LUZ = {verde:['bien','ok','Verde: entrena normal'], amarillo:['aviso','alerta','Amarillo: no subas cargas'], rojo:['mal','para','Rojo: mejor descansa'], sin:['sin','persona','Solo sensación, sin semáforo']};
+const LUZ = {verde:['bien','ok','Verde: entrena normal'], amarillo:['aviso','alerta','Amarillo: no subas cargas'], rojo:['mal','para','Rojo: mejor descansa'], sin:['sin','persona','Solo sensación, sin semáforo'], faltan:['sin','alerta','Faltan datos']};
+const claveLuz = ci => ci.c === 'sin' && ci.n ? 'faltan' : ci.c; // el gris tiene dos motivos, pero se guarda un solo valor
+/* Solo se corre en verde. Devuelve null si se puede; si no, el aviso con el motivo */
+function avisoRun(){
+  const ci = S.ci; if(ci && ci.c === 'verde') return null;
+  if(!ci) return ['info', 'alerta', '<b>Faltan datos.</b> Hoy no has anotado cómo estás. Solo se corre en verde.'];
+  const tit = ci.tit.split(':')[0], por = ci.por.replace(/\.$/, '');
+  if(ci.c === 'rojo') return ['mal', 'para', `<b>${tit}.</b> ${por}. Hoy no se corre: movilidad y descanso.`];
+  if(ci.c === 'amarillo') return ['aviso', 'alerta', `<b>${tit}.</b> ${por}. Hoy no se corre: paseo de 30 minutos en llano.`];
+  return ['info', LUZ[claveLuz(ci)][1], `<b>${tit}.</b> ${por}. Solo se corre en verde.`];
+}
 
 /* ================= Running y nutrición: cálculos ================= */
 const planRun = k => Object.assign({}, PLRUN, S.planes[k]);
@@ -457,7 +481,27 @@ function cargaRatio(){
   return {v, a:suma(7), c:suma(28), t:v < .8 ? ['info','baja','Baja: hay margen'] : v <= 1.3 ? ['bien','ok','Zona óptima'] : v <= 1.5 ? ['aviso','alerta','Elevada: vigila'] : ['mal','para','Alta: baja el ritmo']};
 }
 const META = {rondas:8, bloque:10, km:10};
-const mejorRonda = () => carreras().filter(r => r.bloque >= META.bloque && r.rondas).reduce((a, r) => Math.max(a, r.rondas), 0);
+/* Carrera limpia: cada criterio da 'si', 'no' o 'falta'. Un dato vacío nunca cuenta como cumplido */
+const LIMPIA = {fc:138, rpe:3, cam:1};
+function criterios(r){
+  const v = (dato, ok) => dato == null ? 'falta' : ok ? 'si' : 'no', mol = r.mol || [], cinta = r.terr == null ? null : /^\s*cinta/i.test(r.terr);
+  return [
+    [`${META.rondas} rondas de ${META.bloque} minutos`, r.rondas == null || r.bloque == null ? 'falta' : r.rondas >= META.rondas && r.bloque >= META.bloque ? 'si' : 'no', r.rondas && r.bloque ? `${r.rondas} × ${dec(r.bloque)} min` : ''],
+    ['Caminar 1 minuto entre rondas', v(r.cam, r.cam <= LIMPIA.cam), r.cam == null ? '' : dec(r.cam) + ' min'],
+    [`FC media de ${LIMPIA.fc} o menos, con banda`, r.banda === 'si' ? v(r.fc, r.fc <= LIMPIA.fc) : 'falta', r.fc == null ? '' : r.fc + (r.banda === 'si' ? ' con banda' : r.banda === 'no' ? ' sin banda: no vale' : ', banda sin anotar')],
+    [`RPE de ${LIMPIA.rpe} o menos en la última ronda`, v(r.rpeUlt, r.rpeUlt <= LIMPIA.rpe), r.rpeUlt == null ? '' : `RPE ${r.rpeUlt} de 5`],
+    ['Sin molestias ese día', mol.length ? (mol[0] === 'Ninguna' ? 'si' : 'no') : 'falta', mol.join(', ')],
+    ['Sin molestias al día siguiente', v(r.molSig, r.molSig === 'no'), r.molSig == null ? (r.hace === 0 ? 'Se sabe mañana' : '') : r.molSig === 'no' ? 'Ninguna' : 'Hubo molestias'],
+    ['En cinta y sin paradas', cinta === false || r.par === 'si' ? 'no' : cinta == null || r.par == null ? 'falta' : 'si', [r.terr, r.par == null ? '' : r.par === 'si' ? 'con paradas' : 'sin paradas'].filter(Boolean).join(', ')]
+  ];
+}
+// Un criterio incumplido ya decide. Si no hay ninguno, un solo hueco deja «faltan datos»
+const veredicto = r => { const l = criterios(r).map(x => x[1]); return l.includes('no') ? 'no' : l.includes('falta') ? 'falta' : 'limpia'; };
+// La carrera que decide la fase: más rondas; a igualdad, la más cerca de ser limpia; después, la más reciente
+function carreraFase(){
+  const p = {limpia:2, falta:1, no:0}, val = r => Math.min(r.rondas, META.rondas) * 10 + p[veredicto(r)];
+  return carreras().filter(r => r.bloque >= META.bloque && r.rondas).reduce((a, r) => !a || val(r) >= val(a) ? r : a, null);
+}
 function serieDe(id){
   if(id !== 'run') return SER[id];
   return {u:'min', tipo:'barras', ref:META.rondas * META.bloque, p:carreras().filter(r => r.rondas && r.bloque).slice(-6).map(r => [r.f, r.rondas * r.bloque])};
@@ -514,18 +558,19 @@ function semana(){
     <div class="sem" role="group" aria-label="Días" style="margin-top:8px">${DIAS.map((x, i) => { const k = S.sem + ':' + i, l = listo(k), t = S.sem === 1 ? 'sin plan' : x.k === 'd' ? 'Descanso' : x.k === 'r' ? 'Running' : RUT[x.r].t; return `<button type="button" class="dia${k === hoyK() ? ' hoy' : ''}" data-a="dia" data-v="${i}" aria-pressed="${S.tab === 'rutinas' && i === S.dia}" aria-label="${fTxt(k)}, ${t}${l ? ', hecho' : ''}">${x.l}<b>${fecha(S.sem, i).getDate()}</b>${l ? `<span class="bien">${ic('ok', 14)}</span>` : `<span>${x.k === 'd' ? '–' : '·'}</span>`}</button>`; }).join('')}</div>
     ${S.sem ? `<div class="centro"><button type="button" class="enlace" data-a="estaSemana">Volver a esta semana</button></div>` : ''}</section>`;
 }
+const SINO = {si:'Sí', no:'No'};
 const MOL = ['Ninguna','Lumbar','Rodilla','Tobillo','Fascia plantar'];
 const resRun = r => [r.rondas && r.bloque ? `${r.rondas} × ${dec(r.bloque)} min` : '', r.km != null ? dec(r.km) + ' km' : '', r.min != null ? r.min + ' min' : '', r.fc != null ? 'FC ' + r.fc : '', r.rpe != null ? 'RPE ' + r.rpe : ''].filter(Boolean).join(' · ');
 function tarjetaRun(k){
   const r = S.runs[k];
   if(r){
     const f = (t, v) => `<li class="li"><span>${t}</span><b>${v == null || v === '' ? 'Sin anotar' : esc(v)}</b></li>`;
-    return `<section class="card foco col q-sempai"><h2 class="t2">Carrera guardada</h2><p class="t3">${esc(resRun(r))}</p><ul>${f('FC máxima', r.fcmax)}${f('Cadencia (pasos/min)', r.cad)}${f('Terreno', r.terr)}${f('Calzado', r.calz)}${f('Molestias', (r.mol || []).join(', '))}${f('Notas', r.notas)}</ul>${btn('hoja', ic('edita', 20) + 'Editar carrera', 's', 'carrera:' + k)}</section>`;
+    return `<section class="card foco col q-sempai"><h2 class="t2">Carrera guardada</h2><p class="t3">${esc(resRun(r))}</p><ul>${f('RPE de la última ronda', r.rpeUlt)}${f('Pulso con banda', r.banda && SINO[r.banda])}${f('FC máxima', r.fcmax)}${f('Cadencia (pasos/min)', r.cad)}${f('Terreno', r.terr)}${f('Paradas', r.par && SINO[r.par])}${f('Calzado', r.calz)}${f('Molestias ese día', (r.mol || []).join(', '))}${f('Molestias al día siguiente', r.molSig && SINO[r.molSig])}${f('Notas', r.notas)}</ul>${btn('hoja', ic('edita', 20) + 'Editar carrera', 's', 'carrera:' + k)}</section>`;
   }
   if(pasado(k)) return `<section class="card col"><h2 class="t2">Sin registro este día</h2><p class="sm">¿Corriste y no lo apuntaste?</p>${btn('hoja', ic('edita', 20) + 'Apuntar carrera', 's', 'carrera:' + k)}</section>`;
-  const p = planRun(k), l = fases(p), fila = (a, b) => `<li class="li"><span>${a}</span><b>${b}</b></li>`;
+  const p = planRun(k), l = fases(p), av = k === hoyK() ? avisoRun() : null, fila = (a, b) => `<li class="li"><span>${a}</span><b>${b}</b></li>`;
   return `<section class="card foco col q-sempai"><div class="fila entre"><h2 class="t2">${dec(p.trote)}'/${dec(p.cam)}' × ${p.rondas}</h2><span class="sm">${Math.round(l.reduce((a, x) => a + x.s, 0) / 60)} min en total</span></div>${S.planes[k] ? '<p class="sm">Plan cambiado por ti, solo este día.</p>' : ''}
-    ${k === hoyK() ? btn('corre', ic('play') + (S.run ? 'Seguir la carrera' : 'Empezar carrera'), 'p', k) : '<p class="sm">Podrás empezarla ese día.</p>'}<ul>${fila('Calentar', `${p.cal} min a ${dec(p.vcal)} km/h`)}${fila(`Trotar, ${p.rondas} veces`, `${dec(p.trote)} min a ${dec(p.vt)} km/h`)}${fila('Caminar entre rondas', `${dec(p.cam)} min a ${dec(p.vc)} km/h`)}${fila('Enfriar', `${p.enf} min a ${dec(p.vcal)} km/h`)}</ul>
+    ${av ? nota(...av) + (!S.ci || S.ci.c === 'sin' ? btn('checkin', 'Completar mis datos de hoy', 't') : '') : ''}${k === hoyK() ? btn('corre', ic('play') + (S.run ? 'Seguir la carrera' : av ? 'Correr igualmente' : 'Empezar carrera'), av ? 's' : 'p', k) : '<p class="sm">Podrás empezarla ese día.</p>'}<ul>${fila('Calentar', `${p.cal} min a ${dec(p.vcal)} km/h`)}${fila(`Trotar, ${p.rondas} veces`, `${dec(p.trote)} min a ${dec(p.vt)} km/h`)}${fila('Caminar entre rondas', `${dec(p.cam)} min a ${dec(p.vc)} km/h`)}${fila('Enfriar', `${p.enf} min a ${dec(p.vcal)} km/h`)}</ul>
     ${btn('hoja', 'Cambiar el plan de este día', 's', 'planrun:' + k)}${btn('hoja', 'Voz y metrónomo', 't', 'sonido')}</section>`;
 }
 function tarjetaCarga(){
@@ -542,10 +587,10 @@ V.hoy = () => {
   const k = hoyK(), d = DIAS[S.hoy], r = rut(k);
   if(!S.plan) return cab('sensei', fTxt(k), 'Hoy') + sinPlan('sensei');
   let h = cab(d.k === 'r' ? 'sempai' : 'sensei', fTxt(k), 'Hoy toca ' + (r ? r.t : 'running')) + semana();
-  if(!S.ci) h += `<section class="card col"><div><h2 class="t3">¿Cómo estás hoy?</h2><p class="sm">La luz sale con datos medidos.</p></div><div class="seg">${op('sens', 'bien', 'Bien')}${op('sens', 'regular', 'Regular')}${op('sens', 'mal', 'Mal')}</div><button type="button" class="enlace" data-a="checkin">Añadir sueño, pulso y VFC</button></section>`;
-  else { const z = LUZ[S.ci.c]; h += `<button type="button" class="card fila" style="width:100%;text-align:left" data-a="checkin"><span class="${z[0]}">${ic(z[1], 32)}</span><span class="crece"><b class="t3 ${z[0]}">${z[2]}</b><br><span class="sm">${esc(S.ci.por)}</span>${S.ci.c === 'sin' ? '<br><span class="sm">Añade un dato medido para tener luz.</span>' : `<br><span class="xs">Sensación: ${S.ci.sens || 'sin anotar'}</span>`}</span>${ic('sigue', 20)}</button>`; }
+  if(!S.ci) h += `<section class="card col"><div><h2 class="t3">¿Cómo estás hoy?</h2><p class="sm">El verde pide VFC, pulso y temperatura.</p></div><div class="seg">${op('sens', 'bien', 'Bien')}${op('sens', 'regular', 'Regular')}${op('sens', 'mal', 'Mal')}</div><button type="button" class="enlace" data-a="checkin">Añadir datos medidos</button></section>`;
+  else { const z = LUZ[claveLuz(S.ci)]; h += `<button type="button" class="card fila" style="width:100%;text-align:left" data-a="checkin"><span class="${z[0]}">${ic(z[1], 32)}</span><span class="crece"><b class="t3 ${z[0]}">${S.ci.tit}</b><br><span class="sm">${esc(S.ci.por)}</span>${S.ci.c === 'sin' && !S.ci.n ? '<br><span class="sm">Añade VFC, pulso y temperatura para tener luz.</span>' : `<br><span class="xs">Sensación: ${S.ci.sens || 'sin anotar'}</span>`}</span>${ic('sigue', 20)}</button>`; }
 
-  if(d.k === 'r') h += (S.ci && S.ci.c === 'amarillo' ? nota('aviso', 'alerta', 'Hoy, paseo de 30 minutos en llano.') : '') + tarjetaRun(k);
+  if(d.k === 'r') h += tarjetaRun(k); // el aviso va dentro, junto al botón: así sale también en Rutinas
   else {
     const n = nSeries(k), T = nTotal(k), c = S.ses, L = exs(k), rojo = S.ci && S.ci.c === 'rojo', pr = L.filter(e => !e.rehab), rh = rehabDe(k);
     h += `<section class="card foco col"><div class="fila entre"><h2 class="t2">${r.t}</h2><span class="sm">${L.length} ejercicios · ${T} series</span></div>`;
@@ -582,7 +627,8 @@ V.rutinas = () => {
   if(d.k === 'd') return h + '<section class="card col"><h2 class="t2">Día de descanso</h2><p class="sm">Nada que registrar.</p></section>';
   if(d.k === 'r') return h + tarjetaRun(k) + tarjetaCarga();
   const L = exs(k), n = nSeries(k), hoy = k === hoyK(), fut = !hoy && !pasado(k);
-  if(hoy) h += S.ses === 'hecha' ? btn('full', 'Ver el resumen', 's', 'resumen') : btn('entrena', ic('play') + (S.ses === 'nada' ? 'Empezar sesión' : 'Seguir donde ibas'));
+  const rojo = S.ci && S.ci.c === 'rojo' && S.ses === 'nada'; // el mismo aviso que en Hoy
+  if(hoy) h += S.ses === 'hecha' ? btn('full', 'Ver el resumen', 's', 'resumen') : (rojo ? nota('mal', 'para', 'Hoy conviene movilidad y descanso.') : '') + btn('entrena', ic('play') + (rojo ? 'Entrenar igualmente' : S.ses === 'nada' ? 'Empezar sesión' : 'Seguir donde ibas'), rojo ? 's' : 'p');
   else if(!fut) h += nota('info', 'edita', n ? 'Estás corrigiendo un día pasado.' : 'Sin registro. Apunta aquí lo que hiciste.');
   if(r.aviso) h += nota('info', 'alerta', `<b>Aviso del día.</b> ${r.aviso}`);
   h += `<div class="fila entre"><p class="sm">${n} de ${nTotal(k)} series hechas</p><button type="button" class="enlace" data-a="duda">Tengo una duda</button></div>`;
@@ -617,19 +663,26 @@ V.nutricion = () => {
   h += `<section class="card"><h2 class="t2">Próximos días</h2>${PROX.map(p => `<details><summary>${p.d}</summary>${p.c ? `<ul>${p.c.map(c => `<li class="li"><span class="t3">${c[0]}</span><span></span><span class="sm">${c[1]}</span></li>`).join('')}</ul>` : '<p class="sm">Aún sin menú. Itamae no lo ha subido.</p>'}</details>`).join('')}</section>`;
   h += `<section class="card col"><h2 class="t2">Adherencia</h2>${S.hist ? `<p><b class="t1">87 %</b> <span class="sm">según el plan, últimos 7 días</span></p>${nota('bien', 'ok', 'Cumplimiento sólido')}<table><tr><td>Tal cual</td><td>52</td></tr><tr><td>Cambios</td><td>5</td></tr><tr><td>No comido</td><td>3</td></tr><tr><td>Sin anotar (no cuenta)</td><td>10</td></tr></table>` : '<p class="sm">Sin dato. Hacen falta cinco días anotados.</p>'}</section>
     <section class="card"><h2 class="t2">Kcal por semana</h2>${S.hist ? '<p class="sm">Media por día anotado.</p>' + grafico('kcal', 'var(--itamae)') + '<p class="sm">Esta semana: 3 días anotados. Hacen falta 4.</p>' : '<p class="sm">Sin dato. Hacen falta cuatro días anotados.</p>'}</section>`;
-  return h + '<p class="xs centro">Se guarda solo, con cada toque.</p>';
+  return h + '<p class="xs centro">Se guarda aquí con cada toque. Se subirá agrupado.</p>';
 };
 
+function listaCriterios(r){
+  const P = {si:['bien','ok','Cumple'], no:['mal','para','No cumple'], falta:['sin','alerta','Falta el dato']};
+  return `<ul>${criterios(r).map(x => { const z = P[x[1]]; return `<li class="fila" style="padding:10px 0;border-top:1px solid var(--linea)"><span class="${z[0]}">${ic(z[1])}</span><span class="crece"><span class="t3">${x[0]}</span><br><span class="sm"><b class="${z[0]}">${z[2]}</b>${x[2] ? ' · ' + esc(x[2]) : ''}</span></span></li>`; }).join('')}</ul>`;
+}
 function tarjetaFase(){
-  const mejor = mejorRonda(), dos = S.fase2 || mejor >= META.rondas, falta = META.rondas - mejor, km = S.fase2 ? 3.5 : null;
-  return `<section class="card foco col q-sempai"><p class="sm">Camino a los 10 km</p><h2 class="t1">${dos ? 'Fase 2: distancia continua' : 'Fase 1: minutos de trote'}</h2>
-    ${dos ? `${km == null ? '<p class="t3">Trote seguido más largo: sin dato.</p>' : `<p class="t3">${dec(km)} de ${META.km} km sin parar</p>${cinta(km / META.km, `${km} de ${META.km} kilómetros`)}<p>Te faltan <b>${dec(META.km - km)} km</b> para la meta.</p>`}${nota('bien', 'ok', "Fase 1 completa: 10'/1' × 8.")}`
-    : `<p class="t3">${mejor ? `${mejor} de ${META.rondas} rondas de 10 minutos` : 'Sin rondas de 10 minutos todavía'}</p>${cinta(mejor / META.rondas, `${mejor} de ${META.rondas} rondas`)}<p>Te faltan <b>${pl(falta, 'ronda', 'rondas')}</b> (${falta * META.bloque} minutos de trote) para pasar.</p><p class="sm">Se pasa al completar 10'/1' × 8 en una carrera.</p><div class="fila" style="border-top:1px solid var(--linea);padding-top:12px"><span class="sin">${ic('sigue', 20)}</span><p class="sm"><b>Después, fase 2.</b> Distancia continua hasta 10 km.</p></div>`}</section>`;
+  const r = carreraFase(), n = r ? Math.min(r.rondas, META.rondas) : 0, ver = r ? veredicto(r) : 'falta', falta = META.rondas - n, km = S.fase2 ? 3.5 : null, sobre = '<p class="sm">Camino a los 10 km</p>';
+  if(ver === 'limpia') return `<section class="card foco col q-sempai">${sobre}<h2 class="t1">Fase 2: distancia continua</h2>${km == null ? '<p class="t3">Trote seguido más largo: sin dato.</p>' : `<p class="t3">${dec(km)} de ${META.km} km sin parar</p>${cinta(km / META.km, `${km} de ${META.km} kilómetros`)}<p>Te faltan <b>${dec(META.km - km)} km</b> para la meta.</p>`}
+    ${nota('bien', 'ok', `<b>Fase 1 completa.</b> 10'/1' × 8, carrera limpia del ${r.f}.`)}<details><summary>Ver los criterios</summary>${listaCriterios(r)}</details></section>`;
+  return `<section class="card foco col q-sempai">${sobre}<h2 class="t1">Fase 1: minutos de trote</h2><p class="t3">${n ? `${n} de ${META.rondas} rondas de 10 minutos` : 'Sin rondas de 10 minutos todavía'}</p>${cinta(n / META.rondas, `${n} de ${META.rondas} rondas`)}
+    ${falta ? `<p>Te faltan <b>${pl(falta, 'ronda', 'rondas')}</b> (${falta * META.bloque} minutos de trote).</p>` : ver === 'no' ? nota('mal', 'para', '<b>Carrera no limpia.</b> Hiciste las rondas, pero sigues en la fase 1.') : nota('info', 'alerta', '<b>Faltan datos.</b> Aún no se da por buena.')}
+    <p class="sm">Se pasa con una carrera limpia de 10'/1' × 8.</p>${r ? `<h3 class="t3">Tu carrera del ${r.f}</h3>${listaCriterios(r)}${r.k ? btn('hoja', ic('edita', 20) + 'Completar o corregir datos', 's', 'carrera:' + r.k) : ''}` : ''}
+    <div class="fila" style="border-top:1px solid var(--linea);padding-top:12px"><span class="sin">${ic('sigue', 20)}</span><p class="sm"><b>Después, fase 2.</b> Distancia continua hasta 10 km.</p></div></section>`;
 }
 V.progreso = () => {
   const q = U.pg === 'running' ? 'sempai' : 'sensei';
   let h = cab(q, 'Últimas 6 semanas', 'Tu progreso') + `<div class="seg cuatro">${[['resumen','Resumen'],['fuerza','Fuerza'],['running','Running'],['cuerpo','Cuerpo']].map(t => op('pg', t[0], t[1], U.pg === t[0])).join('')}</div>`;
-  if(U.pg === 'running') return h + tarjetaFase() + `<section class="card"><h2 class="t2">Minutos de trote</h2><p class="sm">Por carrera. La meta de fase son 80.</p>${grafico('run', 'var(--sempai)')}</section>` + tarjetaCarga();
+  if(U.pg === 'running') return h + tarjetaFase() + `<section class="card"><h2 class="t2">Minutos de trote</h2><p class="sm">Por carrera. La meta son 80, en una carrera limpia.</p>${grafico('run', 'var(--sempai)')}</section>` + tarjetaCarga();
   if(!S.hist) return h + vacio('sensei', 'Aún no hay nada que comparar', S.ses === 'hecha' ? 'Con dos sesiones verás tu tendencia.' : 'Tu primera sesión aparecerá aquí.', btn('tab', 'Ir a Hoy', 'p', 'hoy'));
   if(U.pg === 'resumen') h += `<section class="card foco q-sensei"><h2 class="t1">Tu fuerza sube</h2><p class="sm">3 dominadas más que hace seis semanas.</p>${grafico('dom', 'var(--sensei)')}</section>
     <div class="kpis"><div class="card kpi"><span class="sm">Remo unilateral</span><b>+5 kg</b><span class="sm">95 → 100 kg</span></div><div class="card kpi"><span class="sm">Trote por carrera</span><b>+10 min</b><span class="sm">30 → 40 min</span></div></div>
@@ -639,16 +692,26 @@ V.progreso = () => {
   return h + '<p class="xs centro">Datos de ejemplo.</p>';
 };
 function historial(){
-  const l = (S.ci ? [['Hoy', S.ci.c, S.ci.por]] : [['Hoy', null, '']]).concat(S.hist ? CIH : []);
-  return `<ul>${l.map(x => { const z = x[1] && LUZ[x[1]]; return `<li class="fila" style="padding:10px 0;border-top:1px solid var(--linea)"><span class="${z ? z[0] : 'sin'}">${z ? ic(z[1]) : '–'}</span><span class="crece"><b class="t3">${x[0]}</b><br><span class="sm">${z ? `${x[1] === 'sin' ? z[2] : z[2].split(':')[0]}. ${esc(x[2])}` : 'Sin anotar'}</span></span></li>`; }).join('')}</ul>`;
+  const l = (S.ci ? [['Hoy', claveLuz(S.ci), S.ci.por, S.ci.tit.split(':')[0]]] : [['Hoy', null, '']]).concat(S.hist ? CIH : []);
+  return `<ul>${l.map(x => { const z = x[1] && LUZ[x[1]]; return `<li class="fila" style="padding:10px 0;border-top:1px solid var(--linea)"><span class="${z ? z[0] : 'sin'}">${z ? ic(z[1]) : '–'}</span><span class="crece"><b class="t3">${x[0]}</b><br><span class="sm">${z ? `${x[3] || z[2].split(':')[0]}. ${esc(x[2])}` : 'Sin anotar'}</span></span></li>`; }).join('')}</ul>`;
 }
 
+const DEMOS = [
+  ['General', [['datos','Datos de ejemplo'], ['ultima','Última serie'], ['nuevo','Sin registros'], ['vacio','Sin plan'], ['carga','Cargando'], ['error','Error al cargar'], ['off','Sin conexión']]],
+  ['Semáforo en Hoy', [['sem:bien','Solo «Bien»'], ['sem:regular','Solo «Regular»'], ['sem:mal','Solo «Mal»'], ['sem:tsb','«Bien» y TSB'], ['sem:verde','Verde'], ['sem:amarillo','Amarillo'], ['sem:rojo','Rojo']]],
+  ['Hoy toca running', [['run','Sin check-in'], ['run:verde','En verde'], ['run:amarillo','En amarillo'], ['run:rojo','En rojo'], ['run:mal','Rojo por sensación'], ['run:bien','Solo sensación'], ['run:tsb','Faltan datos'], ['finrun','Carrera terminada']]],
+  ['Fase 1 de 10 km, con 8 rondas', [['f1:no','No limpia'], ['f1:falta','Faltan datos'], ['f1:limpia','Limpia: pasa'], ['fase2','Fase 2 en marcha']]]
+];
+// Check-ins y carreras de ejemplo para esos estados
+const DCI = {bien:{sens:'bien'}, regular:{sens:'regular'}, mal:{sens:'mal'}, tsb:{sens:'bien', tsb:4}, verde:{sens:'bien', sueno:7.5, fc:52, vfc:72, temp:35.1, tsb:4}, amarillo:{sens:'bien', sueno:5.8, fc:52, vfc:72, temp:35.1, tsb:4}, rojo:{sens:'regular', sueno:5.5, fc:64, vfc:48, temp:35.1, tsb:4}};
+const D8 = {rondas:8, bloque:10, cam:1, km:11.25, min:95, rpe:3, rpeUlt:3, fc:136, banda:'si', par:'no', fcmax:151, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Larga', mol:['Ninguna'], molSig:'no'};
+const DF1 = {limpia:{}, no:{fc:160, rpe:5, rpeUlt:5, fcmax:174, mol:['Rodilla'], molSig:'si'}, falta:{fc:null, fcmax:null, banda:null, rpeUlt:null}};
 V.ajustes = () => cab('sensei', 'Sensei', 'Ajustes') + `
   <section class="card"><h2 class="t2">Conexiones</h2>${ir('token', S.conectado ? 'Plan conectado' : 'Conectar mi plan', S.conectado ? 'Todo subido.' : S.plan ? 'Ahora usas uno de ejemplo.' : 'Necesitas tu clave de GitHub.')}${ir('icu', 'intervals.icu', S.icu ? 'Conectado. Última lectura: hoy, 7:40.' : 'Sin conectar.')}${ir('dudas', 'Botón de dudas', S.dudas ? 'Abre tu proyecto de Claude.' : 'Falta el enlace de tu proyecto.')}</section>
   <section class="card"><h2 class="t2">Durante la sesión</h2>${sw('sonido', 'Sonido', 'Pita al terminar el descanso.')}${sw('vibra', 'Vibración', 'Vibra al tocar y al avisar.')}${sw('pantalla', 'Pantalla encendida', navigator.wakeLock ? 'No se apaga en sesión ni corriendo.' : 'Este navegador no lo permite.')}${ir('alarma', 'Alarma con otra app abierta', S.cfg.avisos ? 'Activada.' : 'Desactivada.')}${ir('sonido', 'Voz y metrónomo', `Voz ${S.cfg.voz ? 'activada' : 'apagada'} · Metrónomo ${S.cfg.metro ? S.cfg.ppm + ' ppm' : 'apagado'}`)}</section>
   <section class="card"><h2 class="t2">Tus datos</h2>${ir('historial', 'Historial de check-ins', 'Cómo has estado cada mañana.')}<button type="button" class="sel" data-a="copia"><span class="crece"><b class="t3">Guardar una copia</b><br><span class="sm">Se descarga en este móvil.</span></span>${ic('sigue', 20)}</button>${ir('restaura', 'Recuperar una copia', 'Pega el texto de tu copia.')}</section>
   <section class="card proto col"><div><h2 class="t2">Estados del prototipo</h2><p class="sm">Solo para revisar el diseño. No irá en la app.</p></div>
-    ${[['datos','Volver a los datos de ejemplo'], ['ultima','Sesión: solo queda la última serie'], ['sensa','Semáforo: solo sensación'], ['run','Hoy toca running'], ['finrun','Running: carrera recién terminada'],['fase2','Progreso: fase 2 de los 10 km'], ['nuevo','Con plan y sin registros'], ['vacio','Sin plan'], ['carga','Pantalla de carga'], ['error','Error al cargar'], ['off', S.off ? 'Volver a tener conexión' : 'Sin conexión']].map(x => btn('demo', x[1], 's', x[0])).join('')}</section>`;
+    ${DEMOS.map(g => `<h3 class="t3">${g[0]}</h3><div class="seg dos">${g[1].map(x => btn('demo', x[0] === 'off' && S.off ? 'Volver a tener conexión' : x[1], 's', x[0])).join('')}</div>`).join('')}</section>`;
 
 /* ================= Pantallas completas ================= */
 const F = {};
@@ -710,18 +773,20 @@ F.run = () => {
 };
 function formCarrera(){
   const seg = (t, a, l, on, dos) => `<div><p class="t3" style="margin-bottom:8px">${t}</p><div class="seg ${dos ? 'dos' : ''}">${l.map(x => op(a, x[0], x[1], on(x[0]))).join('')}</div></div>`;
-  return `<div class="par">${campo('rondas', 'Rondas', {modo:'numeric'})}${campo('bloque', 'Minutos por ronda')}${campo('km', 'Kilómetros')}${campo('min', 'Minutos en total', {modo:'numeric'})}</div>
-    ${seg('Esfuerzo (RPE de 0 a 5)', 'rpe', [0,1,2,3,4,5].map(i => [i, String(i)]), i => U.f.rpe === i)}<p class="xs">0 es nada; 5, el máximo.</p>
-    <div class="par">${campo('fc', 'FC media (lpm)', {modo:'numeric'})}${campo('fcmax', 'FC máxima (lpm)', {modo:'numeric'})}${campo('cad', 'Cadencia (pasos/min)', {modo:'numeric'})}${campo('terr', 'Terreno', {modo:'text'})}</div>
+  const k = U.hoja === 'carrera' ? U.arg : S.rk, sino = (t, c) => seg(t, 'uf', [[c + ':si', 'Sí'], [c + ':no', 'No']], x => U.f[c] === x.split(':')[1]);
+  return `<div class="par">${campo('rondas', 'Rondas', {modo:'numeric'})}${campo('bloque', 'Minutos por ronda')}${campo('cam', 'Minutos caminando entre rondas')}${campo('km', 'Kilómetros')}${campo('min', 'Minutos en total', {modo:'numeric'})}</div>
+    ${seg('Esfuerzo de toda la carrera (RPE de 0 a 5)', 'rpe', [0,1,2,3,4,5].map(i => [i, String(i)]), i => U.f.rpe === i)}${seg('Esfuerzo en la última ronda (RPE de 0 a 5)', 'uf', [0,1,2,3,4,5].map(i => ['rpeUlt:' + i, String(i)]), x => U.f.rpeUlt === +x.split(':')[1])}<p class="xs">0 es nada; 5, el máximo.</p>
+    <div class="par">${campo('fc', 'FC media (lpm)', {modo:'numeric'})}${campo('fcmax', 'FC máxima (lpm)', {modo:'numeric'})}${campo('cad', 'Cadencia (pasos/min)', {modo:'numeric'})}${campo('terr', 'Terreno', {modo:'text', ph:'Cinta, parque…'})}</div>
+    ${sino('¿Mediste el pulso con banda?', 'banda')}${sino('¿Hubo paradas?', 'par')}
     ${campo('calz', 'Calzado', {modo:'text'})}${S.calz && !U.f.calz ? btn('calz', 'Usar las últimas: ' + esc(S.calz), 't') : ''}
-    ${seg('¿Alguna molestia?', 'mol', MOL.map(m => [m, m]), m => (U.f.mol || []).includes(m), true)}${seg('Tipo de carrera', 'tipoRun', ['Reactivación','Volumen','Larga','Recuperación'].map(m => [m, m]), m => U.f.tipo === m, true)}${campo('notas', 'Notas', {modo:'text'})}`;
+    ${seg('¿Alguna molestia?', 'mol', MOL.map(m => [m, m]), m => (U.f.mol || []).includes(m), true)}${k && pasado(k) ? sino('¿Molestias al día siguiente?', 'molSig') : '<p class="sm">Molestias al día siguiente: apúntalo mañana.</p>'}${seg('Tipo de carrera', 'tipoRun', ['Reactivación','Volumen','Larga','Recuperación'].map(m => [m, m]), m => U.f.tipo === m, true)}${campo('notas', 'Notas', {modo:'text'})}`;
 }
 F.runlog = () => `<div class="centro col q-sempai" style="align-items:center">${avatar('sempai', 1)}<h1 class="t1">Carrera guardada</h1><p class="t3">${esc(resRun(S.runs[S.rk]))}</p><p class="sm">Completa lo que sepas. Lo demás, vacío.</p></div>${formCarrera()}<div class="abajo">${btn('guardaCarrera', 'Guardar datos', 'p', S.rk)}${btn('sal', 'Ahora no', 't')}</div>`;
 
 /* ================= Hojas ================= */
 const H = {};
 H.checkin = () => cierra('¿Cómo estás hoy?') + `<div class="seg">${['bien','regular','mal'].map(x => op('sensF', x, x[0].toUpperCase() + x.slice(1), U.f.sens === x)).join('')}</div>${U.e.sens ? `<p class="err" role="alert">${U.e.sens}</p>` : ''}
-  <div><h3 class="t3">Datos medidos</h3><p class="sm">Con uno ya hay semáforo. Todos son opcionales.</p></div>
+  <div><h3 class="t3">Datos medidos</h3><p class="sm">El verde pide VFC, pulso y temperatura. Todos son opcionales.</p></div>
   ${S.icu ? nota('info', 'persona', 'intervals.icu hoy: sueño 7,2 h, pulso 52. Solo se enseña: no rellena nada.') : ''}
   ${campo('sueno', 'Sueño (horas)')}${campo('fc', 'Pulso en reposo (lpm)', {modo:'numeric'})}${campo('vfc', 'VFC media (ms)', {modo:'numeric', pista:'Variación entre latidos: la da tu anillo.'})}${campo('temp', 'Temperatura de la piel (°C)')}${campo('tsb', 'Carga del reloj (TSB)')}${btn('signo', 'Cambiar signo (±)', 't')}
   ${btn('guardaCi', 'Guardar')}${btn('hoja', 'Ver días anteriores', 't', 'historial')}`;
@@ -774,7 +839,7 @@ function pinta(){
   }
   despierta(); guarda();
 }
-const copiaRun = r => { const f = {}; Object.keys(r || {}).forEach(k => { const v = r[k]; f[k] = typeof v === 'number' && k !== 'rpe' ? dec(v) : Array.isArray(v) ? v.slice() : v; }); return f; };
+const copiaRun = r => { const f = {}; Object.keys(r || {}).forEach(k => { const v = r[k]; f[k] = typeof v === 'number' && k !== 'rpe' && k !== 'rpeUlt' ? dec(v) : Array.isArray(v) ? v.slice() : v; }); return f; };
 function abre(h){
   const p = h.split(':'); U.hoja = p[0]; U.arg = p.slice(1).join(':'); U.f = {}; U.e = {}; $('hoja').scrollTop = 0;
   if(U.hoja === 'serie'){ const s = ser(hoyK(), EXI[p[1]])[+p[2]]; if(!s){ U.hoja = null; return; } U.f = {kg:s.kg > 0 ? dec(s.kg) : '', reps:txReps(s), rir:s.rir}; }
@@ -837,13 +902,7 @@ const A = {
     if(!S.dudas){ abre('dudas'); toast('Primero, pega el enlace. Solo una vez.'); return; }
     copiar(`[Sesión ${fTxt(k)}${rut(k) ? ' · ' + rut(k).t : ''}]${d ? '\n' + d : ''}\nDuda: `, 'Copiado. En la app se abriría tu proyecto.');
   },
-  /* Orden. Dos toques seguidos en la misma flecha mueven el mismo ejercicio, aunque ya no esté bajo el dedo */
-  mueveEx(v){
-    const p = v.split(':'), dir = +p[1], k = U.hoja === 'lista' ? hoyK() : key(), t = Date.now(), id = U.mov && U.mov.dir === dir && t - U.mov.t < 1200 ? U.mov.id : p[0];
-    const o = exs(k).map(e => e.id), i = o.indexOf(id), j = i + dir; U.mov = {id, dir, t}; toque();
-    if(j < 0 || j >= o.length){ toast(dir < 0 ? 'Ya es el primero.' : 'Ya es el último.'); return; }
-    o[i] = o[j]; o[j] = id; S.orden[k] = o;
-  },
+  mueveEx(v){ const p = v.split(':'); mueveOrden(p[0], +p[1]); }, // mueve siempre el ejercicio del botón tocado; la repetición la decide «repiteOrden»
   primero(v){
     const k = key(), o = exs(k).map(e => e.id).filter(x => x !== v); let j = o.findIndex(x => !hechoEx(k, EXI[x])); if(j < 0) j = o.length;
     o.splice(j, 0, v); S.orden[k] = o; U.mov = {id:v, dir:0, t:0}; U.ab = {}; toque(); toast('Es el siguiente.');
@@ -902,11 +961,12 @@ const A = {
   pausaRun(){ const r = S.run; if(r.pausa != null){ r.fin = Date.now() + r.pausa * 1000; r.pausa = null; } else r.pausa = restaRun(); toque(); },
   mueveRun(v){ const r = S.run, q = Math.max(1, restaRun() + +v), f = r.l[r.i]; f.s = Math.max(1, f.s + q - restaRun()); if(r.pausa != null) r.pausa = q; else r.fin = Date.now() + q * 1000; toque(); },
   fase(){ avanza(restaRun()); cierraToques(); toque(); }, finRun(){ sumaFase(restaRun()); acabaRun(); }, tiraRun(){ S.run = null; S.full = null; U.hoja = null; toast('Carrera descartada.'); },
+  uf(v){ const [c, x] = v.split(':'), n = c === 'rpeUlt' ? +x : x; U.f[c] = U.f[c] === n ? null : n; }, // otro toque lo deja vacío
   rpe(v){ U.f.rpe = U.f.rpe === +v ? null : +v; }, tipoRun(v){ U.f.tipo = U.f.tipo === v ? null : v; }, calz(){ U.f.calz = S.calz; },
   mol(v){ const m = U.f.mol || []; U.f.mol = m.includes(v) ? m.filter(x => x !== v) : v === 'Ninguna' ? [v] : m.filter(x => x !== 'Ninguna').concat(v); },
   guardaCarrera(k){
     U.e = {}; const n = 'Revisa este número.';
-    const o = {rondas:lee('rondas', 1, 40, n, true), bloque:lee('bloque', .5, 180, n), km:lee('km', .1, 60, n), min:lee('min', 1, 600, n, true), rpe:U.f.rpe == null ? null : U.f.rpe, fc:lee('fc', 60, 220, 'Entre 60 y 220.', true), fcmax:lee('fcmax', 60, 230, 'Entre 60 y 230.', true), cad:lee('cad', 80, 240, 'Entre 80 y 240.', true), terr:texto('terr'), calz:texto('calz'), notas:texto('notas'), tipo:U.f.tipo || null, mol:U.f.mol || []};
+    const o = {rondas:lee('rondas', 1, 40, n, true), bloque:lee('bloque', .5, 180, n), cam:lee('cam', 0, 60, n), rpeUlt:U.f.rpeUlt == null ? null : U.f.rpeUlt, banda:U.f.banda || null, par:U.f.par || null, molSig:U.f.molSig || null, km:lee('km', .1, 60, n), min:lee('min', 1, 600, n, true), rpe:U.f.rpe == null ? null : U.f.rpe, fc:lee('fc', 60, 220, 'Entre 60 y 220.', true), fcmax:lee('fcmax', 60, 230, 'Entre 60 y 230.', true), cad:lee('cad', 80, 240, 'Entre 80 y 240.', true), terr:texto('terr'), calz:texto('calz'), notas:texto('notas'), tipo:U.f.tipo || null, mol:U.f.mol || []};
     if(o.fc != null && o.fcmax != null && o.fcmax < o.fc) U.e.fcmax = 'No puede ser menor que la media.';
     if(Object.keys(U.e).length) return;
     if(Object.values(o).every(x => x == null || (Array.isArray(x) && !x.length))){ U.e.min = 'Escribe al menos un dato.'; return; }
@@ -938,7 +998,7 @@ const A = {
   },
   restaura(){
     let o; U.e = {}; const t = String(U.f.copia || '').trim(); if(!t){ U.e.copia = 'Pega primero el texto.'; return; }
-    try{ o = JSON.parse(t); }catch(e){} if(!o || o.v !== 2 || !o.log || !o.nut || !o.cfg){ U.e.copia = 'Este texto no es una copia válida.'; return; }
+    try{ o = JSON.parse(t); }catch(e){} if(!o || o.v !== 3 || !o.log || !o.nut || !o.cfg){ U.e.copia = 'Este texto no es una copia válida.'; return; }
     S = Object.assign(BASE(), o, {full:null, desc:null, cro:null, run:null}); U.hoja = null; limpia(); toast('Copia recuperada.'); sube();
   },
   reintenta(){ U.carga = true; setTimeout(() => { U.carga = false; S.err = false; pinta(); toast('Plan cargado.'); }, 1200); },
@@ -951,14 +1011,31 @@ const A = {
     if(v === 'datos') toast('Datos de ejemplo cargados.');
     if(v === 'nuevo') S = BASE();
     if(v === 'vacio') S = Object.assign(BASE(), {plan:false});
-    if(v === 'sensa') S.ci = semaforo({sens:'bien'});
-    if(v === 'run' || v === 'finrun'){ S.hoy = 5; S.dia = 5; }
-    if(v === 'finrun'){ S.run = {k:'0:5', l:fases(PLRUN), i:0, fin:0, pausa:null, km:5.8, seg:3060, ron:4, bloque:10}; acabaRun(); }
-    if(v === 'fase2'){ S.fase2 = true; S.tab = 'progreso'; U.pg = 'running'; }
+    const [g, x] = v.split(':');
+    if((g === 'sem' || g === 'run') && x) S.ci = semaforo(DCI[x]);
+    if(g === 'run' || v === 'finrun'){ S.hoy = 5; S.dia = 5; }
+    if(g === 'f1' || v === 'fase2'){ S.runs['0:2'] = Object.assign({}, D8, DF1[x]); S.tab = 'progreso'; U.pg = 'running'; }
+    if(v === 'finrun'){ S.run = {k:'0:5', l:fases(PLRUN), i:0, fin:0, pausa:null, km:5.8, seg:3060, ron:4, cam:1, bloque:10}; acabaRun(); }
+    if(v === 'fase2') S.fase2 = true;
     if(v === 'ultima'){ const k = hoyK(); exs(k).forEach(e => e.obj.forEach((n, i) => { if(!(e.id === 'curl' && i === e.s - 1)) pon(k, e.id, i, {kg:e.kg, reps:n, extra:0, rir:sinRir(e) ? null : e.rir}); })); S.ses = 'activa'; S.ex = 'curl'; S.full = 'sesion'; prepara(); }
     sube();
   }
 };
+/* ================= Orden =================
+   Al subir un ejercicio, otro queda bajo el dedo. Si el siguiente toque cae en el MISMO SITIO de la pantalla
+   (24 px o menos), antes de 1,2 s y sin haber desplazado la lista, repite el movimiento con el mismo ejercicio.
+   Si cae en otro sitio, manda el botón que se ha tocado, aunque sea enseguida. */
+const REPITE = 1200, SITIO = 24;
+const desplazado = () => window.scrollY + $('hoja').scrollTop;
+function mueveOrden(id, dir){
+  const k = U.hoja === 'lista' ? hoyK() : key(), o = exs(k).map(e => e.id), i = o.indexOf(id), j = i + dir;
+  U.mov = {id, dir, t:Date.now()}; toque();
+  if(j < 0 || j >= o.length){ toast(dir < 0 ? 'Ya es el primero.' : 'Ya es el último.'); return; }
+  o[i] = o[j]; o[j] = id; S.orden[k] = o;
+}
+// Con teclado ev.detail es 0: ahí el foco ya sigue al ejercicio y no hace falta
+const repiteOrden = ev => { const m = U.mov; return !!m && m.x != null && ev.detail > 0 && m.h === U.hoja && Date.now() - m.t < REPITE && Math.hypot(ev.clientX - m.x, ev.clientY - m.y) <= SITIO && Math.abs(desplazado() - m.s) <= SITIO; };
+const marcaSitio = (x, y) => { if(U.mov) Object.assign(U.mov, {x, y, s:desplazado(), h:U.hoja}); };
 function copiar(t, ok){
   const mal = () => toast('No se pudo copiar.');
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(ok), mal);
@@ -968,12 +1045,15 @@ function copiar(t, ok){
 /* ================= Cronos: siempre contra la hora real ================= */
 const restaRun = () => S.run.pausa != null ? S.run.pausa : Math.max(0, Math.ceil((S.run.fin - Date.now()) / 1000));
 function anuncia(){ const f = S.run.l[S.run.i]; habla(`${f.f}. ${dec(f.s / 60)} minutos a ${dec(f.v)} kilómetros por hora.`); }
-function sumaFase(q){ const f = S.run.l[S.run.i], s = Math.max(0, f.s - q); S.run.seg += s; S.run.km += f.v * s / 3600; if(f.f === 'Trote' && s >= f.s / 2) S.run.ron++; } // una ronda cuenta si se hizo al menos la mitad
+function sumaFase(q){ const f = S.run.l[S.run.i], s = Math.max(0, f.s - q); S.run.seg += s; S.run.km += f.v * s / 3600;
+  if(f.f === 'Trote' && s >= S.run.bloque * 60 - 1) S.run.ron++; // solo rondas enteras: media ronda no son 10 minutos
+  if(f.f === 'Caminar' && f.r < S.run.l[S.run.l.length - 2].r) S.run.cam = Math.max(S.run.cam || 0, s / 60); // la caminata más larga entre rondas
+}
 function acabaRun(){
   const r = S.run; U.hoja = null; S.run = null;
   if(r.seg < 30){ S.full = null; toast('Menos de 30 segundos: no se guarda.'); return; }
   // Solo lo que ha medido el temporizador. El resto nace vacío
-  S.runs[r.k] = {rondas:r.ron || null, bloque:r.ron ? r.bloque : null, km:Math.round(r.km * 100) / 100, min:Math.max(1, Math.round(r.seg / 60)), rpe:null, fc:null, fcmax:null, cad:null, terr:null, calz:null, notas:null, tipo:null, mol:[]};
+  S.runs[r.k] = {rondas:r.ron || null, bloque:r.ron ? r.bloque : null, cam:r.cam == null ? null : Math.round(r.cam * 100) / 100, rpeUlt:null, banda:null, par:null, molSig:null, km:Math.round(r.km * 100) / 100, min:Math.max(1, Math.round(r.seg / 60)), rpe:null, fc:null, fcmax:null, cad:null, terr:null, calz:null, notas:null, tipo:null, mol:[]};
   S.rk = r.k; S.full = 'runlog'; U.f = copiaRun(S.runs[r.k]); U.e = {}; habla('Carrera terminada.'); sube();
 }
 function avanza(q){
@@ -1002,8 +1082,11 @@ setInterval(() => {
 document.addEventListener('click', ev => {
   if(Date.now() < U.cerrojo) return; // segundo toque accidental tras «Hecha», «Empezar ya», «Parar»…
   if(ev.target === $('velo')){ if(!U.espera){ A.cierra(); pinta(); } return; }
-  const el = ev.target.closest('[data-a]'); if(!el || el.disabled || U.espera) return;
+  if(U.espera) return;
+  if(repiteOrden(ev)){ const m = U.mov; mueveOrden(m.id, m.dir); pinta(); marcaSitio(m.x, m.y); return; } // conserva el primer punto, para que no derive
+  const el = ev.target.closest('[data-a]'); if(!el || el.disabled) return;
   A[el.dataset.a](el.dataset.v || ''); pinta();
+  if(el.dataset.a === 'mueveEx' && ev.detail > 0) marcaSitio(ev.clientX, ev.clientY);
   const mal = el.classList.contains('btn') && document.querySelector('[aria-invalid=true]'); if(mal) mal.focus();
 });
 document.addEventListener('input', ev => {
