@@ -152,6 +152,7 @@ h1,h2,h3,p,ul,ol{margin:0; padding:0;} ul,ol{list-style:none;}
 /* Pantalla completa */
 #full{position:fixed; z-index:20; inset:0 0 0 50%; transform:translateX(-50%); width:100%; max-width:440px; background:var(--fondo); overflow-y:auto; display:flex; flex-direction:column; gap:var(--e4);
   padding:var(--e4) var(--e4) calc(var(--e5) + env(safe-area-inset-bottom)); font-variant-numeric:tabular-nums;}
+#full.con-pie{padding-bottom:0;} /* con relleno abajo, la barra fija se quedaba 24 px por encima del borde */
 #full>*,#hoja>*{flex-shrink:0;} #toast.arriba{bottom:auto; top:calc(12px + env(safe-area-inset-top));}
 .abajo{margin-top:auto; display:flex; flex-direction:column; gap:var(--e3);}
 .nums{display:grid; grid-template-columns:1fr 1fr; gap:var(--e3);} .nums.uno{grid-template-columns:1fr;}
@@ -274,30 +275,31 @@ const avatar = (q, gr) => `<img class="av${gr ? ' gr' : ''}" src="${AV[q]}" alt=
    obj = repsMin de cada serie · max = repsMax; sin max, repeticiones fijas (repsMin = repsMax) · sin obj, el plan no trae repeticiones
    kg y rir = los previstos, leídos del plan y nunca de la pantalla · cargaFija = la carga no sube ninguna semana
    El tipoCarga va en cada DÍA: S.tipos.
-   Del catálogo (exercises.json): uni = unilateral o con mancuernas · kgPor = 'total' (cuenta una vez) o 'lado' (cuenta doble); sin él, falta confirmarlo
+   kg vacío (null) en peso corporal = 0, sin lastre: así llega en el plan real. Se lee con kgPlan()
+   Del catálogo (exercises.json): kgPor = 'total' (cuenta una vez) o 'lado' (cuenta doble), en todos los ejercicios con carga; sin él, falta confirmarlo
    lastre = dominadas y fondos: su casilla de kilos es lastre
    Solo del prototipo: prev = lo que se hizo la última vez · fijo = sin esfuerzo (rir «-» en el plan) · tipo 'seg' = por segundos */
 const RUT = {
   traccion:{t:'Tracción', aviso:true, ex:[
-    {id:'dom', n:'Dominadas neutras', kg:0, pc:true, lastre:true, s:4, obj:[9,9,8,8], prev:[9,8,8,7], rir:1, desc:180, tempo:'Baja en 2 segundos.', nota:'Si molesta el codo, para.'},
-    {id:'remo', n:'Remo unilateral con apoyo', uni:true, kg:100, s:4, obj:[12,12,12,12], prev:[12,12,11,10], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Nunca al fallo. Si molesta, para.'},
-    {id:'jalon', n:'Jalón agarre ancho', kg:70, s:3, obj:[12,12,12], prev:[12,11,11], rir:1, desc:120, tempo:'Baja en 2 segundos.', nota:''},
-    {id:'rota', n:'Rotación externa con goma', kg:0, pc:true, s:2, obj:[15,15], prev:[15,15], fijo:true, rehab:true, desc:60, tempo:'Lento, sin tirones.', nota:'Si molesta, para.'},
-    {id:'plancha', n:'Plancha frontal', kg:0, pc:true, s:2, obj:[30,30], prev:[30,25], tipo:'seg', rehab:true, desc:60, tempo:'', nota:'Si molesta, para.'},
-    {id:'curl', n:'Curl martillo', uni:true, kgPor:'lado', kg:14, s:3, obj:[12,12,10], prev:[12,11,9], rir:1, desc:90, tempo:'', nota:''}]},
+    {id:'dom', n:'Dominadas neutras', kgPor:'total', kg:null, pc:true, lastre:true, s:4, obj:[9,9,8,8], prev:[9,8,8,7], rir:1, desc:180, tempo:'Baja en 2 segundos.', nota:'Si molesta el codo, para.'},
+    {id:'remo', n:'Remo unilateral con apoyo', kgPor:'total', kg:100, s:4, obj:[12,12,12,12], prev:[12,12,11,10], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Nunca al fallo. Si molesta, para.'},
+    {id:'jalon', n:'Jalón agarre ancho', kgPor:'total', kg:70, s:3, obj:[12,12,12], prev:[12,11,11], rir:1, desc:120, tempo:'Baja en 2 segundos.', nota:''},
+    {id:'rota', n:'Rotación externa con goma', kg:null, pc:true, s:2, obj:[15,15], prev:[15,15], fijo:true, rehab:true, desc:60, tempo:'Lento, sin tirones.', nota:'Si molesta, para.'},
+    {id:'plancha', n:'Plancha frontal', kg:null, pc:true, s:2, obj:[30,30], prev:[30,25], tipo:'seg', rehab:true, desc:60, tempo:'', nota:'Si molesta, para.'},
+    {id:'curl', n:'Curl martillo', kgPor:'lado', kg:14, s:3, obj:[12,12,10], prev:[12,11,9], rir:1, desc:90, tempo:'', nota:''}]},
   empuje:{t:'Empuje', aviso:'', ex:[
-    {id:'press', n:'Press de pecho en máquina', kg:60, s:4, obj:[10,10,10,10], prev:[10,10,9,9], rir:2, desc:120, tempo:'Baja en 2 segundos.', nota:''},
-    {id:'hombro', n:'Press de hombro en máquina', kg:32.5, s:3, obj:[12,12,12], prev:[12,11,10], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'},
-    {id:'lateral', n:'Elevaciones laterales', uni:true, kgPor:'lado', kg:8, s:3, obj:[15,15,15], prev:[15,14,13], rir:1, desc:60, tempo:'', nota:''},
-    {id:'fondos', n:'Fondos con lastre', kg:10, pc:true, lastre:true, s:3, obj:[8,8,8], max:[10,10,10], prev:[9,8,8], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'}]},
+    {id:'press', n:'Press de pecho en máquina', kgPor:'total', kg:60, s:4, obj:[10,10,10,10], prev:[10,10,9,9], rir:2, desc:120, tempo:'Baja en 2 segundos.', nota:''},
+    {id:'hombro', n:'Press de hombro en máquina', kgPor:'total', kg:32.5, s:3, obj:[12,12,12], prev:[12,11,10], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'},
+    {id:'lateral', n:'Elevaciones laterales', kgPor:'lado', kg:10, s:3, obj:[15,15,15], prev:[15,14,13], rir:1, desc:60, tempo:'', nota:''},
+    {id:'fondos', n:'Fondos con lastre', kgPor:'total', kg:10, pc:true, lastre:true, s:3, obj:[8,8,8], max:[10,10,10], prev:[9,8,8], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'}]},
   pierna:{t:'Pierna', aviso:'', ex:[
-    {id:'prensa', n:'Prensa', kg:120, s:4, obj:[12,12,12,12], prev:[12,12,12,11], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Si molesta, para.'},
-    {id:'femoral', n:'Curl femoral de pie', uni:true, kgPor:'total', kg:20, s:3, obj:[12,12,12], prev:[12,12,11], rir:1, desc:90, tempo:'', nota:''},
-    {id:'cuadri', n:'Extensión de cuádriceps', kg:30, cargaFija:true, s:3, obj:[12,12,12], max:[15,15,15], prev:[14,13,13], rir:2, desc:90, tempo:'', nota:'Si molesta, para.'},
-    {id:'gemelo', n:'Elevación de talones', kg:0, pc:true, s:3, obj:[15,15,15], prev:[15,15,15], fijo:true, desc:60, tempo:'Lento.', nota:''}]}
+    {id:'prensa', n:'Prensa', kgPor:'total', kg:120, s:4, obj:[12,12,12,12], prev:[12,12,12,11], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Si molesta, para.'},
+    {id:'femoral', n:'Curl femoral de pie', kgPor:'total', kg:20, s:3, obj:[12,12,12], prev:[12,12,11], rir:1, desc:90, tempo:'', nota:''},
+    {id:'cuadri', n:'Extensión de cuádriceps', kgPor:'total', kg:30, cargaFija:true, s:3, obj:[12,12,12], max:[15,15,15], prev:[14,13,13], rir:2, desc:90, tempo:'', nota:'Si molesta, para.'},
+    {id:'gemelo', n:'Elevación de talones', kg:null, pc:true, s:3, obj:[15,15,15], prev:[15,15,15], fijo:true, desc:60, tempo:'Lento.', nota:''}]}
 };
 const EXI = {};
-Object.keys(RUT).forEach(r => RUT[r].ex.forEach(e => { EXI[e.id] = Object.assign(e, {max:e.max || null, cargaFija:!!e.cargaFija}); }));
+Object.keys(RUT).forEach(r => RUT[r].ex.forEach(e => { EXI[e.id] = Object.assign(e, {max:e.max || null, cargaFija:!!e.cargaFija, kgPor:e.kgPor || null}); }));
 /* tipoCarga de cada día: 'consolidacion', 'descarga', 'vuelta' o 'normal'. Sin él, como 'normal'. No se deduce del texto ni de la fecha.
    Descarga y vuelta cambian el plan de Tracción; las otras dos usan el de arriba. */
 const FASE = {
@@ -362,6 +364,8 @@ const CIH = [['Jueves 7','verde','4 de 5 datos · Te notabas bien'], ['Miércole
 /* ================= Estado ================= */
 const CLAVE = 'prototipo_sensei_rediseno_v3'; // aparte de las claves «sensei_» de la app real
 const sinRir = e => !!e.fijo || e.tipo === 'seg'; // repeticiones fijas y segundos: nunca se pregunta el esfuerzo
+// Kilos del plan. En peso corporal, vacío = 0 (sin lastre). En los demás, vacío = el plan no lo dice
+const kgPlan = e => e.kg == null || e.kg === '' ? (e.pc ? 0 : null) : e.kg;
 const BASE = () => ({v:3, plan:true, hist:false, conectado:false, hoy:4, sem:0, dia:4, tab:'hoy', full:null, off:false, err:false, fase2:false,
   ci:null, log:{}, salt:{}, orden:{}, ses:'nada', ex:null, desc:null, cro:null, ult:null, run:null, runs:{}, rk:null, planes:{}, calz:'',
   nut:{hoy:{}, ayer:{}}, ext:{hoy:[], ayer:[]}, prot:{hoy:null, ayer:null}, pmin:{hoy:'', ayer:''}, nd:'hoy', viernes:null, icu:false, dudas:'',
@@ -372,7 +376,7 @@ function CONDATOS(){
   [['-1:0','pierna'], ['-1:3','empuje'], ['-1:4','traccion'], ['0:0','pierna']].forEach(([k, r]) => {
     s.log[k] = {};
     // La segunda serie va sin esfuerzo a propósito: enseña un dato vacío
-    RUT[r].ex.map(e => PLAN0[e.id]).forEach(e => { s.log[k][e.id] = e.prev.map((n, i) => ({kg:e.kg, reps:n, extra:0, rir:sinRir(e) || i === 1 ? null : e.rir})); });
+    RUT[r].ex.map(e => PLAN0[e.id]).forEach(e => { s.log[k][e.id] = e.prev.map((n, i) => ({kg:kgPlan(e), reps:n, extra:0, rir:sinRir(e) || i === 1 ? null : e.rir})); });
   });
   s.runs = {
     '-1:2':{rondas:4, bloque:10, cam:1, km:5.8, min:51, rpe:2, rpeUlt:2, banda:'si', par:'no', molSig:'no', fc:138, fcmax:149, cad:164, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Volumen', mol:['Ninguna']},
@@ -493,7 +497,7 @@ function compara(e, a, b){
 // Icono y palabra siempre. Ninguno en rojo: no subir no es un fallo
 const EST = {mejora:['bien','sube','Mejora'], igual:['sin','igual','Igual'], debajo:['sin','cae','Por debajo'], nocomp:['sin','nocomp','No comparable'], primera:['sin','suma','Primera vez'], encima:['sin','encima','Por encima del plan'], plan:['bien','ok','Según el plan'], no:['sin','para','Sin hacer']};
 // Lo previsto en cada serie, siempre del plan. null = el plan no lo dice
-const previsto = e => Array.from({length:e.s}, (_, i) => { const min = e.obj && e.obj[i] != null ? e.obj[i] : null; return {kg:e.kg == null ? null : e.kg, rir:sinRir(e) || e.rir == null ? null : e.rir, min, max:e.max && e.max[i] != null ? e.max[i] : min}; });
+const previsto = e => Array.from({length:e.s}, (_, i) => { const min = e.obj && e.obj[i] != null ? e.obj[i] : null; return {kg:kgPlan(e), rir:sinRir(e) || e.rir == null ? null : e.rir, min, max:e.max && e.max[i] != null ? e.max[i] : min}; });
 const suma = (l, c) => l.some(x => x[c] == null) ? null : l.reduce((a, x) => a + x[c], 0);
 const planTxt = e => (e.kg > 0 ? `${e.pc ? '+' : ''}${dec(e.kg)} kg${e.max ? ', ' : ' × '}` : '') + (e.obj ? repsTxt(e) : `${e.s} series`);
 // «RIR 2 · plan 3»: solo si en alguna serie el real quedó por debajo del previsto
@@ -506,9 +510,10 @@ function rirBajo(l, p){
    Semana normal: contra la última vez; con carga fija, subir kilos es «Por encima del plan».
    Consolidación, descarga y vuelta, en este orden:
    a) más kilos que el plan en alguna serie, o más series: por encima.
-   b) más repeticiones que la suma de repsMax: por encima. «Según el plan» si todas las series tienen RIR real, ninguno menor que el previsto, y no son fijas.
+   b) hizo todas las series y todos los kilos, y más repeticiones que la suma de repsMax: por encima. «Según el plan» si todas las series tienen RIR real, ninguno menor que el previsto, y no son fijas.
    c) series y kilos del plan y la suma de repsMin: «Según el plan». En consolidación, si mejora la última vez, «Mejora».
-   d) no llegó, o el plan no trae repeticiones: contra la última vez; «Igual» pasa a «Según el plan». */
+   d) no llegó: contra la última vez, y se dice qué faltó. En descarga y vuelta nunca «Mejora»: «Por debajo».
+      Si el plan no trae repeticiones, pero hizo series y kilos, «Igual» pasa a «Según el plan»; en descarga y vuelta, también «Mejora». */
 function estado(e, k){
   const l = serL(k, e), a = l.filter(Boolean), u = ultimaDe(e, k); if(!a.length) return ['no', '', []];
   const c = compara(e, a, u && u.l.filter(Boolean)), p = previsto(e), T = conPlan(k), era = u && u.l.find(s => s && s.era), uni = e.tipo === 'seg' ? 'segundos' : 'repeticiones';
@@ -518,20 +523,29 @@ function estado(e, k){
   if(masKg && (T || e.cargaFija)) return encima('Más kilos que el plan.' + (e.cargaFija ? ' Este ejercicio va con carga fija.' : ''));
   if(!T) return [c[0], c[1], peso];
   if(a.length > p.length) return encima('Más series que el plan.');
-  const r = tot(a), min = suma(p, 'min'), max = suma(p, 'max');
-  if(max != null && r > max){
+  const r = tot(a), min = suma(p, 'min'), max = suma(p, 'max'), tipo = S.tipos[k], suave = tipo === 'descarga' || tipo === 'vuelta';
+  const cumple = p.every((x, i) => l[i] && l[i].kg != null && x.kg != null && l[i].kg >= x.kg); // todas las series y todos los kilos
+  if(cumple && max != null && r > max){
     const fijas = p.every(x => x.min === x.max), respeta = !fijas && l.every((s, i) => !s || (!!p[i] && s.rir != null && p[i].rir != null && s.rir >= p[i].rir));
     return respeta ? ['plan', `${r} ${uni}, más que las ${max} del plan, pero con el RIR previsto.`, ver] : encima(`${r} ${uni}. El plan llegaba a ${max}.`);
   }
-  if(min != null && r >= min && l.every((s, i) => s && s.kg != null && s.kg === p[i].kg)) return S.tipos[k] === 'consolidacion' && c[0] === 'mejora' ? [c[0], c[1], ver] : ['plan', 'Has hecho lo que pedía el plan.', ver];
-  if(c[0] === 'igual') return ['plan', 'Has repetido la última vez.' + (min != null && r < min ? ` El plan pedía ${min} ${uni}; hiciste ${r}.` : ''), ver];
-  return [c[0], c[1], ver];
+  if(cumple && min != null && r >= min) return tipo === 'consolidacion' && c[0] === 'mejora' ? [c[0], c[1], ver] : ['plan', 'Has hecho lo que pedía el plan.', ver];
+  if(cumple && min == null && (c[0] === 'igual' || (suave && c[0] === 'mejora'))) return ['plan', 'Has hecho las series y los kilos del plan.', ver];
+  // No llegó. falta = [hecho, previsto, unidad] de cada cosa que se quedó corta
+  const corta = p.map((x, i) => ({s:l[i], x})).filter(q => q.s && q.s.kg != null && q.x.kg != null && q.s.kg < q.x.kg).reduce((m, q) => !m || q.s.kg < m.s.kg ? q : m, null), falta = [];
+  if(a.length < p.length) falta.push([a.length, p.length, 'series']);
+  if(corta) falta.push([dec(corta.s.kg), dec(corta.x.kg), 'kg']);
+  if(min != null && r < min) falta.push([r, min, uni]);
+  const lineas = (corta ? [`Hecho: ${enLinea(e, a)}`, `Plan: ${planTxt(e)}`] : []).concat(ver);
+  if(falta.length && suave && (c[0] === 'mejora' || c[0] === 'debajo')) return ['debajo', `Frente a la última vez: ${c[1]}.`, [`Por debajo de lo previsto: ${enumera(falta.map(f => `${f[0]} de ${f[1]} ${f[2]}`))}`].concat(lineas)];
+  if(c[0] === 'igual') return ['igual', c[1], falta.map(f => f[2] === uni ? `El plan pedía ${f[1]}; hiciste ${f[0]}` : `El plan pedía ${f[1]} ${f[2]}; hiciste ${f[0]}`).concat(lineas)];
+  return [c[0], c[1], lineas];
 }
 /* Un solo dato. Récord: mejor que TODAS las sesiones anteriores con el mismo número de series, y al menos dos.
    Sin récord, la primera mejora. Sin mejora, nada. No compiten la rehabilitación, los ejercicios
-   sin esfuerzo, lo que va «Por encima del plan» ni lo que sale «Según el plan». */
+   sin esfuerzo, lo que va «Por encima del plan» ni lo que sale «Según el plan». En descarga y vuelta, nunca. */
 function mejorDia(k){
-  let m = null;
+  let m = null; if(['descarga','vuelta'].includes(S.tipos[k])) return m;
   for(const e of exs(k).filter(x => !x.rehab && !x.fijo && !['encima','plan'].includes(estado(x, k)[0]))){
     const a = hechas(k, e), u = ultimaDe(e, k); if(!a.length || !u) continue;
     const h = sesionesDe(e, k).map(x => ({f:x.f, l:x.l.filter(Boolean)})).filter(x => x.l.length === a.length);
@@ -560,8 +574,8 @@ const enLinea = (e, l) => { const c = cifras(e, l); return / kg$/.test(c[0]) ? `
 const rirDe = l => l.map(s => s.rir).filter(x => x != null); // solo lo que él marcó, nunca el del plan
 const txRir = l => { const r = rirDe(l); return r.length ? `RIR ${dec(media(r))}${r.length < l.length ? ` (${r.length} de ${l.length} series)` : ''}` : 'RIR sin dato'; };
 function numeros(k){
-  // kgPor solo cambia este total. Unilateral o con mancuernas sin kgPor: cuenta una vez y se avisa. El lastre cuenta; el peso corporal, no
-  let kg = 0; const real = [], plan = [], todas = [], dudan = exs(k).filter(e => e.uni && !e.kgPor && hechas(k, e).some(s => s.kg > 0)).map(e => e.n);
+  // kgPor solo cambia este total. Cualquier ejercicio con kilos y sin kgPor cuenta una vez y se avisa. El lastre cuenta; el peso corporal, no
+  let kg = 0; const real = [], plan = [], todas = [], dudan = exs(k).filter(e => !e.kgPor && hechas(k, e).some(s => s.kg > 0)).map(e => e.n);
   exs(k).forEach(e => hechas(k, e).forEach(s => { if(e.tipo !== 'seg') kg += (s.kg || 0) * reps1(s) * (e.kgPor === 'lado' ? 2 : 1); if(sinRir(e)) return; todas.push(e.rir); if(s.rir != null){ real.push(s.rir); plan.push(e.rir); } }));
   // El plan se promedia sobre las mismas series que tienen RIR real: si no, se compararían series distintas
   return {n:nSeries(k), T:nTotal(k), min:minutos(), kg, dudan, rir:media(real), plan:media(real.length ? plan : todas), con:real.length, de:todas.length};
@@ -913,7 +927,7 @@ function historial(){
 
 const DEMOS = [
   ['General', [['datos','Datos de ejemplo'],['nuevo','Sin registros'], ['vacio','Sin plan'], ['carga','Cargando'], ['error','Error al cargar'], ['off','Sin conexión']]],
-  ['Final de sesión y resumen', [['fin:ultima','Antes de la última serie'], ['fin:quedan','Quedan series'], ['res:mejora','Completa con mejora'], ['res:descarga','Descarga según el plan'], ['res:parcial','Sesión parcial'], ['res:primera','Primera vez de un ejercicio'], ['res:corto','Sin 6 meses ni 1 año'], ['res:consolidacion','Consolidación, sin récord'], ['res:encima','Descarga, más kilos'], ['res:conrir','Consolidación, más reps con su RIR'], ['res:vuelta','Vuelta, más reps y RIR bajo'], ['res:lastre','Dominadas con 89 en el historial'], ['res:fija','Carga fija, más kilos']]],
+  ['Final de sesión y resumen', [['fin:ultima','Antes de la última serie'], ['fin:quedan','Quedan series'], ['res:mejora','Completa con mejora'], ['res:descarga','Descarga según el plan'], ['res:parcial','Sesión parcial'], ['res:primera','Primera vez de un ejercicio'], ['res:corto','Sin 6 meses ni 1 año'], ['res:consolidacion','Consolidación, sin récord'], ['res:encima','Descarga, más kilos'], ['res:conrir','Consolidación, más reps con su RIR'], ['res:vuelta','Vuelta, más reps y RIR bajo'], ['res:lastre','Dominadas con 89 en el historial'], ['res:fija','Carga fija, más kilos'], ['res:menoskg','Consolidación, menos kilos y más reps'], ['res:dosseries','Consolidación, 2 series de 3'], ['res:bajo','Descarga, sin llegar al plan'], ['res:conlastre','Dominadas, lastre añadido'], ['res:sinkgpor','Falta confirmar cómo se anota']]],
   ['Semáforo en Hoy', [['sem:bien','Solo «Bien»'], ['sem:regular','Solo «Regular»'], ['sem:mal','Solo «Mal»'], ['sem:tsb','«Bien» y TSB'], ['sem:verde','Verde'], ['sem:amarillo','Amarillo'], ['sem:dos','Amarillo, faltan datos'],['sem:rojo','Rojo']]],
   ['Hoy toca running', [['run','Sin check-in'], ['run:verde','En verde'], ['run:amarillo','En amarillo'], ['run:dos','Amarillo, faltan datos'],['run:rojo','En rojo'], ['run:mal','Rojo por sensación'], ['run:bien','Solo sensación'], ['run:tsb','Faltan datos'], ['finrun','Carrera terminada']]],
   ['Fase 1 de 10 km, con 8 rondas', [['f1:no','No limpia'], ['f1:falta','Faltan datos'], ['f1:limpia','Limpia: pasa'], ['f1:calle','En la calle'], ['f1:texto','Terreno sin reconocer'], ['f1:valida','Marcada no válida'],['fase2','Fase 2 en marcha']]]
@@ -938,6 +952,15 @@ const DRES = {
   lastre:{s:{tipos:{}, tiempo:minEj(62)}, l:Object.assign({}, RCONS, {dom:[[0,9,1],[0,9,1],[0,8,1],[0,8,0]]})}, // sin tipoCarga: comparación normal
   fija:{s:{tipos:{'0:4':'normal'}, tiempo:minEj(60), px:{curl:{cargaFija:true}}}, l:Object.assign({}, RCONS, {curl:[[16,12,1],[16,11,1],[16,9,0]]})}
 };
+// u = la última vez de ese ejercicio, cambiada para el ejemplo: [kilos, repeticiones]
+const P90 = {kg:90, s:3, obj:[10,10,10], max:[12,12,12]}, P70 = Object.assign({}, P90, {kg:70}), tres = (kg, n) => [[kg,n],[kg,n],[kg,n]];
+Object.assign(DRES, {
+  menoskg:{s:{tiempo:minEj(60), px:{remo:P90, jalon:P90}}, u:{remo:tres(90,10), jalon:tres(80,10)}, l:Object.assign({}, RCONS, {remo:tres(80,15), jalon:tres(80,15)})},
+  dosseries:{s:{tiempo:minEj(55), px:{jalon:P70}}, l:Object.assign({}, RCONS, {jalon:[[70,20,1],[70,20,0]]})},
+  bajo:{s:{tipos:{'0:4':'descarga'}, tiempo:minEj(41), px:{jalon:P70}}, u:{remo:tres(85,11), jalon:[[70,9],[70,8],[70,8]]}, l:Object.assign({}, DRES.descarga.l, {remo:tres(85,12), jalon:tres(70,9)})},
+  conlastre:{s:{tiempo:minEj(62)}, l:Object.assign({}, RCONS, {dom:[[5,9,1],[5,9,1],[5,8,1],[5,8,0]]})},
+  sinkgpor:{s:{tiempo:minEj(61), px:{jalon:{kgPor:null}}}, l:RCONS} // el único estado con un ejercicio sin kgPor
+});
 DRES.encima = {s:DRES.descarga.s, l:Object.assign({}, DRES.descarga.l, {remo:[[95,12,3],[95,12,3],[95,12,2]]})};
 V.ajustes = () => cab('sensei', 'Sensei', 'Ajustes') + `
   <section class="card"><h2 class="t2">Conexiones</h2>${ir('token', S.conectado ? 'Plan conectado' : 'Conectar mi plan', S.conectado ? 'Todo subido.' : S.plan ? 'Ahora usas uno de ejemplo.' : 'Necesitas tu clave de GitHub.')}${ir('icu', 'intervals.icu', S.icu ? 'Conectado. Última lectura: hoy, 7:40.' : 'Sin conectar.')}${ir('dudas', 'Botón de dudas', S.dudas ? 'Abre tu proyecto de Claude.' : 'Falta el enlace de tu proyecto.')}</section>
@@ -1081,7 +1104,7 @@ function pinta(){
   else if(S.err) M.innerHTML = cab('sensei', fTxt(hoyK()), 'Algo ha fallado') + vacio('sensei', 'No hemos podido cargar tu plan', 'Tus registros siguen a salvo.', btn('reintenta', 'Reintentar'));
   else M.innerHTML = (S.off ? nota('info', 'red', 'Sin conexión. Todo se guarda aquí.') : '') + V[S.tab]();
   T.innerHTML = [['hoy','Hoy'],['rutinas','Rutinas'],['nutricion','Nutrición'],['progreso','Progreso'],['ajustes','Ajustes']].map(t => `<button type="button" class="tab" data-a="tab" data-v="${t[0]}" ${S.tab === t[0] ? 'aria-current="page"' : ''}>${ic(t[0])}${t[1]}</button>`).join('');
-  X.hidden = !S.full; X.classList.toggle('noche', noche); X.innerHTML = S.full ? F[S.full]() : '';
+  X.hidden = !S.full; X.classList.toggle('noche', noche); X.innerHTML = S.full ? F[S.full]() : ''; X.classList.toggle('con-pie', !!X.querySelector('.pie'));
   const abierta = !W.hidden; W.hidden = !U.hoja; W.classList.toggle('noche', noche);
   $('hoja').innerHTML = U.hoja ? H[U.hoja]() : '';
   document.querySelector('meta[name=theme-color]').content = noche ? '#0e1013' : '#f1f3f5';
@@ -1314,6 +1337,7 @@ const A = {
     const [g, x] = v.split(':');
     if(g === 'res') Object.assign(S, JSON.parse(JSON.stringify(DRES[x].s))); // copia: la duración se modifica después
     if(x === 'lastre') S.log['-1:4'].dom.forEach(s => { s.kg = 89; }); // el fallo del historial, tal como está guardado
+    if(g === 'res' && DRES[x].u) Object.keys(DRES[x].u).forEach(id => { S.log['-1:4'][id] = DRES[x].u[id].map(([kg, reps]) => ({kg, reps, extra:0, rir:null})); });
     if(S.paron){ S.log = {}; S.runs = {}; }
     aplicaFase(); U.rx = {}; U.preg = false; U.las = null;
     if(g === 'res'){

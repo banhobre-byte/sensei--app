@@ -83,8 +83,11 @@
 | — | Más kilos que el plan. / Más series que el plan. / {38} repeticiones. El plan llegaba a {36}. |
 | — | RIR {2} · plan {3} (por debajo en {1} de {3} series) |
 | — | {38} repeticiones, más que las {36} del plan, pero con el RIR previsto. |
-| — | Has repetido la última vez. El plan pedía {34} repeticiones; hiciste {32}. |
-| — *(sin `kgPor`, bajo el total)* | Falta confirmar cómo se anota: {Remo unilateral con apoyo} |
+| — *(«Igual», sin llegar al plan)* | El plan pedía {34}; hiciste {32} / El plan pedía {90} kg; hiciste {80} kg |
+| — *(«Por debajo», en descarga y vuelta)* | Por debajo de lo previsto: {27} de {30} repeticiones / {85} de {90} kg / {2} de {3} series |
+| — *(lo mismo, al tocar)* | Frente a la última vez: {+2 repeticiones}. |
+| — *(el plan no trae repeticiones)* | Has hecho las series y los kilos del plan. |
+| — *(con kilos y sin `kgPor`, bajo el total)* | Falta confirmar cómo se anota: {Jalón agarre ancho} |
 | — *(89 kg en el historial)* | La última vez hay {89} kg en el lastre: es tu peso, no cuenta. |
 | — | Series · Duración · Kilos movidos · RIR medio |
 | — *(no consta el inicio)* | Sin dato · No consta el inicio |

@@ -152,11 +152,26 @@ Esta tabla vale para los días normales y para los que no traen `tipoCarga`. La 
 | Orden | Hoy frente al plan | Estado |
 |---|---|---|
 | a | Más kilos en alguna serie, o más series | Por encima del plan |
-| b | Más repeticiones en total que la suma de `repsMax` | Por encima del plan |
+| b | Hizo todas las series y todos los kilos, y más repeticiones en total que la suma de `repsMax` | Por encima del plan |
 | b, excepción | Lo mismo, pero todas las series tienen RIR real y ninguno es menor que el previsto | Según el plan |
 | c | Hizo las series y los kilos, y llegó a la suma de `repsMin` | Según el plan. Solo en consolidación, si mejora la última vez, «Mejora» |
-| d | No llegó, o el plan no trae repeticiones | La tabla de arriba, y «Igual» pasa a «Según el plan» |
+| d | El plan no trae repeticiones, pero hizo las series y los kilos | La tabla de arriba, y «Igual» pasa a «Según el plan». En descarga y vuelta, «Mejora» también |
+| e | No llegó a las series, a los kilos o a las repeticiones | La tabla de arriba, con lo que faltó. En descarga y vuelta, en vez de «Mejora», «Por debajo» |
 
+**Cuando no llega al plan** (caso e):
+
+| Qué da la tabla de arriba | Consolidación | Descarga y vuelta |
+|---|---|---|
+| Mejora | Mejora | **Por debajo**: «Por debajo de lo previsto: 27 de 30 repeticiones» |
+| Igual | Igual: «El plan pedía 34; hiciste 32» | Lo mismo |
+| Por debajo | Por debajo | Por debajo, con «Por debajo de lo previsto: …» |
+| No comparable o Primera vez | Sin cambios | Sin cambios |
+
+- **Si faltaron kilos o series**, el detalle lo dice: «85 de 90 kg», «2 de 3 series». Si faltó más de una cosa, salen todas.
+- **Con menos kilos que el plan** se enseñan además lo hecho y lo previsto.
+- **Ejemplo.** Plan 90 kg × 10 a 12, hoy 80 kg × 15. Última vez 90 × 10: «No comparable». Última vez 80 × 10: «Mejora» en consolidación; «Por debajo» en descarga y vuelta.
+- **Descarga y vuelta nunca dan «Mejora»**, ni récord, ni «Lo mejor del día».
+- **Kilos vacíos en el plan, en peso corporal:** son 0, sin lastre. Añadir lastre es «Por encima del plan». En los demás ejercicios, vacío es que el plan no lo dice.
 - **La excepción de b no vale** si falta algún RIR o si las repeticiones son fijas (`repsMin` igual a `repsMax`).
 - **RIR real menor que el previsto:** se enseñan los dos, «RIR 2 · plan 3», sin cambiar el estado. Si solo pasa en algunas series, dice en cuántas.
 - **`cargaFija`:** subir kilos es «Por encima del plan» también en un día normal.
@@ -175,11 +190,12 @@ Esta tabla vale para los días normales y para los que no traen `tipoCarga`. La 
 
 | Ejercicio | Cuenta |
 |---|---|
-| `kgPor` = «lado» (laterales, curl martillo con mancuernas) | Doble |
-| `kgPor` = «total» (curl femoral de pie) | Una vez |
-| Unilateral o con mancuernas, sin `kgPor` | Una vez, con el aviso «Falta confirmar cómo se anota: {ejercicio}» |
-| Máquina, barra o polea a dos manos | Una vez |
+| `kgPor` = «lado» (elevaciones laterales, 10 kg por mancuerna; curl martillo) | Doble |
+| `kgPor` = «total» (remo unilateral, remo convergente, press inclinado en máquina, curl femoral de pie) | Una vez |
+| Con kilos y sin `kgPor`, sea cual sea | Una vez, con el aviso «Falta confirmar cómo se anota: {ejercicio}» |
 | Sin peso externo | No suma |
+
+Sensei pondrá `kgPor` en todos los ejercicios con carga. También hace falta en dominadas y fondos: si llevan lastre, son kilos.
 
 ### Paso 7 · Comer
 

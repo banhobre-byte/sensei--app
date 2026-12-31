@@ -2,7 +2,7 @@
 
 **Para verlo:** abre `prototipo.html` en el móvil. Entra directo en Hoy, con datos inventados. En Ajustes › «Estados del prototipo» hay atajos en cinco grupos: general, final de sesión y resumen, semáforo, «Hoy toca running» y fase 1 de 10 km.
 
-**Lo último:** las respuestas de Sensei sobre el final de sesión. Punto por punto y con las dudas abiertas, en `07-cambios-revision.md`, apartado 8. La pantalla resumen, en el 7.
+**Lo último:** los seis retoques que cierran el resumen de sesión. Punto por punto, en `07-cambios-revision.md`, apartado 9. No quedan dudas abiertas. La pantalla resumen, en el 7 y el 8.
 
 Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartado 0. Los ocho arreglos y las cuatro decisiones, en el 1.
 
@@ -18,8 +18,9 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 - **Calle:** «Mantenimiento: no cuenta para cerrar la fase». Suma minutos y carga. El terreno se elige con botones: Cinta, Calle u Otro.
 - **Publicar:** la versión de pruebas aislada va antes que nada. Lo que entra en `main` llega solo a tu móvil.
 - **Kcal de los equivalentes:** en un campo aparte de `nutrition.json`. Lo que no se pueda estimar, «sin dato».
-- **«Por encima del plan»:** estado nuevo y neutro. En consolidación, descarga y vuelta se mira primero el plan y después la última vez.
-- **Campos nuevos, opcionales, que rellena Sensei:** `tipoCarga` en cada día, `repsMin` y `repsMax` en cada serie, `cargaFija` en cada ejercicio y `kgPor` en `exercises.json`.
+- **«Por encima del plan»:** estado nuevo y neutro. En consolidación, descarga y vuelta se mira primero el plan y después la última vez. Por repeticiones, solo si hizo todas las series y todos los kilos.
+- **Descarga y vuelta nunca dan «Mejora».** Si no llega al plan, «Por debajo», en gris y con lo que faltó.
+- **Campos nuevos que rellena Sensei:** `tipoCarga` en cada día, `repsMin` y `repsMax` en cada serie, `cargaFija` en cada ejercicio y `kgPor` en `exercises.json`, en todos los ejercicios con carga. Si falta `kgPor`, cuenta una vez y avisa.
 - **Lastre de 50 kg o más en dominadas y fondos:** es el peso corporal. No cuenta y el historial no se reescribe.
 - **Nutrición se subirá a sensei-data**, agrupada y solo desde el cambio. El texto para Itamae queda como respaldo.
 
@@ -38,7 +39,7 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 
 ## Lo que debes saber
 
-- **Nadie ha ejecutado el prototipo todavía.** No tenía permiso, ni para comprobar la sintaxis. Lo he revisado leyéndolo, y eso no detecta todos los fallos. Hay que abrirlo antes de darlo por bueno.
+- **Sensei probó el prototipo en un móvil simulado, y funciona.** Los últimos seis retoques son posteriores y nadie los ha ejecutado: no tenía permiso, ni para comprobar la sintaxis. Hay que abrirlo otra vez, a 360 px, antes de darlo por cerrado.
 - **Sin VFC y temperatura no hay verde, y hoy se escriben a mano.** No llegan por intervals.icu (`index.html:2231`).
 - **Tu historial cambiará de aspecto.** Los verdes antiguos sin el mínimo pasarán a «Faltan datos». También las carreras «limpias» en las que no consta si hubo molestias.
 - **Una copia hoy no permite volver atrás.** Al importarla se mezcla con lo que hay. Antes de tocar datos hace falta una restauración que sustituya, que guarde antes un archivo fuera de la app y que no funcione con una sesión en marcha: `07`, punto 6.1.
@@ -58,8 +59,9 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 
 ## Confirmado
 
-Ya no quedan preguntas abiertas de la revisión anterior. Las del final de sesión están en `07`, punto 8.6.
+Ya no quedan preguntas abiertas, tampoco del final de sesión.
 
+- **Cómo se anotan los kilos:** «total» en remo unilateral, remo convergente y press inclinado en máquina. «Lado» en elevaciones laterales, 10 kg por mancuerna.
 - **Mínimo de tres datos para el verde.** Si un día no escribes VFC o temperatura, la app te desaconsejará correr aunque te encuentres bien.
 - **Fase 1 solo en cinta.** Una carrera de 8 rondas en la calle no la cierra.
 - **Pulso sin banda = falta el dato.**

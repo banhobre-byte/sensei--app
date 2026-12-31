@@ -1,10 +1,10 @@
 # 07 · Cambios de la revisión
 
-> **Aviso.** «Hecho» significa diseñado y escrito en el prototipo o en los documentos. **No significa probado:** no tenía permiso para ejecutar el código, ni siquiera para comprobar la sintaxis. Lo he revisado leyéndolo. Antes de publicar hay que abrirlo en un móvil.
+> **Aviso.** «Hecho» significa diseñado y escrito en el prototipo o en los documentos. **No significa probado por mí:** no tenía permiso para ejecutar el código, ni siquiera para comprobar la sintaxis. Sensei abrió el prototipo en un móvil simulado, hasta el apartado 8, y funciona. **Los seis retoques del apartado 9 son posteriores y nadie los ha ejecutado.** Donde los apartados 0 a 8 digan «sin ejecutar» o «probarlo», se refieren a mí y a su momento.
 
 **Hecho** · **Simulado**: se ve, pero no hace lo real · **Parcial**: falta algo, y digo qué · **No hecho**
 
-Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado · 7, final de sesión y resumen · **8, respuestas de Sensei (lo último, 31 de diciembre)**.
+Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado · 7, final de sesión y resumen · 8, respuestas de Sensei · **9, los últimos seis retoques (lo último, 31 de diciembre)**.
 
 ## 0. Cinco retoques
 
@@ -414,17 +414,19 @@ Tarjetas, iconos de estado, botones fijos y colores de la pantalla. Por sí solo
 
 1. **Tipo de semana y repeticiones previstas.** Respondida: campos nuevos en el plan (8.1).
 2. **Subir kilos en consolidación o descarga.** Respondida: «Por encima del plan» (8.2).
-3. **Kilos en los ejercicios a una mano.** Respondida en parte: `kgPor` (8.1). Quedan tres ejercicios por confirmar (8.6).
+3. **Kilos en los ejercicios a una mano.** Respondida: `kgPor` (8.1), con los tres ejercicios que faltaban ya confirmados (9.1).
 
 ---
 
 ## 8. Respuestas de Sensei
 
+> El apartado 9 corrige partes de este: reglas b y d, `kgPor` y kilos vacíos. Donde no coincidan, vale el 9.
+
 Encargo del 31 de diciembre, sobre las dudas de 7.6. «Hecho» es hecho en el prototipo, con datos inventados, y en los documentos.
 
 **Sin ejecutar.** Comprobar la sintaxis con Node pedía un permiso que no tuve, y no hay navegador. Los resultados que doy salen de seguir el código a mano.
 
-Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen», los cinco últimos.
+Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen», de «Descarga, más kilos» a «Carga fija, más kilos».
 
 ### 8.1 Punto por punto
 
@@ -442,8 +444,8 @@ Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen»
 | No compite por récord ni por «Lo mejor del día» | Hecho | |
 | «RIR 2 · plan 3» | Hecho | |
 | **3. `kgPor`** | Hecho | Laterales y curl martillo, lado. Curl femoral de pie, total |
-| «Falta confirmar cómo se anota» | Hecho | Bajo el total y en el texto copiado. Se ve con el remo unilateral |
-| Remo convergente y press inclinado con mancuernas | No hecho | No están en el ejemplo. Con la misma regla, saldría el mismo aviso |
+| «Falta confirmar cómo se anota» | Hecho | Bajo el total y en el texto copiado. Dónde se ve ahora, en 9.1 |
+| Remo convergente y press inclinado en máquina | Confirmados | «Total», según Fernando. No están en el ejemplo |
 | Campo en `exercises.json` | No hecho | Lo rellena Sensei. El archivo no está en esta copia |
 | **4. Lastre de 50 kg o más = sin lastre** | Hecho | Se corrige al leer. Lo guardado no cambia |
 | Pregunta «¿Es lastre o tu peso?» | Hecho | Sale al marcar o corregir la serie, antes de guardar. No mientras escribe |
@@ -480,8 +482,8 @@ Icono y color de «Por encima del plan», y dónde van las líneas nuevas. No se
 | **`repsMin`, `repsMax`** | Campos nuevos en cada serie. Enteros. `reps` sigue vacío | No. Ausentes = regla anterior |
 | **`cargaFija`** | Campo nuevo en cada ejercicio del plan | No. Ausente = no es fija |
 | **Leer lo previsto** | `kg` y `rir` de cada serie, en `weekDataGlobal.overrides`. Ahí siguen intactos: lo guardado se mezcla sobre una copia (1352-1373). No leerlos de esa copia ni de las casillas | No |
-| **`kgPor`** | Campo nuevo en `exercises.json`, «total» o «lado». La app ya descarga y guarda ese archivo (2971-2974). El ejercicio del plan se busca ahí por nombre y alias (3839) | No. Ausente en uno unilateral o con mancuernas = una vez y aviso |
-| **Saber cuál es unilateral o con mancuernas** | El campo unilateral del catálogo, según Sensei. **El de mancuernas no sé si existe:** no tengo el archivo | Por comprobar |
+| **`kgPor`** | Campo nuevo en `exercises.json`, «total» o «lado». La app ya descarga y guarda ese archivo (2971-2974). El ejercicio del plan se busca ahí por nombre y alias (3839) | No. Ausente en uno con kilos = una vez y aviso |
+| **Saber cuál es unilateral o con mancuernas** | Ya no hace falta: el aviso depende solo de que haya kilos y falte `kgPor` (9.1) | No |
 | **Lastre de 50 kg o más** | `kg` en `sensei_history`, solo dominadas y fondos. Hay que corregirlo en cada lector: 1182-1202 (volumen y mejor serie), 1205-1229 (comparación por serie), 2888 (objetivos) y 3871 (Progreso) | **No reescribir.** Se corrige al leer |
 | **Límite que ya existía** | Progreso ya descarta 60 kg o más, solo en fondos (3871). Pasa a 50, para que haya una sola regla | No |
 | **Pregunta del lastre** | Marca nueva y opcional en la serie, por ejemplo `lastreOk`. `logStrengthHistory` (2063) monta la serie desde la pantalla y hoy la perdería | No. Ausente = se aplica la regla de los 50 kg |
@@ -497,6 +499,69 @@ Icono y color de «Por encima del plan», y dónde van las líneas nuevas. No se
 
 ### 8.6 Dudas
 
-1. **Para Sensei: ¿menos kilos que el plan, pero más repeticiones que `repsMax`?** Tu regla b va antes que la c, así que ahora sale «Por encima del plan»: por ejemplo, 80 kg × 15 con un plan de 90 kg × 10 a 12. Con RIR alto saldría «Según el plan», y no hizo esos kilos. Propongo exigir en b los kilos del plan y, si no llegó, comparar con la última vez.
-2. **Para Sensei: ¿repetir la última vez sin llegar al plan es «Según el plan»?** He dejado mi regla anterior, como pide tu punto d. Pero ahora la app sabe que no llegó. Se ve en «Consolidación, sin récord»: 32 dominadas, plan 34. Propongo que salga «Igual».
-3. **Para Fernando: ¿cómo anotas los kilos en remo unilateral, remo convergente y press inclinado con mancuernas?** ¿Los de un lado o la suma de los dos? Hasta saberlo, cuentan una vez y sale el aviso.
+Las tres, cerradas:
+
+1. **¿Menos kilos que el plan, pero más repeticiones que `repsMax`?** La regla b exige todas las series y todos los kilos. Si no, se compara con la última vez.
+2. **¿Repetir la última vez sin llegar al plan?** «Igual», con «El plan pedía 34; hiciste 32».
+3. **¿Cómo se anotan remo unilateral, remo convergente y press inclinado?** «Total» en los tres, confirmado por Fernando. El press inclinado es en máquina.
+
+---
+
+## 9. Últimos seis retoques
+
+Encargo del 31 de diciembre. «Hecho» es hecho en el prototipo, con datos inventados, y en los documentos.
+
+**Sin ejecutar.** No tuve permiso para lanzar Node ni un navegador. Los resultados salen de seguir el código a mano. Falta abrirlo a 360 px, sobre todo por el punto 6.
+
+### 9.1 Punto por punto
+
+| # | Punto | Estado | Detalle |
+|---|---|---|---|
+| 1 | Regla b | Hecho | Pide todas las series y todos los kilos. Con menos kilos, compara con la última vez y enseña «Hecho» y «Plan» |
+| 2 | Repetir sin llegar | Hecho | «Igual», con «El plan pedía 34; hiciste 32». «Según el plan» solo si el plan no trae repeticiones y además hizo series y kilos |
+| 3 | Descarga y vuelta, nunca «Mejora» | Hecho | «Por debajo», en gris, con las repeticiones, los kilos o las series que faltaron |
+| 4 | Kilos vacíos en el plan | Hecho | En peso corporal son 0. El plan de ejemplo ya los trae vacíos, como el real |
+| 5 | `kgPor` | Hecho | Regla única: con kilos y sin `kgPor`, cuenta una vez y avisa. Remo en «total», sin aviso. Laterales en «lado», a 10 kg. Todos los ejercicios de ejemplo con carga lo llevan |
+| 5 | Press inclinado en máquina | Hecho | Solo aparecía en estos documentos |
+| 5 | Un ejemplo sin `kgPor` | Hecho | Jalón agarre ancho, solo en «Falta confirmar cómo se anota» |
+| 6 | Barra fija del resumen | Hecho | La pantalla tenía un relleno de 24 px debajo de la barra. Quitado. El margen para los gestos del móvil queda dentro de la barra |
+
+**Lo que debe salir en cada ejemplo.** Ajustes › Estados del prototipo › «Final de sesión y resumen», los cinco últimos y uno anterior.
+
+| Estado del prototipo | Ejercicio | Resultado |
+|---|---|---|
+| Consolidación, menos kilos y más reps | Remo: 80 × 15, plan 90 × 10 a 12, última vez 90 × 10 | No comparable, con «Hecho» y «Plan» |
+| El mismo | Jalón: 80 × 15, mismo plan, última vez 80 × 10 | Mejora, con «Hecho» y «Plan» |
+| Consolidación, 2 series de 3 | Jalón: 70 × 20-20, plan 3 series de 10 a 12 | No comparable. Antes, «Por encima del plan» |
+| Descarga, sin llegar al plan | Jalón: 27 repeticiones, última vez 25 | Por debajo de lo previsto: 27 de 30 repeticiones |
+| El mismo | Remo: 85 kg, plan 90, última vez 85 | Por debajo de lo previsto: 85 de 90 kg |
+| Dominadas, lastre añadido | 5 kg, con los kilos del plan vacíos | Por encima del plan |
+| Falta confirmar cómo se anota | Jalón, sin `kgPor` | El aviso, bajo los kilos movidos |
+| Consolidación, sin récord | Dominadas: 32, plan 34, última vez 32 | Igual, «El plan pedía 34; hiciste 32» |
+
+### 9.2 Lo que he interpretado
+
+- **Si faltaron series, también se dice:** «2 de 3 series». Si faltó más de una cosa, salen todas.
+- **«Por debajo de lo previsto» sale también cuando ya era «Por debajo»** frente a la última vez, en descarga y vuelta.
+- **«Hecho» y «Plan» salen siempre que falten kilos**, no solo si además hay más repeticiones.
+- **Descarga y vuelta sin repeticiones en el plan:** si hizo las series y los kilos y supera la última vez, «Según el plan». No faltó nada, así que «Por debajo» no sería verdad.
+- **En descarga y vuelta no sale «Lo mejor del día».** Un récord ahí diría «Mejora» con otras palabras.
+
+### 9.3 Solo aspecto
+
+La barra fija del resumen (punto 6). No depende de ningún dato.
+
+### 9.4 Cambia datos o funcionamiento
+
+| Cambio | Dato afectado | ¿Migración? |
+|---|---|---|
+| **Reglas b, d y descarga y vuelta** (1, 2 y 3) | Ninguno nuevo: usa `tipoCarga`, `repsMin`, `repsMax` y los kilos del plan. Solo cambia cómo se calcula el estado | No: el estado no se guarda |
+| **Kilos vacíos** (4) | `kg` de cada serie del plan (en `week.json`, `""`). Se lee como 0 solo en peso corporal. La app ya sabe cuáles son: `pesoCorporal`, del catálogo (`index.html:3845`) | No. No se escribe el 0 en el plan |
+| **Kilos vacíos en el historial** | `sensei_history`, en peso corporal. **El prototipo guarda 0; la app puede guardar vacío.** Al comparar hay que leerlos igual, o saldrá «No comparable» por falta de kilos | No reescribir. Se lee como 0 |
+| **`kgPor`** (5) | El campo de 8.4, ahora en todos los ejercicios con carga, también dominadas y fondos por si llevan lastre. No hace falta campo de mancuernas | No. Ausente y con kilos = una vez y aviso |
+
+**Cuándo:** todo va con la pantalla resumen, después de la fase 8 (8.5). Sensei puede rellenar `kgPor` cuando quiera.
+
+### 9.5 Dudas
+
+Ninguna abierta.

@@ -118,9 +118,6 @@ Tracción · Viernes, 8 de enero
 ┌ Kilos movidos ┐ ┌ RIR medio ────┐
 │ 7.471         │ │ 1,5           │
 │ Sin tu peso   │ │ Plan: 1,3     │
-│ Falta confir- │ │               │
-│ mar cómo se   │ │               │
-│ anota: Remo…  │ │               │
 └───────────────┘ └───────────────┘
 ┌ Lo mejor del día ───────────────┐
 │ Dominadas neutras: 34, tu récord│
@@ -141,7 +138,7 @@ Es el estado «Completa con mejora» del prototipo, con las cifras calculadas a 
 
 - **Titular:** «Sesión completa» o «Sesión parcial: 5 de 6 ejercicios». Un ejercicio cuenta si tiene todas sus series. Debajo, qué quedó sin hacer.
 - **Día de consolidación o descarga:** «Repetir cargas es cumplir», bajo el titular. En vuelta, «Hacer lo previsto es cumplir». Sale del `tipoCarga` del día.
-- **Kilos movidos:** los ejercicios anotados por lado cuentan doble. Si falta saber cómo se anota uno, cuenta una vez y lo dice debajo.
+- **Kilos movidos:** los ejercicios anotados por lado cuentan doble. Un ejercicio con kilos y sin `kgPor` cuenta una vez, y debajo sale «Falta confirmar cómo se anota: {ejercicio}». En el prototipo solo se ve en el estado «Falta confirmar cómo se anota».
 - **Duración:** desde «Empezar sesión», sin pausas. Si marcó la primera serie desde la lista, «Sin dato»: no consta el inicio.
 - **RIR medio:** solo series con RIR real, y dice cuántas. El del plan se promedia sobre esas mismas series.
 - **Tabla:** a la vista, hoy y la última vez. Al tocar, hace 6 meses, hace 1 año, el motivo del estado y las series para corregirlas.
@@ -157,9 +154,10 @@ Es el estado «Completa con mejora» del prototipo, con las cifras calculadas a 
 │ 1 de 3 series)                  │
 ```
 
+- **No llegó al plan** (consolidación, descarga y vuelta): lo que faltó, siempre a la vista bajo el estado y en gris. «Igual» con «El plan pedía 34; hiciste 32». En descarga y vuelta, «Por debajo» con «Por debajo de lo previsto: 27 de 30 repeticiones». Con menos kilos que el plan, también «Hecho» y «Plan».
 - **Lastre antiguo de 50 kg o más:** «La última vez hay 89 kg en el lastre: es tu peso, no cuenta.»
 - **Molestias:** Ninguna, o una o varias zonas con dolor de 0 a 10. Otro toque lo quita. Sin tocar, vacío.
-- **Botones:** fijos abajo, de 56 px. Las series se guardan antes: cerrar la app aquí no pierde nada.
+- **Botones:** fijos, de 56 px, pegados al borde inferior: no se ve texto por debajo. Las series se guardan antes: cerrar la app aquí no pierde nada.
 - **Sin ninguna serie:** «Sesión sin registros» y «Volver a Hoy».
 
 ## 4. Running
