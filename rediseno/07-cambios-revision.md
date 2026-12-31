@@ -4,7 +4,7 @@
 
 **Hecho** · **Simulado**: se ve, pero no hace lo real · **Parcial**: falta algo, y digo qué · **No hecho**
 
-Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado.
+Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado · **7, final de sesión y resumen (lo último, 31 de diciembre)**.
 
 ## 0. Cinco retoques
 
@@ -337,3 +337,80 @@ La fase 8 va casi al final porque toca el historial de fuerza, el más valioso. 
 - **Sin clave de sensei-data**, o apuntando a un repositorio de pruebas. Si no, subiría días de prueba encima de los reales.
 - **Con una copia real cargada**, para probar con historial de verdad. No hace falta esperar a la fase 3: en una app vacía, importar como hoy no mezcla nada.
 - **Con un rótulo fijo de «Pruebas»**, para no entrenar en ella por error.
+
+---
+
+## 7. Final de sesión y pantalla resumen
+
+Encargo del 31 de diciembre. «Hecho» es hecho en el prototipo, con datos inventados. **Sin ejecutar:** el entorno pedía un permiso para lanzar Node que no tuve, y no hay navegador. Lo he revisado leyéndolo.
+
+Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen».
+
+### 7.1 Punto por punto
+
+| Punto | Estado | Detalle |
+|---|---|---|
+| **1. Aviso antes de la última serie** | Hecho | En la serie, en el descanso previo, en Rutinas y por voz |
+| Al marcarla, sin descanso | Hecho | Pide el RIR y pasa al resumen. Un toque en el RIR ya avanza |
+| Voz y vibración | Hecho | Al llegar al resumen. Dependen del navegador y de los interruptores de Ajustes |
+| «Última» es la última pendiente | Hecho | En el ejemplo queda una serie de jalón, tercero de la lista |
+| «Te quedan 2 series de…» | Hecho | «Volver» y «Finalizar así» |
+| Pausar no enseña el resumen | Hecho | En el prototipo ya era así. **En la app actual sí lo enseña** (2049 y 2031-2060) |
+| **2a. Titular** | Hecho | Cuenta ejercicios con todas sus series |
+| 2b. Cuatro cifras | Hecho | La duración sale «Sin dato» si no consta el inicio |
+| 2c. Lo mejor del día | Hecho | Récord; si no hay, la primera mejora; si tampoco, nada |
+| 2d. Tabla por ejercicio | Hecho | Hoy y última vez a la vista; el resto, al tocar |
+| 2e. Molestias | Hecho | Se pueden marcar varias zonas. «Otra» no deja escribir cuál |
+| 2f. Botones | Hecho | Fijos abajo |
+| **3. Cómo se compara** | Hecho | Tabla completa en `02`, paso 6 bis |
+| **4. Tono** | Hecho | Seis estados con icono y palabra, ninguno en rojo |
+| **5. Regla de oro** | Hecho | El RIR del plan solo sale como «Plan». El RIR antiguo del ejemplo sale «sin dato» |
+| **6. Los cinco estados** | Hecho | Y tres más: antes de la última serie, quedan series, y consolidación sin récord |
+| **7. Diseño** | Hecho en parte | Color C y botones de 48 px o más. **Lo de los 5 segundos no se ha comprobado:** hay que verlo en el gimnasio |
+
+**No hecho**
+- **Probarlo**, tampoco en un móvil.
+- **Llevarlo a la app.** Fuera del encargo.
+- **Comparar con tu historial real.** No está en esta copia. Las sesiones de hace 6 meses y 1 año son inventadas.
+
+### 7.2 Lo que he interpretado
+
+- **Saltar un ejercicio también lo deja sin hacer.** Por eso al final pregunta por él.
+- **Menos kilos con las mismas repeticiones o menos:** «Por debajo». Menos kilos y más repeticiones: «No comparable». El encargo no lo decía.
+- **En descarga hay menos series**, así que saldría «No comparable». Si hiciste lo que pedía el plan, sale «Según el plan».
+- **Récord:** solo contra sesiones con el mismo número de series y con al menos dos anteriores. Sin rehabilitación ni repeticiones fijas.
+- **Rest-pause:** «7+2» cuenta como 9 repeticiones, como ya hace Progreso (3778).
+- **RIR medio del plan:** solo sobre las series en las que marcaste el tuyo.
+
+### 7.3 Solo aspecto
+
+Tarjetas, iconos de estado, botones fijos y colores de la pantalla. Por sí solo no se puede publicar: casi todo lo que enseña depende de 7.4.
+
+### 7.4 Cambia datos o funcionamiento
+
+| Cambio | Dato afectado | ¿Migración? |
+|---|---|---|
+| Última serie sin descanso | Ninguno. Hoy `toggleDone` lo arranca siempre (1551-1571) | No |
+| Pausar sin resumen | Ninguno. `leaveSession` llama a `saveSession`, que guarda y abre la ventana: hay que separar las dos cosas | No |
+| **Duración** | `sensei_session_FECHA`: hoy guarda estado, hora del último cambio y recuento. **Faltan el inicio y las pausas.** `setSessionState` reescribe el objeto entero (1985): debe conservarlos | No. Sesiones antiguas, «Sin dato» |
+| **Molestias de fuerza** | `sensei_session_FECHA`: `molestiasEstado` («ninguna», «si» o ausente) y `molestias`, lista de zona y dolor. El dolor puede ir vacío. Para subirlas hay que ampliar `buildDayLog` (3011) | No. Ausente = sin anotar |
+| **RIR real** | `rir` en `sensei_history`. Hasta la fase 8 no se distingue del que puso el plan | **No es posible limpiar lo antiguo.** Antes de la fecha del cambio, «RIR sin dato» |
+| **Mismo ejercicio** | `sensei_history` busca por nombre exacto (1168). Si cambia el nombre, sale «Primera vez» | No reescribir. Buscar por el identificador y los alias de `exercises.json`, como hace Progreso (3839) |
+| **Tipo de semana** | Campo nuevo en `week.json`, por ejemplo `tipoSemana`. Hoy va en un texto libre, `warn`, y con fecha fija en el código (3736) | No. Sin el campo, se compara como una semana normal |
+| **Repeticiones previstas** | Campo nuevo en cada serie de `week.json`. En las que he mirado, van en un texto: «Sugerido 95kg · 4x12» | No. Sin él, «Según el plan» solo sale al igualar la última vez |
+
+**Las series antiguas también tienen un límite:** una con repeticiones escritas contaba como hecha aunque no se marcara (5.2). La «última vez» puede arrastrar ese error.
+
+### 7.5 Cuándo publicarlo
+
+| Parte | Cuándo |
+|---|---|
+| Aviso de última serie, sin descanso, «Te quedan…» y pausar sin resumen | Fase 4: no cambian el formato |
+| Guardar inicio, pausas y molestias | Fase 5, cuanto antes: lo que no se guarde no se recupera |
+| Pantalla resumen con comparación y RIR | Después de la fase 8, cuando el RIR sea real |
+
+### 7.6 Dudas
+
+1. **Para Sensei: ¿puedes marcar en el plan el tipo de semana y las repeticiones previstas?** Sin eso, la app no sabe cuándo decir «Según el plan».
+2. **Para Sensei: en consolidación o descarga, si Fernando sube kilos, ¿qué debe salir?** Ahora sale «Mejora», por la regla del punto 3. Pero el plan de esa semana pide no subir.
+3. **Para Fernando: en los ejercicios a una mano, ¿los kilos cuentan una vez o por los dos lados?** Ahora cuentan una vez, como en la app. Si haces los dos lados, el total real es el doble.

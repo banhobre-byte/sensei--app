@@ -9,7 +9,7 @@ La app la usa solo Fernando. No hay bienvenida: abre directamente en Hoy.
 | 1 | Para cambiar de sección hay que volver al menú | 601, 637, 653 |
 | 2 | Ajustes solo existe en Rutinas, tras un icono de 30 px | 603 |
 | 3 | En sesión hay hasta 7 botones bajo la serie | 2557-2591 |
-| 4 | El final es un texto para copiar | 2052-2060 |
+| 4 | El final es un texto para copiar, y pausar enseña el mismo resumen | 2031-2060 |
 | 5 | Nutrición no deja anotar ayer | 1051-1057 |
 | 6 | Tras «Subir», otro ejercicio queda bajo el dedo: el segundo toque deshace el primero | 1324-1337 |
 
@@ -108,11 +108,48 @@ La primera vez aparece además la pregunta del aviso, al final de la pantalla. A
 
 ### Paso 6 · Última serie y cierre
 
-1. Pulsa «Hecha». La sesión queda guardada en ese momento.
-2. «¿Cuántas te quedaban?» Puede responder o «Seguir sin responder».
-3. Resumen: mejoras, series, kilos y lo que quedó sin esfuerzo.
+**«Última» es la única serie pendiente**, esté donde esté en la lista. Un ejercicio saltado no está pendiente.
 
-Si la última es de repeticiones fijas o por segundos, va directo al resumen. Si termina antes de tiempo, también se le pregunta por la última serie que hizo.
+1. **Antes de hacerla:** «Última serie de la sesión», en el descanso, en la serie y en Rutinas. La voz lo dice al acabar el descanso.
+2. **Pulsa «Hecha».** No arranca el descanso. Las series ya están guardadas.
+3. **«¿Cuántas te quedaban?»** Un toque responde y pasa al resumen. También puede «Seguir sin responder».
+4. **Resumen**, con voz («Sesión completa») y vibración.
+
+Si la última es de repeticiones fijas o por segundos, no se pregunta el esfuerzo.
+
+| Situación | Qué pasa |
+|---|---|
+| Finaliza y quedan series | «Te quedan 2 series de elevación de talones» · «Volver» · «Finalizar así» |
+| Quedan series de varios ejercicios | «Te quedan 5 series» y la lista |
+| Hizo todo menos un ejercicio que saltó | La misma pregunta, con «Lo saltaste.» |
+| «Volver» | A donde estaba. Si ese ejercicio ya está hecho o saltado, al primero al que le faltan series |
+| «Finalizar así» | Esfuerzo de la última serie hecha, si falta, y resumen de sesión parcial |
+| «Pausar» | Vuelve a Hoy. **Nunca enseña el resumen** |
+
+### Paso 6 bis · Cómo se compara
+
+Cada ejercicio, con la última sesión en que hizo **ese mismo ejercicio**. Nunca con otro.
+
+| Hoy frente a la última vez | Estado |
+|---|---|
+| Más kilos y las mismas repeticiones o más | Mejora |
+| Mismos kilos y más repeticiones | Mejora |
+| Mismos kilos y mismas repeticiones | Igual |
+| Mismos kilos y menos repeticiones | Por debajo |
+| Menos kilos y las mismas repeticiones o menos | Por debajo |
+| Más kilos y menos repeticiones, o al revés | No comparable |
+| Distinto número de series | No comparable |
+| Unas series con más kilos y otras con menos | No comparable |
+| Faltan los kilos en una de las dos | No comparable |
+| No hay sesión anterior | Primera vez |
+
+- **Repeticiones:** el total del ejercicio. Los kilos, serie a serie.
+- **Peso corporal:** se comparan repeticiones. Si hay lastre, cuenta como kilos.
+- **Descarga o consolidación:** «Igual» pasa a «Según el plan». «Por debajo» y «No comparable» también, si hizo las series, kilos y repeticiones del plan.
+- **RIR distinto:** sale en las dos columnas. No cambia el estado. Si falta uno, «RIR sin dato».
+- **Hace 6 meses y 1 año:** la sesión más cercana, con 3 semanas de margen y su fecha real. Fuera del margen, «Sin dato».
+- **Récord:** mejor que todas las anteriores con el mismo número de series, y hacen falta al menos dos. Si no hay, la primera mejora del día. Si tampoco hay, no sale nada.
+- **Los kilos totales no deciden nada.** No incluyen el peso corporal.
 
 ### Paso 7 · Comer
 

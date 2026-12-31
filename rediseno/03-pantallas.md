@@ -98,10 +98,50 @@ Hecha: 100 × 12            Corregir
 
 Los últimos 5 segundos, en rojo. El crono va por hora real: sigue aunque se cierre la app.
 
-### Última serie y resumen
+### Última serie
 
-- **Pregunta:** RIR 0-4 y «Seguir sin responder», que pasa a «Ver el resumen» al responder.
-- **Resumen:** mejoras, series, kilos y «2 series sin esfuerzo: queda vacío». Las fijas no cuentan como hueco. Cada serie se corrige tocándola.
+- **Aviso:** «Última serie de la sesión», en ámbar, encima de la serie y en el descanso previo.
+- **Pregunta:** RIR 0-4. Al tocar uno pasa al resumen. «Seguir sin responder» también.
+- **Si quedan series:** hoja «Te quedan 2 series de curl martillo», con «Volver» (principal) y «Finalizar así».
+
+### Resumen · ¿cómo ha ido?
+
+```
+Tracción · Viernes, 8 de enero
+✓ Sesión completa
+┌ Series ───────┐ ┌ Duración ─────┐
+│ 18 de 18      │ │ 64 min        │
+└───────────────┘ └───────────────┘
+┌ Kilos movidos ┐ ┌ RIR medio ────┐
+│ 7.037         │ │ 1,5           │
+│ Sin tu peso   │ │ Plan: 1,3     │
+└───────────────┘ └───────────────┘
+┌ Lo mejor del día ───────────────┐
+│ Dominadas neutras: 34, tu récord│
+└─────────────────────────────────┘
+┌ Por ejercicio ──────────────────┐
+│ Remo unilateral con apoyo     ▾ │
+│ = Igual                         │
+│ Hoy            Última vez: 1 ene│
+│ 100 kg         100 kg           │
+│ 12-12-11-10    12-12-11-10      │
+│ RIR 2,8        RIR 2 (3 de 4)   │
+└─────────────────────────────────┘
+¿Alguna molestia?  Ninguna · zonas
+[  Guardar y cerrar  ][Copiar resumen]
+```
+
+Es el estado «Completa con mejora» del prototipo, con las cifras calculadas a mano.
+
+- **Titular:** «Sesión completa» o «Sesión parcial: 5 de 6 ejercicios». Un ejercicio cuenta si tiene todas sus series. Debajo, qué quedó sin hacer.
+- **Semana de descarga o consolidación:** «Repetir cargas es cumplir», bajo el titular.
+- **Duración:** desde «Empezar sesión», sin pausas. Si marcó la primera serie desde la lista, «Sin dato»: no consta el inicio.
+- **RIR medio:** solo series con RIR real, y dice cuántas. El del plan se promedia sobre esas mismas series.
+- **Tabla:** a la vista, hoy y la última vez. Al tocar, hace 6 meses, hace 1 año, el motivo del estado y las series para corregirlas.
+- **Estados:** icono y palabra. Verde para «Mejora» y «Según el plan»; gris para el resto. Ninguno en rojo.
+- **Molestias:** Ninguna, o una o varias zonas con dolor de 0 a 10. Otro toque lo quita. Sin tocar, vacío.
+- **Botones:** fijos abajo, de 56 px. Las series se guardan antes: cerrar la app aquí no pierde nada.
+- **Sin ninguna serie:** «Sesión sin registros» y «Volver a Hoy».
 
 ## 4. Running
 
@@ -156,4 +196,4 @@ Pantalla principal, de uso diario. En este orden:
 - **Aparcado:** «Borrar todo» queda fuera por decisión de Fernando.
 - **Falta y hay que conservar:** «Subir todo mi historial» y la foto de los avatares.
 - **Copias:** «Recuperar una copia» sustituye lo que hay. Antes descarga un archivo con lo de ahora, y no deja hacerlo con una sesión o una carrera en marcha. Hoy la app no lo hace; ver `07`, punto 6.1.
-- **«Estados del prototipo»** es solo para esta revisión. Cuatro grupos: general, semáforo, running y fase 1.
+- **«Estados del prototipo»** es solo para esta revisión. Cinco grupos: general, final de sesión y resumen, semáforo, running y fase 1.

@@ -1,6 +1,8 @@
 # Resumen del rediseño de Sensei
 
-**Para verlo:** abre `prototipo.html` en el móvil. Entra directo en Hoy, con datos inventados. En Ajustes › «Estados del prototipo» hay atajos en cuatro grupos: general, semáforo, «Hoy toca running» y fase 1 de 10 km.
+**Para verlo:** abre `prototipo.html` en el móvil. Entra directo en Hoy, con datos inventados. En Ajustes › «Estados del prototipo» hay atajos en cinco grupos: general, final de sesión y resumen, semáforo, «Hoy toca running» y fase 1 de 10 km.
+
+**Lo último:** final de sesión y pantalla resumen. Punto por punto y con las dudas abiertas, en `07-cambios-revision.md`, apartado 7.
 
 Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartado 0. Los ocho arreglos y las cuatro decisiones, en el 1.
 
@@ -53,7 +55,7 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 
 ## Confirmado
 
-Ya no quedan preguntas abiertas de la revisión anterior.
+Ya no quedan preguntas abiertas de la revisión anterior. Las del final de sesión están en `07`, apartado 7.
 
 - **Mínimo de tres datos para el verde.** Si un día no escribes VFC o temperatura, la app te desaconsejará correr aunque te encuentres bien.
 - **Fase 1 solo en cinta.** Una carrera de 8 rondas en la calle no la cierra.

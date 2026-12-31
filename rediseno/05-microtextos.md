@@ -55,9 +55,42 @@
 | Rest-pause | Añadir reps tras una pausa |
 | Quitar la última serie | Corregir la última serie |
 | Saltar ejercicio (no se registra) | Saltar este ejercicio |
-| ⏸ Pausar / 🏁 Finalizar | Pausar y seguir luego / Terminar y guardar lo hecho |
-| Resumen de la sesión | Sesión guardada |
-| — | {3} series sin esfuerzo: queda vacío. |
+| ¿Pausar o finalizar? | ¿Pausar o finalizar? |
+| ⏸ Pausar / 🏁 Finalizar | Pausar y seguir luego / Finalizar sesión |
+
+## Final de sesión y resumen
+
+| Antes | Después |
+|---|---|
+| — | Última serie de la sesión *(también por voz)* |
+| — *(voz, al marcarla)* | Última serie hecha. ¿Cuántas te quedaban? |
+| — | Al tocar, pasas al resumen. Si no respondes, queda vacío. |
+| Falta: {ejercicios}. | Te quedan {2} series de {elevación de talones} |
+| — *(un solo ejercicio, saltado)* | Lo saltaste. |
+| — | Si finalizas, quedan sin hacer. |
+| — | Volver / Finalizar así |
+| Resumen de la sesión | Sesión completa / Sesión parcial: {5} de {6} ejercicios *(también por voz)* |
+| Sesión finalizada. Sin hacer: {…} | Sin hacer: {2 series de curl martillo}. |
+| (sin series registradas todavía) | Sesión sin registros |
+| — | Semana de descarga: repetir cargas es cumplir. |
+| — | Series · Duración · Kilos movidos · RIR medio |
+| — *(no consta el inicio)* | Sin dato · No consta el inicio |
+| — | Plan: {1,3} · en {13} de {14} series |
+| — | {Dominadas neutras}: {34}, tu récord |
+| — | En {4} series. Antes, {33} ({25 dic 2026}). |
+| — *(mejora sin récord)* | {Dominadas neutras}: +{2} repeticiones |
+| — | Última vez: {1 ene} · Hace 6 meses: {3 jul 2026} · Hace 1 año: {16 ene 2026} |
+| — | Sin dato / RIR sin dato |
+| — | Distinto número de series: hoy {3}, antes {4}. |
+| — | Más kilos y menos repeticiones. |
+| — | ¿Alguna molestia? Opcional. Si no tocas, queda vacío. |
+| — | {Codo}: ¿cuánto duele, de 0 a 10? |
+| Copiar | Copiar resumen |
+| Cerrar | Guardar y cerrar |
+
+**Estados.** «Mejora», «Igual», «Por debajo», «No comparable», «Primera vez» y «Según el plan». «Sin hacer» si hoy no hay ninguna serie. Siempre con icono.
+
+**No se escribe:** «¡a por más!», «te faltan 2 para igualar», «sube peso» ni nada que empuje al fallo. La progresión la decide Sensei.
 
 ## Ejercicios por segundos
 
