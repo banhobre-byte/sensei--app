@@ -1165,8 +1165,24 @@
     try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(kept)); }catch(e){ /* almacenamiento no disponible */ }
   }
 
+  // Nombres equivalentes de un ejercicio según el catálogo de sensei-data (nombre + alias), para que
+  // un ejercicio renombrado conserve su historial («Press inclinado mancuernas…» → «Press inclinado máquina»)
+  function exerciseNameSet(name){
+    const names = new Set([name]);
+    try{
+      const catalog = (JSON.parse(localStorage.getItem('senseicache_exercises')) || {}).exercises || {};
+      const low = name.toLowerCase();
+      Object.values(catalog).forEach(ex => {
+        const all = [ex.nombre].concat(ex.alias || []).filter(Boolean);
+        if(all.some(n => n.toLowerCase() === low)) all.forEach(n => names.add(n));
+      });
+    }catch(e){ /* sin catálogo sincronizado: solo el nombre exacto */ }
+    return names;
+  }
+
   function getExerciseHistory(name, beforeISO){
-    return loadHistory().filter(h => h.type === 'strength' && h.name === name && (!beforeISO || h.date < beforeISO));
+    const names = exerciseNameSet(name);
+    return loadHistory().filter(h => h.type === 'strength' && names.has(h.name) && (!beforeISO || h.date < beforeISO));
   }
 
   function getRunningHistory(beforeISO){
@@ -5310,7 +5326,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v73'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v74'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
