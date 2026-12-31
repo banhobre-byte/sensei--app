@@ -196,6 +196,7 @@ summary{min-height:48px; line-height:48px; cursor:pointer; font-weight:600; font
 .rx-n{display:flex; justify-content:space-between; align-items:center; gap:var(--e2);}
 .rx-c{display:grid; grid-template-columns:1fr 1fr; gap:var(--e3); margin-top:6px;} .rx-c>*{min-width:0; overflow-wrap:anywhere;}
 .rx-c b{display:block; font:700 18px/1.25 var(--titular);} .rx-c .xs,.rx-c .sm{display:block;}
+.rx-v{display:block; overflow-wrap:anywhere;}
 .rx-m{display:flex; flex-direction:column; gap:var(--e3); padding-bottom:var(--e3);}
 .dolor{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
 .pie{position:sticky; bottom:0; z-index:2; margin:auto -16px 0; padding:var(--e3) var(--e4) calc(var(--e3) + env(safe-area-inset-bottom)); background:var(--fondo); border-top:1px solid var(--borde); display:grid; grid-template-columns:1.5fr 1fr; gap:var(--e2);}
@@ -236,7 +237,7 @@ const TRAZOS = {
   primero:'<path d="M5 5h14M12 20V9M7 13l5-5 5 5"/>', salta:'<path d="M5 5l8 7-8 7zM18 5v14"/>', edita:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>', duda:'<path d="M4 5h16v11H10l-5 4v-4H4zM10 9a2 2 0 1 1 2.5 2l-.5 1M12 13.6v.1"/>',
   copia:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', sonido:'<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>', suma:'<path d="M12 5v14M5 12h14"/>',
   para:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>', persona:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
-  sube:'<path d="M12 20V5M6 11l6-6 6 6"/>', cae:'<path d="M12 4v15M6 13l6 6 6-6"/>', igual:'<path d="M5 9h14M5 15h14"/>', nocomp:'<path d="M5 9h14M5 15h14M16 4L8 20"/>',
+  sube:'<path d="M12 20V5M6 11l6-6 6 6"/>', cae:'<path d="M12 4v15M6 13l6 6 6-6"/>', igual:'<path d="M5 9h14M5 15h14"/>', encima:'<path d="M4 18h16M12 14V4M8 8l4-4 4 4"/>', nocomp:'<path d="M5 9h14M5 15h14M16 4L8 20"/>',
   red:'<path d="M3 3l18 18M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 5-2.6M19 12.5a10 10 0 0 0-3-2M12 20v.2"/>'
 };
 const ic = (n, t = 24) => `<svg aria-hidden="true" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TRAZOS[n]}</svg>`;
@@ -269,40 +270,54 @@ const AV = (() => {
 const avatar = (q, gr) => `<img class="av${gr ? ' gr' : ''}" src="${AV[q]}" alt="">`;
 
 /* ================= Datos de ejemplo (todos inventados) ================= */
-// obj = objetivo del plan · prev = lo que se hizo la última vez · fijo = repeticiones fijas · tipo 'seg' = por segundos
+/* Campos del plan, como los dará Sensei (todos opcionales):
+   obj = repsMin de cada serie · max = repsMax; sin max, repeticiones fijas (repsMin = repsMax) · sin obj, el plan no trae repeticiones
+   kg y rir = los previstos, leídos del plan y nunca de la pantalla · cargaFija = la carga no sube ninguna semana
+   El tipoCarga va en cada DÍA: S.tipos.
+   Del catálogo (exercises.json): uni = unilateral o con mancuernas · kgPor = 'total' (cuenta una vez) o 'lado' (cuenta doble); sin él, falta confirmarlo
+   lastre = dominadas y fondos: su casilla de kilos es lastre
+   Solo del prototipo: prev = lo que se hizo la última vez · fijo = sin esfuerzo (rir «-» en el plan) · tipo 'seg' = por segundos */
 const RUT = {
-  traccion:{t:'Tracción', aviso:'Semana de consolidación: hoy no subas cargas.', ex:[
-    {id:'dom', n:'Dominadas neutras', kg:0, pc:true, s:4, obj:[9,9,8,8], prev:[9,8,8,7], rir:1, desc:180, tempo:'Baja en 2 segundos.', nota:'Si molesta el codo, para.'},
-    {id:'remo', n:'Remo unilateral con apoyo', kg:100, s:4, obj:[12,12,12,12], prev:[12,12,11,10], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Nunca al fallo. Si molesta, para.'},
+  traccion:{t:'Tracción', aviso:true, ex:[
+    {id:'dom', n:'Dominadas neutras', kg:0, pc:true, lastre:true, s:4, obj:[9,9,8,8], prev:[9,8,8,7], rir:1, desc:180, tempo:'Baja en 2 segundos.', nota:'Si molesta el codo, para.'},
+    {id:'remo', n:'Remo unilateral con apoyo', uni:true, kg:100, s:4, obj:[12,12,12,12], prev:[12,12,11,10], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Nunca al fallo. Si molesta, para.'},
     {id:'jalon', n:'Jalón agarre ancho', kg:70, s:3, obj:[12,12,12], prev:[12,11,11], rir:1, desc:120, tempo:'Baja en 2 segundos.', nota:''},
     {id:'rota', n:'Rotación externa con goma', kg:0, pc:true, s:2, obj:[15,15], prev:[15,15], fijo:true, rehab:true, desc:60, tempo:'Lento, sin tirones.', nota:'Si molesta, para.'},
     {id:'plancha', n:'Plancha frontal', kg:0, pc:true, s:2, obj:[30,30], prev:[30,25], tipo:'seg', rehab:true, desc:60, tempo:'', nota:'Si molesta, para.'},
-    {id:'curl', n:'Curl martillo', kg:14, s:3, obj:[12,12,10], prev:[12,11,9], rir:1, desc:90, tempo:'', nota:''}]},
+    {id:'curl', n:'Curl martillo', uni:true, kgPor:'lado', kg:14, s:3, obj:[12,12,10], prev:[12,11,9], rir:1, desc:90, tempo:'', nota:''}]},
   empuje:{t:'Empuje', aviso:'', ex:[
     {id:'press', n:'Press de pecho en máquina', kg:60, s:4, obj:[10,10,10,10], prev:[10,10,9,9], rir:2, desc:120, tempo:'Baja en 2 segundos.', nota:''},
     {id:'hombro', n:'Press de hombro en máquina', kg:32.5, s:3, obj:[12,12,12], prev:[12,11,10], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'},
-    {id:'lateral', n:'Elevaciones laterales', kg:8, s:3, obj:[15,15,15], prev:[15,14,13], rir:1, desc:60, tempo:'', nota:''}]},
+    {id:'lateral', n:'Elevaciones laterales', uni:true, kgPor:'lado', kg:8, s:3, obj:[15,15,15], prev:[15,14,13], rir:1, desc:60, tempo:'', nota:''},
+    {id:'fondos', n:'Fondos con lastre', kg:10, pc:true, lastre:true, s:3, obj:[8,8,8], max:[10,10,10], prev:[9,8,8], rir:2, desc:120, tempo:'', nota:'Si molesta, para.'}]},
   pierna:{t:'Pierna', aviso:'', ex:[
     {id:'prensa', n:'Prensa', kg:120, s:4, obj:[12,12,12,12], prev:[12,12,12,11], rir:2, desc:150, tempo:'Baja en 3 segundos.', nota:'Si molesta, para.'},
-    {id:'femoral', n:'Curl femoral', kg:40, s:3, obj:[12,12,12], prev:[12,12,11], rir:1, desc:90, tempo:'', nota:''},
+    {id:'femoral', n:'Curl femoral de pie', uni:true, kgPor:'total', kg:20, s:3, obj:[12,12,12], prev:[12,12,11], rir:1, desc:90, tempo:'', nota:''},
+    {id:'cuadri', n:'Extensión de cuádriceps', kg:30, cargaFija:true, s:3, obj:[12,12,12], max:[15,15,15], prev:[14,13,13], rir:2, desc:90, tempo:'', nota:'Si molesta, para.'},
     {id:'gemelo', n:'Elevación de talones', kg:0, pc:true, s:3, obj:[15,15,15], prev:[15,15,15], fijo:true, desc:60, tempo:'Lento.', nota:''}]}
 };
 const EXI = {};
-Object.keys(RUT).forEach(r => RUT[r].ex.forEach(e => { EXI[e.id] = e; }));
-/* Tipo de semana. En consolidación y descarga, repetir cargas es cumplir.
-   La descarga cambia el plan de Tracción; las otras dos usan el de arriba. */
+Object.keys(RUT).forEach(r => RUT[r].ex.forEach(e => { EXI[e.id] = Object.assign(e, {max:e.max || null, cargaFija:!!e.cargaFija}); }));
+/* tipoCarga de cada día: 'consolidacion', 'descarga', 'vuelta' o 'normal'. Sin él, como 'normal'. No se deduce del texto ni de la fecha.
+   Descarga y vuelta cambian el plan de Tracción; las otras dos usan el de arriba. */
 const FASE = {
-  consolidacion:{n:'Consolidación · hasta el 31 de enero', av:'Semana de consolidación: hoy no subas cargas.', res:'Semana de consolidación: repetir cargas es cumplir.'},
-  descarga:{n:'Semana de descarga', av:'Semana de descarga: menos series, sin subir cargas.', res:'Semana de descarga: repetir cargas es cumplir.'},
-  normal:{n:'Semana normal', av:'', res:''}
+  consolidacion:{av:'Consolidación: hoy no subas cargas.', res:'Sesión de consolidación: repetir cargas es cumplir.'},
+  descarga:{av:'Descarga: menos series, sin subir cargas.', res:'Sesión de descarga: repetir cargas es cumplir.'},
+  vuelta:{av:'Vuelta tras un parón: menos series y menos carga.', res:'Sesión de vuelta: hacer lo previsto es cumplir.'},
+  normal:{av:'', res:''}
 };
+const faseDe = k => FASE[S.tipos[k]] || FASE.normal;
+const conPlan = k => ['consolidacion','descarga','vuelta'].includes(S.tipos[k]); // días que se miden primero contra el plan
 const PLAN0 = JSON.parse(JSON.stringify(EXI));
 const DESCARGA = {dom:{s:3, obj:[8,8,8], rir:3}, remo:{kg:90, s:3, obj:[12,12,12], rir:3}, jalon:{s:2, obj:[12,12], rir:3}, curl:{s:2, obj:[12,12], rir:3}};
-const aplicaFase = () => Object.keys(EXI).forEach(id => Object.assign(EXI[id], PLAN0[id], S.tipo === 'descarga' ? DESCARGA[id] : null));
+const VUELTA = {dom:{s:3, obj:[6,6,6], max:[8,8,8], rir:3}, remo:{kg:90, s:3, obj:[10,10,10], max:[12,12,12], rir:3}, jalon:{kg:65, s:2, obj:[10,10], max:[12,12], rir:3}, curl:{kg:12, s:2, obj:[10,10], max:[12,12], rir:3}};
+// S.px: retoques al plan de algunos estados del prototipo
+const aplicaFase = () => { const c = {descarga:DESCARGA, vuelta:VUELTA}[S.tipos['0:' + S.hoy]] || {}; Object.keys(EXI).forEach(id => Object.assign(EXI[id], PLAN0[id], c[id], S.px[id])); };
 /* Historial de Tracción anterior al 1 de enero: [fecha, kilos, repeticiones por serie].
-   Sin esfuerzo: en la app no se distingue el RIR real antiguo del que puso el plan, así que es «Sin dato». */
+   Sin esfuerzo: en la app no se distingue el RIR real antiguo del que puso el plan, así que es «Sin dato».
+   Los 88,5 y 89 kg de dominadas imitan el fallo del historial real: es el peso corporal en la casilla de lastre. */
 const HISX = {
-  dom:[['2026-01-16',0,[6,6,5,5]], ['2026-07-03',0,[7,7,6,6]], ['2026-11-27',0,[8,7,7,7]], ['2026-12-04',0,[8,8,7,7]], ['2026-12-11',0,[8,8,7,7]], ['2026-12-18',0,[9,8,7,7]], ['2026-12-25',0,[9,9,8,7]]],
+  dom:[['2026-01-16',0,[6,6,5,5]], ['2026-07-03',0,[7,7,6,6]], ['2026-11-27',0,[8,7,7,7]], ['2026-12-04',0,[8,8,7,7]], ['2026-12-11',0,[8,8,7,7]], ['2026-12-18',88.5,[9,8,7,7]], ['2026-12-25',89,[9,9,8,7]]],
   remo:[['2026-01-16',70,[12,12,12]], ['2026-07-03',82.5,[12,12,12,12]], ['2026-11-27',95,[12,12,11,10]], ['2026-12-04',95,[12,12,12,11]], ['2026-12-11',97.5,[12,12,11,10]], ['2026-12-18',97.5,[12,12,12,11]], ['2026-12-25',100,[12,11,10,10]]],
   jalon:[['2026-02-20',55,[12,12,11]], ['2026-07-03',60,[12,12,12]], ['2026-12-25',70,[12,11,10]]], // la de febrero queda fuera del margen de 1 año
   rota:[['2026-12-25',0,[15,15]]],
@@ -351,7 +366,7 @@ const BASE = () => ({v:3, plan:true, hist:false, conectado:false, hoy:4, sem:0, 
   ci:null, log:{}, salt:{}, orden:{}, ses:'nada', ex:null, desc:null, cro:null, ult:null, run:null, runs:{}, rk:null, planes:{}, calz:'',
   nut:{hoy:{}, ayer:{}}, ext:{hoy:[], ayer:[]}, prot:{hoy:null, ayer:null}, pmin:{hoy:'', ayer:''}, nd:'hoy', viernes:null, icu:false, dudas:'',
   cfg:{sonido:true, vibra:true, avisos:false, pantalla:true, voz:true, metro:false, ppm:170}, pregunto:false,
-  tipo:'consolidacion', tiempo:null, mol:null, conf:false, sinHist:[], sinLargo:false}); // tiempo: null = no se sabe cuándo empezó · mol: null = sin tocar · conf: ya eligió «Finalizar así»
+  tipos:{'-1:4':'consolidacion', '0:4':'consolidacion'}, px:{}, tiempo:null, mol:null, conf:false, sinHist:[], sinLargo:false, paron:false}); // tipos: tipoCarga de cada día · tiempo: null = no se sabe cuándo empezó · mol: null = sin tocar · conf: ya eligió «Finalizar así»
 function CONDATOS(){
   const s = Object.assign(BASE(), {hist:true, calz:'Zapatillas A'});
   [['-1:0','pierna'], ['-1:3','empuje'], ['-1:4','traccion'], ['0:0','pierna']].forEach(([k, r]) => {
@@ -366,8 +381,10 @@ function CONDATOS(){
   };
   return s;
 }
+// Lo guardado con el prototipo anterior tenía un solo «tipo»: pasa al día de hoy
+const completa = g => { const s = Object.assign(BASE(), g); if(g.tipo && !g.tipos) s.tipos['0:' + s.hoy] = g.tipo; delete s.tipo; return s; };
 let S = CONDATOS();
-try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && g.v === 3) S = Object.assign(BASE(), g); }catch(e){}
+try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && g.v === 3) S = completa(g); }catch(e){}
 aplicaFase();
 const guarda = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){} };
 // Estado de pantalla, no se guarda
@@ -394,6 +411,11 @@ function pon(k, id, i, v){
   if(!S.log[k]) S.log[k] = {};
   const l = ser(k, EXI[id]); l[i] = v; S.log[k][id] = l;
 }
+/* Lastre de 50 kg o más en dominadas y fondos: es el peso corporal. Al leer cuenta como «sin lastre»; lo guardado no se reescribe.
+   era = lo que había · lok = él confirmó que sí era lastre */
+const LASTRE = 50;
+const sinPeso = (e, s) => s && e.lastre && s.kg >= LASTRE && !s.lok ? Object.assign({}, s, {kg:0, era:s.kg}) : s;
+const serL = (k, e) => ser(k, e).map(s => sinPeso(e, s));
 const nSeries = k => exs(k).reduce((a, e) => a + ser(k, e).filter(Boolean).length, 0);
 const nTotal = k => exs(k).reduce((a, e) => a + e.s, 0);
 const saltado = (k, e) => !!S.salt[k + '/' + e.id];
@@ -406,7 +428,8 @@ function sesionesDe(e, k){
   return viejas.map(([f, kg, r]) => ({f:new Date(f + 'T00:00:00'), l:r.map(n => ({kg, reps:n, extra:0, rir:null}))}))
     .filter(x => !S.sinLargo || dK - x.f < 120 * 864e5)
     .concat(Object.keys(S.log).filter(q => (S.log[q][e.id] || []).some(Boolean)).map(q => ({f:fecha(...parte(q)), l:S.log[q][e.id]})))
-    .filter(x => x.f < dK).sort((a, b) => a.f - b.f);
+    .filter(x => x.f < dK && !(S.paron && x.f > new Date(2026, 11, 5))).sort((a, b) => a.f - b.f)
+    .map(x => ({f:x.f, l:x.l.map(s => sinPeso(e, s))}));
 }
 const ultimaDe = (e, k) => sesionesDe(e, k).pop() || null;
 const previas = (e, k) => { const u = ultimaDe(e, k || hoyK()); return u ? u.l.map(s => s ? s.reps : null) : []; };
@@ -419,14 +442,16 @@ function siguiente(id){
 const txReps = s => s.reps + (s.extra ? '+' + s.extra : ''); // formato «7+2», el que lee el motor
 const txSerie = (e, s) => e.tipo === 'seg' ? txReps(s) + ' s' : (s.kg > 0 ? dec(s.kg) + ' × ' : '') + txReps(s);
 const carga = e => e.kg > 0 ? dec(e.kg) + ' kg' : 'Peso corporal';
-const objTxt = (e, i) => e.obj && e.obj[i] != null ? e.obj[i] + (e.tipo === 'seg' ? ' s' : '') : '';
-const metaTxt = e => e.obj ? 'Objetivo: ' + (e.tipo === 'seg' ? e.s + 'x' + e.obj[0] + ' segundos' : e.obj.join('-')) + (e.kg > 0 ? ' a ' + dec(e.kg) + ' kg' : '') : 'Sin objetivo en el plan';
+const rango = (e, i) => e.max && e.max[i] != null && e.max[i] !== e.obj[i] ? e.obj[i] + ' a ' + e.max[i] : String(e.obj[i]);
+const objTxt = (e, i) => e.obj && e.obj[i] != null ? rango(e, i) + (e.tipo === 'seg' ? ' s' : '') : '';
+const repsTxt = e => { const l = e.obj.map((_, i) => rango(e, i)); return e.tipo === 'seg' ? `${e.s}x${l[0]} segundos` : !e.max ? l.join('-') : new Set(l).size === 1 ? `${e.s} series de ${l[0]}` : l.join(' · '); };
+const metaTxt = e => e.obj ? 'Objetivo: ' + repsTxt(e) + (e.kg > 0 ? (e.max ? ', con ' : ' a ') + dec(e.kg) + ' kg' : '') : 'Sin objetivo en el plan';
 function leeReps(t, e){
   const m = /^(\d{1,3})(?:\+(\d{1,2}))?$/.exec(String(t == null ? '' : t).replace(/\s/g, '')); if(!m) return null;
   const n = +m[1]; return n >= 1 && n <= (e.tipo === 'seg' ? 600 : 100) ? {reps:n, extra:+(m[2] || 0)} : null;
 }
 const leeKg = (t, e) => { if(String(t == null ? '' : t).trim() === '') return e.pc ? 0 : NaN; const n = leeNum(t); return n >= 0 && n <= 500 ? n : NaN; };
-// Rellena la pantalla con el OBJETIVO del plan. Nada cuenta como hecho hasta pulsar «Hecha».
+// Rellena la pantalla con el OBJETIVO del plan; si es un rango, con su mínimo. Nada cuenta como hecho hasta pulsar «Hecha».
 function prepara(){
   const e = EXI[S.ex]; if(!e) return;
   const i = sigSerie(hoyK(), e);
@@ -435,7 +460,7 @@ function prepara(){
 
 /* ================= Final de sesión y comparación ================= */
 const minus = t => t[0].toLowerCase() + t.slice(1);
-const hechas = (k, e) => ser(k, e).filter(Boolean);
+const hechas = (k, e) => serL(k, e).filter(Boolean);
 // Series del plan sin hacer, por ejercicio. Incluye los saltados: también quedan sin hacer
 const faltan = k => exs(k).map(e => ({e, n:ser(k, e).filter(x => !x).length})).filter(x => x.n);
 // «Última» = la única serie pendiente, esté donde esté en la lista. Lo saltado no está pendiente
@@ -466,19 +491,48 @@ function compara(e, a, b){
   return r > 0 ? ['mejora', `+${pl(r, ...u)}`] : r < 0 ? ['debajo', `${pl(-r, ...u)} menos`] : ['igual', 'Mismos kilos y mismo total.'];
 }
 // Icono y palabra siempre. Ninguno en rojo: no subir no es un fallo
-const EST = {mejora:['bien','sube','Mejora'], igual:['sin','igual','Igual'], debajo:['sin','cae','Por debajo'], nocomp:['sin','nocomp','No comparable'], primera:['sin','suma','Primera vez'], plan:['bien','ok','Según el plan'], no:['sin','para','Sin hacer']};
-const cumplePlan = (e, a) => !!e.obj && a.length >= e.s && a.every((s, i) => s.kg === e.kg && reps1(s) >= (e.obj[i] || 0));
+const EST = {mejora:['bien','sube','Mejora'], igual:['sin','igual','Igual'], debajo:['sin','cae','Por debajo'], nocomp:['sin','nocomp','No comparable'], primera:['sin','suma','Primera vez'], encima:['sin','encima','Por encima del plan'], plan:['bien','ok','Según el plan'], no:['sin','para','Sin hacer']};
+// Lo previsto en cada serie, siempre del plan. null = el plan no lo dice
+const previsto = e => Array.from({length:e.s}, (_, i) => { const min = e.obj && e.obj[i] != null ? e.obj[i] : null; return {kg:e.kg == null ? null : e.kg, rir:sinRir(e) || e.rir == null ? null : e.rir, min, max:e.max && e.max[i] != null ? e.max[i] : min}; });
+const suma = (l, c) => l.some(x => x[c] == null) ? null : l.reduce((a, x) => a + x[c], 0);
+const planTxt = e => (e.kg > 0 ? `${e.pc ? '+' : ''}${dec(e.kg)} kg${e.max ? ', ' : ' × '}` : '') + (e.obj ? repsTxt(e) : `${e.s} series`);
+// «RIR 2 · plan 3»: solo si en alguna serie el real quedó por debajo del previsto
+function rirBajo(l, p){
+  const con = l.map((s, i) => ({s, p:p[i]})).filter(x => x.s), b = con.filter(x => x.p && x.s.rir != null && x.p.rir != null && x.s.rir < x.p.rir); if(!b.length) return '';
+  const w = b.reduce((a, x) => x.s.rir < a.s.rir ? x : a);
+  return `RIR ${w.s.rir} · plan ${w.p.rir}${b.length < con.length ? ` (por debajo en ${b.length} de ${con.length} series)` : ''}`;
+}
+/* Estado de un ejercicio: [clave, detalle, líneas siempre a la vista].
+   Semana normal: contra la última vez; con carga fija, subir kilos es «Por encima del plan».
+   Consolidación, descarga y vuelta, en este orden:
+   a) más kilos que el plan en alguna serie, o más series: por encima.
+   b) más repeticiones que la suma de repsMax: por encima. «Según el plan» si todas las series tienen RIR real, ninguno menor que el previsto, y no son fijas.
+   c) series y kilos del plan y la suma de repsMin: «Según el plan». En consolidación, si mejora la última vez, «Mejora».
+   d) no llegó, o el plan no trae repeticiones: contra la última vez; «Igual» pasa a «Según el plan». */
 function estado(e, k){
-  const a = hechas(k, e), u = ultimaDe(e, k); if(!a.length) return ['no', ''];
-  const c = compara(e, a, u && u.l.filter(Boolean));
-  if(S.tipo !== 'normal' && (c[0] === 'igual' || (['debajo','nocomp'].includes(c[0]) && cumplePlan(e, a)))) return ['plan', c[0] === 'igual' ? 'Has repetido la última vez.' : 'Has hecho lo que pedía el plan. ' + c[1]];
-  return c;
+  const l = serL(k, e), a = l.filter(Boolean), u = ultimaDe(e, k); if(!a.length) return ['no', '', []];
+  const c = compara(e, a, u && u.l.filter(Boolean)), p = previsto(e), T = conPlan(k), era = u && u.l.find(s => s && s.era), uni = e.tipo === 'seg' ? 'segundos' : 'repeticiones';
+  const peso = era ? [`La última vez hay ${dec(era.era)} kg en el lastre: es tu peso, no cuenta.`] : [], rb = T ? rirBajo(l, p) : '', ver = (rb ? [rb] : []).concat(peso);
+  const encima = d => ['encima', d, [`Hecho: ${enLinea(e, a)}`, `Plan: ${planTxt(e)}`].concat(ver)];
+  const masKg = l.some((s, i) => { const q = p[i] || p[p.length - 1]; return s && s.kg != null && q && q.kg != null && s.kg > q.kg; });
+  if(masKg && (T || e.cargaFija)) return encima('Más kilos que el plan.' + (e.cargaFija ? ' Este ejercicio va con carga fija.' : ''));
+  if(!T) return [c[0], c[1], peso];
+  if(a.length > p.length) return encima('Más series que el plan.');
+  const r = tot(a), min = suma(p, 'min'), max = suma(p, 'max');
+  if(max != null && r > max){
+    const fijas = p.every(x => x.min === x.max), respeta = !fijas && l.every((s, i) => !s || (!!p[i] && s.rir != null && p[i].rir != null && s.rir >= p[i].rir));
+    return respeta ? ['plan', `${r} ${uni}, más que las ${max} del plan, pero con el RIR previsto.`, ver] : encima(`${r} ${uni}. El plan llegaba a ${max}.`);
+  }
+  if(min != null && r >= min && l.every((s, i) => s && s.kg != null && s.kg === p[i].kg)) return S.tipos[k] === 'consolidacion' && c[0] === 'mejora' ? [c[0], c[1], ver] : ['plan', 'Has hecho lo que pedía el plan.', ver];
+  if(c[0] === 'igual') return ['plan', 'Has repetido la última vez.' + (min != null && r < min ? ` El plan pedía ${min} ${uni}; hiciste ${r}.` : ''), ver];
+  return [c[0], c[1], ver];
 }
 /* Un solo dato. Récord: mejor que TODAS las sesiones anteriores con el mismo número de series, y al menos dos.
-   Sin récord, la primera mejora. Sin mejora, nada. La rehabilitación y las repeticiones fijas no compiten. */
+   Sin récord, la primera mejora. Sin mejora, nada. No compiten la rehabilitación, los ejercicios
+   sin esfuerzo, lo que va «Por encima del plan» ni lo que sale «Según el plan». */
 function mejorDia(k){
   let m = null;
-  for(const e of exs(k).filter(x => !x.rehab && !x.fijo)){
+  for(const e of exs(k).filter(x => !x.rehab && !x.fijo && !['encima','plan'].includes(estado(x, k)[0]))){
     const a = hechas(k, e), u = ultimaDe(e, k); if(!a.length || !u) continue;
     const h = sesionesDe(e, k).map(x => ({f:x.f, l:x.l.filter(Boolean)})).filter(x => x.l.length === a.length);
     if(h.length > 1 && h.every(x => compara(e, a, x.l)[0] === 'mejora')){
@@ -506,20 +560,22 @@ const enLinea = (e, l) => { const c = cifras(e, l); return / kg$/.test(c[0]) ? `
 const rirDe = l => l.map(s => s.rir).filter(x => x != null); // solo lo que él marcó, nunca el del plan
 const txRir = l => { const r = rirDe(l); return r.length ? `RIR ${dec(media(r))}${r.length < l.length ? ` (${r.length} de ${l.length} series)` : ''}` : 'RIR sin dato'; };
 function numeros(k){
-  let kg = 0; const real = [], plan = [], todas = [];
-  exs(k).forEach(e => hechas(k, e).forEach(s => { if(e.tipo !== 'seg') kg += (s.kg || 0) * reps1(s); if(sinRir(e)) return; todas.push(e.rir); if(s.rir != null){ real.push(s.rir); plan.push(e.rir); } }));
+  // kgPor solo cambia este total. Unilateral o con mancuernas sin kgPor: cuenta una vez y se avisa. El lastre cuenta; el peso corporal, no
+  let kg = 0; const real = [], plan = [], todas = [], dudan = exs(k).filter(e => e.uni && !e.kgPor && hechas(k, e).some(s => s.kg > 0)).map(e => e.n);
+  exs(k).forEach(e => hechas(k, e).forEach(s => { if(e.tipo !== 'seg') kg += (s.kg || 0) * reps1(s) * (e.kgPor === 'lado' ? 2 : 1); if(sinRir(e)) return; todas.push(e.rir); if(s.rir != null){ real.push(s.rir); plan.push(e.rir); } }));
   // El plan se promedia sobre las mismas series que tienen RIR real: si no, se compararían series distintas
-  return {n:nSeries(k), T:nTotal(k), min:minutos(), kg, rir:media(real), plan:media(real.length ? plan : todas), con:real.length, de:todas.length};
+  return {n:nSeries(k), T:nTotal(k), min:minutos(), kg, dudan, rir:media(real), plan:media(real.length ? plan : todas), con:real.length, de:todas.length};
 }
 const ZONAS = ['Lumbar','Hombro','Codo','Antebrazo','Rodilla','Otra'];
+const txDudan = q => q.dudan.length ? 'Falta confirmar cómo se anota: ' + q.dudan.join(', ') : '';
 const txMol = () => !S.mol ? 'sin anotar' : S.mol.est === 'ninguna' ? 'ninguna' : Object.keys(S.mol.z).map(z => `${minus(z)} ${S.mol.z[z] == null ? '(dolor sin dato)' : S.mol.z[z] + ' de 10'}`).join(', ');
 function textoResumen(k){
   const q = numeros(k), m = mejorDia(k), ses = (e, x) => { const l = x.l.filter(Boolean); return `${enLinea(e, l)}${sinRir(e) ? '' : ', ' + txRir(l)}`; };
-  let o = `${rut(k).t} — ${fTxt(k)}\n${titular(k)}\n${faltan(k).length ? `Sin hacer: ${txFaltan(k)}\n` : ''}${FASE[S.tipo].res ? FASE[S.tipo].res + '\n' : ''}`;
-  o += `\nSeries: ${q.n} de ${q.T}\nDuración: ${q.min == null ? 'sin dato' : q.min + ' min'}\nKilos movidos: ${mil(q.kg)} (sin tu peso)\nRIR medio: ${q.rir == null ? 'sin dato' : `${dec(q.rir)}, de ${q.con} de ${q.de} series`}${q.plan == null ? '' : ` (plan: ${dec(q.plan)})`}\n${m ? `Lo mejor: ${m.t}\n` : ''}`;
+  let o = `${rut(k).t} — ${fTxt(k)}\n${titular(k)}\n${faltan(k).length ? `Sin hacer: ${txFaltan(k)}\n` : ''}${faseDe(k).res ? faseDe(k).res + '\n' : ''}`;
+  o += `\nSeries: ${q.n} de ${q.T}\nDuración: ${q.min == null ? 'sin dato' : q.min + ' min'}\nKilos movidos: ${mil(q.kg)} (sin tu peso)\n${txDudan(q) ? txDudan(q) + '\n' : ''}RIR medio: ${q.rir == null ? 'sin dato' : `${dec(q.rir)}, de ${q.con} de ${q.de} series`}${q.plan == null ? '' : ` (plan: ${dec(q.plan)})`}\n${m ? `Lo mejor: ${m.t}\n` : ''}`;
   exs(k).forEach(e => {
     const a = hechas(k, e), u = ultimaDe(e, k), c = estado(e, k);
-    o += `\n${e.n} — ${EST[c[0]][2]}\n${a.length ? `  Hoy: ${ses(e, {l:a})}\n` : ''}  Última vez: ${u ? `${ses(e, u)} (${fCorta(u.f)})` : 'sin dato'}\n`;
+    o += `\n${e.n} — ${EST[c[0]][2]}\n${c[2].map(x => `  ${x}\n`).join('')}${a.length ? `  Hoy: ${ses(e, {l:a})}\n` : ''}  Última vez: ${u ? `${ses(e, u)} (${fCorta(u.f)})` : 'sin dato'}\n`;
   });
   return o + `\nMolestias: ${txMol()}`;
 }
@@ -738,6 +794,7 @@ function tarjetaCarga(){
 /* ================= Pestañas ================= */
 const V = {};
 const sinPlan = q => vacio(q, 'Aún no tienes plan', 'Conéctalo y aparecerá aquí.', btn('hoja', 'Conectar mi plan', 'p', 'token'));
+const CFIJA = '<p class="sm"><b>Carga fija.</b> No sube ninguna semana.</p>';
 const rehabDe = k => exs(k).filter(e => e.rehab);
 
 V.hoy = () => {
@@ -755,11 +812,11 @@ V.hoy = () => {
     if(rojo && c !== 'hecha') h += nota('mal', 'para', 'Hoy conviene movilidad y descanso.');
     if(S.ci && S.ci.c === 'amarillo' && c !== 'hecha') h += nota('aviso', 'alerta', 'Misma carga y deja dos en reserva.');
     h += c === 'hecha' ? btn('full', 'Ver el resumen', 's', 'resumen') : btn('entrena', ic('play') + (c === 'activa' || c === 'pausa' ? 'Seguir donde ibas' : rojo ? 'Entrenar igualmente' : 'Empezar sesión'), rojo && c === 'nada' ? 's' : 'p');
-    if(r.aviso && FASE[S.tipo].av) h += nota('info', 'alerta', `<b>Aviso de hoy.</b> ${FASE[S.tipo].av}`);
-    h += `<ul>${pr.map(e => { const l = ser(k, e).filter(Boolean); return `<li class="li"><span class="t3">${e.n}</span><span class="carga">${e.kg > 0 ? dec(e.kg) + ' kg' : 'Tu peso'}</span><span class="sm">${saltado(k, e) ? 'Saltado · ' : ''}${l.length ? `<span class="bien">✓ Hoy: ${l.map(s => txSerie(e, s)).join(' · ')}</span>` : metaTxt(e).replace(/ a .*$/, '')}</span></li>`; }).join('')}</ul></section>`;
+    if(r.aviso && faseDe(k).av) h += nota('info', 'alerta', `<b>Aviso de hoy.</b> ${faseDe(k).av}`);
+    h += `<ul>${pr.map(e => { const l = ser(k, e).filter(Boolean); return `<li class="li"><span class="t3">${e.n}</span><span class="carga">${e.kg > 0 ? dec(e.kg) + ' kg' : 'Tu peso'}</span><span class="sm">${saltado(k, e) ? 'Saltado · ' : ''}${l.length ? `<span class="bien">✓ Hoy: ${l.map(s => txSerie(e, s)).join(' · ')}</span>` : e.obj ? 'Objetivo: ' + repsTxt(e) : metaTxt(e)}</span></li>`; }).join('')}</ul></section>`;
     h += `<section class="card"><h2 class="t2">Rehabilitación</h2>${rh.length ? `<ul>${rh.map(e => `<li class="li"><span class="t3">${e.n}</span><span>${ser(k, e).filter(Boolean).length} de ${e.s}</span><span class="sm">${metaTxt(e)}${e.nota ? '. ' + e.nota : ''}</span></li>`).join('')}</ul><p class="xs">Va dentro de la sesión.</p>` : '<p class="sm">Hoy no hay.</p>'}</section>`;
   }
-  h += `<section class="card"><h2 class="t2">Objetivos de la fase</h2><p class="sm">${FASE[S.tipo].n}</p>${S.hist ? OBJ.map(o => `<div class="fila entre" style="margin-top:12px"><span class="t3">${o.t}</span><span class="sm">${dec(o.a)} de ${dec(o.m)}${o.u}</span></div>${cinta(o.a / o.m, `${o.a} de ${o.m}`)}`).join('') : '<p class="sm">Se llenarán con tu primera sesión.</p>'}</section>`;
+  h += `<section class="card"><h2 class="t2">Objetivos de la fase</h2><p class="sm">Consolidación · hasta el 31 de enero</p>${S.hist ? OBJ.map(o => `<div class="fila entre" style="margin-top:12px"><span class="t3">${o.t}</span><span class="sm">${dec(o.a)} de ${dec(o.m)}${o.u}</span></div>${cinta(o.a / o.m, `${o.a} de ${o.m}`)}`).join('') : '<p class="sm">Se llenarán con tu primera sesión.</p>'}</section>`;
   const ds = DIAS.map((x, i) => [x, '0:' + i]).filter(x => x[0].k !== 'd'), he = ds.filter(x => listo(x[1])).length;
   return h + `<section><div class="fila entre"><h2 class="t3">Tu semana</h2><span class="sm">${he} de ${ds.length} entrenos</span></div>${cinta(he / ds.length, `${he} de ${ds.length} entrenos`)}</section>`;
 };
@@ -772,7 +829,7 @@ function filaSerie(k, e, i){
   const rir = s ? s.rir : b.rir == null ? null : b.rir;
   return `<div class="set-row${s ? ' hecha' : ''}" data-prev-reps="${p || ''}"><span class="set-label">${i + 1}</span>
     <input type="number" step="0.5" min="0" inputmode="decimal" id="k-${id}" data-s="${id}:kg" value="${esc(kg)}" placeholder="${e.pc ? 'peso corp.' : 'kg'}" aria-label="Kilos, serie ${i + 1}">
-    <input type="text" inputmode="tel" id="r-${id}" data-s="${id}:reps" value="${esc(rp)}" placeholder="${objTxt(e, i) ? 'obj. ' + e.obj[i] + (seg ? ' seg' : '') : seg ? 'seg' : 'reps'}" aria-label="${seg ? 'Segundos' : 'Repeticiones'}, serie ${i + 1}" aria-invalid="${mal}">
+    <input type="text" inputmode="tel" id="r-${id}" data-s="${id}:reps" value="${esc(rp)}" placeholder="${objTxt(e, i) ? 'obj. ' + rango(e, i).replace(' a ', '-') + (seg ? ' seg' : '') : seg ? 'seg' : 'reps'}" aria-label="${seg ? 'Segundos' : 'Repeticiones'}, serie ${i + 1}" aria-invalid="${mal}">
     ${sinRir(e) ? `<span class="fijas">${seg ? 'Por tiempo' : 'Fijas'}<select hidden aria-hidden="true"><option>—</option></select></span>` : `<select id="e-${id}" data-s="${id}:rir" aria-label="Esfuerzo, serie ${i + 1}">${['—','RIR 0','RIR 1','RIR 2','RIR 3','RIR 4'].map((t, j) => `<option${(rir == null ? 0 : rir + 1) === j ? ' selected' : ''}>${t}</option>`).join('')}</select>`}
     <button type="button" class="check-btn${s ? ' done' : ''}" data-a="marca" data-v="${id}" aria-pressed="${!!s}" aria-label="${s ? 'Desmarcar' : 'Marcar'} serie ${i + 1}">${s ? ic('ok', 20) + 'Hecha' : 'Marcar'}</button></div>`;
 }
@@ -787,7 +844,7 @@ V.rutinas = () => {
   const rojo = S.ci && S.ci.c === 'rojo' && S.ses === 'nada'; // el mismo aviso que en Hoy
   if(hoy) h += S.ses === 'hecha' ? btn('full', 'Ver el resumen', 's', 'resumen') : (rojo ? nota('mal', 'para', 'Hoy conviene movilidad y descanso.') : '') + btn('entrena', ic('play') + (rojo ? 'Entrenar igualmente' : S.ses === 'nada' ? 'Empezar sesión' : 'Seguir donde ibas'), rojo ? 's' : 'p');
   else if(!fut) h += nota('info', 'edita', n ? 'Estás corrigiendo un día pasado.' : 'Sin registro. Apunta aquí lo que hiciste.');
-  if(r.aviso && FASE[S.tipo].av) h += nota('info', 'alerta', `<b>Aviso del día.</b> ${FASE[S.tipo].av}`);
+  if(r.aviso && faseDe(k).av) h += nota('info', 'alerta', `<b>Aviso del día.</b> ${faseDe(k).av}`);
   if(hoy && S.ses !== 'hecha' && esUltima(k)) h += nota('info', 'alerta', `<b>${ULTIMA}.</b> ${siguiente(null).n}.`);
   h += `<div class="fila entre"><p class="sm">${n} de ${nTotal(k)} series hechas</p><button type="button" class="enlace" data-a="duda">Tengo una duda</button></div>`;
   L.forEach((e, i) => {
@@ -795,7 +852,7 @@ V.rutinas = () => {
     h += `<section class="exercise card${U.mov && U.mov.id === e.id ? ' movido' : ''}" data-ex="${i}" data-rest="${e.desc}">
       <button type="button" class="ex-tog" data-a="abreEx" data-v="${e.id}:${ab ? 0 : 1}" aria-expanded="${ab}"><span class="crece"><span class="ex-name">${e.n}</span><span class="ex-meta">${metaTxt(e)}</span></span><span class="sm ${nh === e.s ? 'bien' : ''}">${saltado(k, e) ? 'Saltado' : (nh === e.s ? '✓ ' : '') + nh + ' de ' + l.length}</span>${ic(ab ? 'arriba' : 'baja', 20)}</button>
       <div class="ex-toolbar"><button type="button" class="ex-order-btn" data-a="mueveEx" data-v="${e.id}:-1" ${i ? '' : 'disabled'}>${ic('arriba', 18)}Subir</button><button type="button" class="ex-order-btn" data-a="mueveEx" data-v="${e.id}:1" ${i < L.length - 1 ? '' : 'disabled'}>${ic('baja', 18)}Bajar</button><button type="button" class="ex-order-btn" data-a="primero" data-v="${e.id}" ${hechoEx(k, e) ? 'disabled' : ''}>${ic('primero', 18)}Hacer ahora</button></div>
-      <div class="ex-body" ${ab ? '' : 'hidden'}>${e.tempo ? `<p class="sm"><b>Tempo.</b> ${e.tempo}</p>` : ''}${e.nota ? `<p class="ex-note sm"><b>Nota.</b> ${e.nota}</p>` : ''}<p class="xs">Descanso: ${reloj(e.desc)}${previas(e, k).length ? ` · Última vez: ${txPrevias(e, k)}` : ''}</p>${l.map((_, j) => filaSerie(k, e, j)).join('')}</div></section>`;
+      <div class="ex-body" ${ab ? '' : 'hidden'}>${e.cargaFija ? CFIJA : ''}${e.tempo ? `<p class="sm"><b>Tempo.</b> ${e.tempo}</p>` : ''}${e.nota ? `<p class="ex-note sm"><b>Nota.</b> ${e.nota}</p>` : ''}<p class="xs">Descanso: ${reloj(e.desc)}${previas(e, k).length ? ` · Última vez: ${txPrevias(e, k)}` : ''}</p>${l.map((_, j) => filaSerie(k, e, j)).join('')}</div></section>`;
   });
   return h + '<p class="xs centro">El gris «obj.» es el plan. Solo cuenta lo que marcas.</p>';
 };
@@ -856,7 +913,7 @@ function historial(){
 
 const DEMOS = [
   ['General', [['datos','Datos de ejemplo'],['nuevo','Sin registros'], ['vacio','Sin plan'], ['carga','Cargando'], ['error','Error al cargar'], ['off','Sin conexión']]],
-  ['Final de sesión y resumen', [['fin:ultima','Antes de la última serie'], ['fin:quedan','Quedan series'], ['res:mejora','Completa con mejora'], ['res:descarga','Semana de descarga'], ['res:parcial','Sesión parcial'], ['res:primera','Primera vez de un ejercicio'], ['res:corto','Sin 6 meses ni 1 año'], ['res:consolidacion','Consolidación, sin récord']]],
+  ['Final de sesión y resumen', [['fin:ultima','Antes de la última serie'], ['fin:quedan','Quedan series'], ['res:mejora','Completa con mejora'], ['res:descarga','Descarga según el plan'], ['res:parcial','Sesión parcial'], ['res:primera','Primera vez de un ejercicio'], ['res:corto','Sin 6 meses ni 1 año'], ['res:consolidacion','Consolidación, sin récord'], ['res:encima','Descarga, más kilos'], ['res:conrir','Consolidación, más reps con su RIR'], ['res:vuelta','Vuelta, más reps y RIR bajo'], ['res:lastre','Dominadas con 89 en el historial'], ['res:fija','Carga fija, más kilos']]],
   ['Semáforo en Hoy', [['sem:bien','Solo «Bien»'], ['sem:regular','Solo «Regular»'], ['sem:mal','Solo «Mal»'], ['sem:tsb','«Bien» y TSB'], ['sem:verde','Verde'], ['sem:amarillo','Amarillo'], ['sem:dos','Amarillo, faltan datos'],['sem:rojo','Rojo']]],
   ['Hoy toca running', [['run','Sin check-in'], ['run:verde','En verde'], ['run:amarillo','En amarillo'], ['run:dos','Amarillo, faltan datos'],['run:rojo','En rojo'], ['run:mal','Rojo por sensación'], ['run:bien','Solo sensación'], ['run:tsb','Faltan datos'], ['finrun','Carrera terminada']]],
   ['Fase 1 de 10 km, con 8 rondas', [['f1:no','No limpia'], ['f1:falta','Faltan datos'], ['f1:limpia','Limpia: pasa'], ['f1:calle','En la calle'], ['f1:texto','Terreno sin reconocer'], ['f1:valida','Marcada no válida'],['fase2','Fase 2 en marcha']]]
@@ -866,17 +923,22 @@ const DCI = {bien:{sens:'bien'}, regular:{sens:'regular'}, mal:{sens:'mal'}, tsb
 const D8 = {rondas:8, bloque:10, cam:1, km:11.25, min:95, rpe:3, rpeUlt:3, fc:136, banda:'si', par:'no', fcmax:151, cad:165, terr:'Cinta', calz:'Zapatillas A', notas:null, tipo:'Larga', mol:['Ninguna'], molSig:'no'};
 const DF1 = {limpia:{}, no:{fc:160, rpe:5, rpeUlt:5, fcmax:174, mol:['Rodilla'], molSig:'si'}, falta:{fc:null, fcmax:null, banda:null, rpeUlt:null}, calle:{terr:'Calle'}, texto:{terr:'Parque'}, valida:{valida:false}};
 /* Sesiones de hoy de ejemplo: [kilos, repeticiones o segundos, RIR real]. Sin tercer valor = sin anotar.
-   s = lo que cambia en el estado: tipo de semana, duración e historial disponible */
+   s = lo que cambia en el estado: tipoCarga del día, plan, duración e historial disponible */
 const minEj = n => ({ac:n * 60000, desde:null});
 const RCONS = {dom:[[0,9,1],[0,8,1],[0,8,0],[0,7,0]], remo:[[100,12,3],[100,12,3],[100,11,2],[100,10,2]], jalon:[[70,12,2],[70,11],[70,11,1]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,25]], curl:[[14,12,2],[14,11,1],[14,9,1]]};
 const DRES = {
-  mejora:{s:{tipo:'normal', tiempo:minEj(64)}, l:{dom:[[0,9,1],[0,9,1],[0,8,1],[0,8,0]], remo:[[100,12,3],[100,12,3],[100,11,3],[100,10,2]], jalon:[[72.5,10,1],[72.5,10],[72.5,9,1]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,30]], curl:[[14,12,1],[14,10,1],[14,9,1]]}},
-  descarga:{s:{tipo:'descarga', tiempo:minEj(41)}, l:{dom:[[0,8,4],[0,8,3],[0,8,3]], remo:[[90,12,4],[90,12,3],[90,12,3]], jalon:[[70,12,3],[70,12,3]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,25]], curl:[[14,12,3],[14,12]]}},
+  mejora:{s:{tipos:{'0:4':'normal'}, tiempo:minEj(64)}, l:{dom:[[0,9,1],[0,9,1],[0,8,1],[0,8,0]], remo:[[100,12,3],[100,12,3],[100,11,3],[100,10,2]], jalon:[[72.5,10,1],[72.5,10],[72.5,9,1]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,30]], curl:[[14,12,1],[14,10,1],[14,9,1]]}},
+  descarga:{s:{tipos:{'0:4':'descarga'}, tiempo:minEj(41)}, l:{dom:[[0,8,4],[0,8,3],[0,8,3]], remo:[[90,12,4],[90,12,3],[90,12,3]], jalon:[[70,12,3],[70,12,3]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,25]], curl:[[14,12,3],[14,12]]}},
   parcial:{s:{tiempo:null}, l:Object.assign({}, RCONS, {curl:[[14,12]]})},
   primera:{s:{tiempo:minEj(62), sinHist:['jalon']}, l:RCONS},
   corto:{s:{tiempo:minEj(60), sinLargo:true}, l:RCONS},
-  consolidacion:{s:{tiempo:minEj(61)}, l:RCONS}
+  consolidacion:{s:{tiempo:minEj(61)}, l:RCONS},
+  conrir:{s:{tiempo:minEj(63), px:{jalon:{obj:[10,10,10], max:[12,12,12]}}}, l:Object.assign({}, RCONS, {jalon:[[70,13,2],[70,13,1],[70,12,1]]})},
+  vuelta:{s:{tipos:{'0:4':'vuelta'}, tiempo:minEj(44), paron:true}, l:{dom:[[0,8,4],[0,7,3],[0,7,3]], remo:[[90,13,2],[90,13,2],[90,12,1]], jalon:[[65,12,4],[65,11,3]], rota:[[0,15],[0,15]], plancha:[[0,30],[0,30]], curl:[[12,11,2],[12,10,2]]}},
+  lastre:{s:{tipos:{}, tiempo:minEj(62)}, l:Object.assign({}, RCONS, {dom:[[0,9,1],[0,9,1],[0,8,1],[0,8,0]]})}, // sin tipoCarga: comparación normal
+  fija:{s:{tipos:{'0:4':'normal'}, tiempo:minEj(60), px:{curl:{cargaFija:true}}}, l:Object.assign({}, RCONS, {curl:[[16,12,1],[16,11,1],[16,9,0]]})}
 };
+DRES.encima = {s:DRES.descarga.s, l:Object.assign({}, DRES.descarga.l, {remo:[[95,12,3],[95,12,3],[95,12,2]]})};
 V.ajustes = () => cab('sensei', 'Sensei', 'Ajustes') + `
   <section class="card"><h2 class="t2">Conexiones</h2>${ir('token', S.conectado ? 'Plan conectado' : 'Conectar mi plan', S.conectado ? 'Todo subido.' : S.plan ? 'Ahora usas uno de ejemplo.' : 'Necesitas tu clave de GitHub.')}${ir('icu', 'intervals.icu', S.icu ? 'Conectado. Última lectura: hoy, 7:40.' : 'Sin conectar.')}${ir('dudas', 'Botón de dudas', S.dudas ? 'Abre tu proyecto de Claude.' : 'Falta el enlace de tu proyecto.')}</section>
   <section class="card"><h2 class="t2">Durante la sesión</h2>${sw('sonido', 'Sonido', 'Pita al terminar el descanso.')}${sw('vibra', 'Vibración', 'Vibra al tocar y al avisar.')}${sw('pantalla', 'Pantalla encendida', navigator.wakeLock ? 'No se apaga en sesión ni corriendo.' : 'Este navegador no lo permite.')}${ir('alarma', 'Alarma con otra app abierta', S.cfg.avisos ? 'Activada.' : 'Desactivada.')}${ir('sonido', 'Voz y metrónomo', `Voz ${S.cfg.voz ? 'activada' : 'apagada'} · Metrónomo ${S.cfg.metro ? S.cfg.ppm + ' ppm' : 'apagado'}`)}</section>
@@ -896,7 +958,7 @@ F.sesion = () => {
   if(S.desc) return descanso();
   const k = hoyK(), L = exs(k), e = EXI[S.ex] || L[0], ix = L.indexOf(e), i = sigSerie(k, e), n = nSeries(k), T = nTotal(k), seg = e.tipo === 'seg', ant = i > 0 ? ser(k, e)[i - 1] : null;
   let h = cabSes(`<button type="button" class="enlace" data-a="hoja" data-v="lista">Ejercicio ${ix + 1} de ${L.length} ▾</button>`) + cinta(n / T, `${n} de ${T} series`) + `<h1 class="t1">${e.n}</h1>
-    <section class="card" style="padding:12px"><p class="t3">${metaTxt(e)}</p>${e.tempo ? `<p class="sm"><b>Tempo.</b> ${e.tempo}</p>` : ''}${e.nota ? `<p class="sm mal fila" style="gap:6px">${ic('alerta', 18)}<span><b>Nota.</b> ${e.nota}</span></p>` : ''}<p class="xs">${previas(e).length ? 'Última vez: ' + txPrevias(e) : 'Primera vez: sin referencia.'}</p></section>${esUltima(k) && !hechoEx(k, e) ? nota('aviso', 'alerta', `<b>${ULTIMA}</b>`) : ''}${chips(k, e)}`;
+    <section class="card" style="padding:12px"><p class="t3">${metaTxt(e)}</p>${e.cargaFija ? CFIJA : ''}${e.tempo ? `<p class="sm"><b>Tempo.</b> ${e.tempo}</p>` : ''}${e.nota ? `<p class="sm mal fila" style="gap:6px">${ic('alerta', 18)}<span><b>Nota.</b> ${e.nota}</span></p>` : ''}<p class="xs">${previas(e).length ? 'Última vez: ' + txPrevias(e) : 'Primera vez: sin referencia.'}</p></section>${esUltima(k) && !hechoEx(k, e) ? nota('aviso', 'alerta', `<b>${ULTIMA}</b>`) : ''}${chips(k, e)}`;
   if(hechoEx(k, e)){
     const sg = siguiente(e.id), sal = saltado(k, e);
     return h + `<div class="abajo">${nota(sal ? 'info' : 'bien', sal ? 'para' : 'ok', sal ? 'Saltado. Guardamos solo lo hecho.' : 'Ejercicio completo.')}${sal ? btn('recupera', 'Recuperar ejercicio', 's') : ''}${sg ? btn('salta1', 'Siguiente ejercicio', 'p xl', sg.id) : btn('termina', 'Finalizar sesión', 'p xl')}</div>`;
@@ -930,7 +992,7 @@ function filaRes(k, e){
   const celda = (t, l, r) => { const x = l.length ? cifras(e, l) : null; return `<span><span class="xs">${t}</span>${x ? `<b>${x[0]}</b><span class="sm">${x[1]}</span>${r ? `<span class="sm">${txRir(l)}</span>` : ''}` : '<span class="sm">Sin dato</span>'}</span>`; };
   const antes = (t, m) => { const x = haceMeses(e, k, m); return celda(x ? `${t}: ${fCorta(x.f)}` : t, x ? x.l.filter(Boolean) : [], !sinRir(e)); };
   return `<div class="rx"><button type="button" class="rx-b" data-a="abreRes" data-v="${e.id}" aria-expanded="${ab}"><span class="rx-n"><span class="t3">${e.n}</span>${ic(ab ? 'arriba' : 'baja', 20)}</span>
-    <span class="est ${z[0]}">${ic(z[1], 18)}${z[2]}</span><span class="rx-c">${a.length ? celda('Hoy', a, conRir || (ab && !sinRir(e))) : '<span><span class="xs">Hoy</span><span class="sm">Sin hacer</span></span>'}${celda(u ? 'Última vez: ' + fCorta(u.f) : 'Última vez', b, conRir || (ab && !sinRir(e)))}</span></button>
+    <span class="est ${z[0]}">${ic(z[1], 18)}${z[2]}</span>${c[2].map(x => `<span class="sm rx-v">${x}</span>`).join('')}<span class="rx-c">${a.length ? celda('Hoy', a, conRir || (ab && !sinRir(e))) : '<span><span class="xs">Hoy</span><span class="sm">Sin hacer</span></span>'}${celda(u ? 'Última vez: ' + fCorta(u.f) : 'Última vez', b, conRir || (ab && !sinRir(e)))}</span></button>
     ${ab ? `<div class="rx-m"><div class="rx-c">${antes('Hace 6 meses', 6)}${antes('Hace 1 año', 12)}</div>${c[1] ? `<p class="sm">${c[1]}</p>` : ''}${a.length ? `<p class="sm">Toca una serie para corregirla.</p>${chips(k, e)}` : ''}</div>` : ''}</div>`;
 }
 function tarjetaMol(){
@@ -939,12 +1001,12 @@ function tarjetaMol(){
     ${Object.keys(z).map(x => `<div><p class="t3" style="margin-bottom:8px">${x}: ${z[x] == null ? '¿cuánto duele, de 0 a 10?' : `dolor ${z[x]} de 10`}</p><div class="dolor" role="group" aria-label="Dolor en ${minus(x)}, de 0 a 10">${Array.from({length:11}, (_, i) => op('dolor', x + ':' + i, i, z[x] === i)).join('')}</div></div>`).join('')}</section>`;
 }
 F.resumen = () => {
-  const k = hoyK(), q = numeros(k), f = FASE[S.tipo].res, m = mejorDia(k), sd = '<b class="vac">Sin dato</b>';
+  const k = hoyK(), q = numeros(k), f = faseDe(k).res, m = mejorDia(k), sd = '<b class="vac">Sin dato</b>';
   const kpi = (t, v, s) => `<div class="card kpi" style="padding:12px"><span class="sm">${t}</span>${v == null ? sd : `<b>${v}</b>`}<span class="xs">${s}</span></div>`;
   if(!q.n) return `<div><h1 class="t1">${titular(k)}</h1><p class="sm">No has anotado ninguna serie.</p></div><div class="pie uno">${btn('sal', 'Volver a Hoy')}</div>`;
   const comp = !faltan(k).length;
   return `<header class="col" style="gap:4px"><p class="sm">${rut(k).t} · ${fTxt(k)}</p><h1 class="t1 fila" style="gap:8px"><span class="${comp ? 'bien' : 'sin'}">${ic(comp ? 'ok' : 'para', 28)}</span><span>${titular(k)}</span></h1>${comp ? '' : `<p class="sm">Sin hacer: ${txFaltan(k)}.</p>`}${f ? `<p class="sm">${f}</p>` : ''}</header>
-    <div class="kpis">${kpi('Series', `${q.n} de ${q.T}`, 'Hechas y previstas')}${kpi('Duración', q.min == null ? null : q.min + ' min', q.min == null ? 'No consta el inicio' : 'Sin contar pausas')}${kpi('Kilos movidos', mil(q.kg), 'Sin contar tu peso')}${kpi('RIR medio', q.rir == null ? null : dec(q.rir), `${q.plan == null ? 'Plan: sin dato' : 'Plan: ' + dec(q.plan)}${q.de ? ` · en ${q.con} de ${q.de} series` : ''}`)}</div>
+    <div class="kpis">${kpi('Series', `${q.n} de ${q.T}`, 'Hechas y previstas')}${kpi('Duración', q.min == null ? null : q.min + ' min', q.min == null ? 'No consta el inicio' : 'Sin contar pausas')}${kpi('Kilos movidos', mil(q.kg), 'Sin contar tu peso' + (q.dudan.length ? '<br>' + txDudan(q) : ''))}${kpi('RIR medio', q.rir == null ? null : dec(q.rir), `${q.plan == null ? 'Plan: sin dato' : 'Plan: ' + dec(q.plan)}${q.de ? ` · en ${q.con} de ${q.de} series` : ''}`)}</div>
     ${m ? `<section class="card foco q-sensei"><p class="sm">Lo mejor del día</p><p class="t2">${m.t}</p><p class="sm">${m.s}</p></section>` : ''}
     <section class="card"><h2 class="t2">Por ejercicio</h2><p class="sm">Toca uno para ver hace 6 meses y 1 año.</p>${exs(k).map(e => filaRes(k, e)).join('')}</section>
     ${tarjetaMol()}${S.off ? nota('info', 'red', 'Se subirá cuando vuelva la conexión.') : ''}
@@ -990,6 +1052,7 @@ H.mas = () => {
   return cierra('Más opciones') + `${btn('hoja', 'Añadir reps tras una pausa', 's', `pausa:${e.id}:${i}`, i < 0 || sinRir(e) ? 'disabled' : '')}${btn('hoja', 'Corregir la última serie', 's', `serie:${e.id}:${i}`, i < 0 ? 'disabled' : '')}${btn('hoja', 'Cambiar el orden', 's', 'lista')}${btn('saltaEx', ser(k, EXI[S.ex]).some(Boolean) ? 'Dejar aquí este ejercicio' : 'Saltar este ejercicio', 's', '', hechoEx(k, EXI[S.ex]) ? 'disabled' : '')}`;
 };
 H.serie = () => { const [id, i] = U.arg.split(':'), e = EXI[id]; return cierra(`Corregir serie ${+i + 1}`) + `<p class="t3">${e.n}</p>${e.tipo === 'seg' ? campo('reps', 'Segundos', {modo:'numeric'}) : `<div class="par">${campo('kg', e.pc ? 'Lastre (kg)' : 'Kilos')}${campo('reps', 'Repeticiones', {modo:'tel', pista:'Con pausa: 7+2'})}</div>`}${sinRir(e) ? '' : `<div><p class="t3" style="margin-bottom:8px">¿Cuántas te quedaban?</p>${rirs('rirF', U.f.rir)}</div>`}${btn('guardaSerie', 'Guardar cambios')}${btn('quitaSerie', 'Quitar esta serie', 'g')}`; };
+H.lastre = () => cierra('¿Es lastre o tu peso?') + `<p class="sm">Has puesto ${dec(U.las.kg)} kg en el lastre de ${minus(U.las.e.n)}. Aún no se ha guardado.</p>${btn('lastre', 'Es mi peso: guardar sin lastre', 'p', 'peso')}${btn('lastre', `Es lastre: guardar ${dec(U.las.kg)} kg`, 's', 'lastre')}`;
 H.pausa = () => { const [id, i] = U.arg.split(':'), s = ser(hoyK(), EXI[id])[+i]; return cierra('Rest-pause') + `<p class="sm">Descansa 15–20 segundos y saca alguna más.</p><p class="meta centro">${s ? s.reps : '–'}+${U.f.extra || 0}</p><div class="pasos"><button type="button" class="paso" data-a="extra" data-v="-1" aria-label="Una menos">−</button><button type="button" class="paso" data-a="extra" data-v="1" aria-label="Una más">+</button></div>${btn('guardaExtra', 'Añadir a la serie')}`; };
 H.terminar = () => { const k = hoyK(); return cierra('¿Pausar o finalizar?') + `<p>Llevas <b>${nSeries(k)} de ${nTotal(k)} series</b>.</p>${btn('cierra', 'Seguir entrenando')}${btn('pausa', ic('pausa', 20) + 'Pausar y seguir luego', 's')}${btn('termina', ic('ok', 20) + 'Finalizar sesión', 's')}`; };
 H.quedan = () => {
@@ -1082,8 +1145,15 @@ function descarga(nombre){
   try{ const u = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'})), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; }
   catch(e){ return false; }
 }
+/* Antes de guardar 50 kg o más de lastre, pregunta. sigue(kg, extra) guarda; deja() deshace el borrador si cierra sin responder */
+function conLastre(e, kg, vieja, sigue, deja){
+  const ya = !!vieja && !!vieja.lok && vieja.kg === kg;
+  if(!e.lastre || kg < LASTRE || ya){ sigue(kg, ya ? {lok:true} : {}); return; }
+  abre('lastre'); U.las = {e, kg, sigue, deja}; cierraToques();
+}
 const A = {
-  tab(v){ S.tab = v; S.sem = 0; S.dia = S.hoy; limpia(); sube(); }, full(v){ S.full = v; cierraToques(); sube(); }, hoja(v){ abre(v); }, cierra(){ U.hoja = null; U.e = {}; },
+  lastre(v){ const q = U.las; U.las = null; U.hoja = null; q.sigue(v === 'peso' ? 0 : q.kg, v === 'lastre' ? {lok:true} : {}); },
+  tab(v){ S.tab = v; S.sem = 0; S.dia = S.hoy; limpia(); sube(); }, full(v){ S.full = v; cierraToques(); sube(); }, hoja(v){ abre(v); }, cierra(){ U.hoja = null; U.e = {}; if(U.las && U.las.deja) U.las.deja(); U.las = null; },
   sem(v){ S.sem = Math.max(-1, Math.min(1, S.sem + +v)); limpia(); }, estaSemana(){ S.sem = 0; S.dia = S.hoy; limpia(); }, dia(v){ S.dia = +v; S.tab = 'rutinas'; limpia(); sube(); },
   sens(v){ S.ci = semaforo({sens:v}); toast('Anotado.'); }, sensF(v){ U.f.sens = U.f.sens === v ? null : v; delete U.e.sens; },
   checkin(){ abre('checkin'); if(S.ci) ['sens'].concat(MEDIDOS).forEach(k => { if(S.ci[k] != null) U.f[k] = k === 'sens' ? S.ci[k] : dec(S.ci[k]); }); },
@@ -1125,9 +1195,11 @@ const A = {
     if(s){ pon(k, id, i, null); if(k === hoyK() && S.ses === 'hecha') S.ses = 'activa'; toast('Serie sin marcar: no se guarda.'); return; }
     const kg = leeKg(b.kg != null ? b.kg : e.kg > 0 ? String(e.kg) : '', e), r = leeReps(b.reps, e);
     if(!r || isNaN(kg)){ U.er = v; toast(!r ? (e.tipo === 'seg' ? 'Escribe los segundos que hiciste.' : 'Escribe las repeticiones que hiciste.') : 'Revisa los kilos.'); return; }
-    const ab = exs(k).find(x => x.id === id); U.ab[ab.id] = true;
-    pon(k, id, i, {kg, reps:r.reps, extra:r.extra, rir:sinRir(e) || b.rir == null ? null : b.rir}); delete U.br[v];
-    if(k === hoyK()){ U.msg = null; tras(e, i, true); } else { toque(); toast('Serie anotada.'); }
+    conLastre(e, kg, null, (kg, x) => {
+      U.ab[id] = true;
+      pon(k, id, i, Object.assign({kg, reps:r.reps, extra:r.extra, rir:sinRir(e) || b.rir == null ? null : b.rir}, x)); delete U.br[v];
+      if(k === hoyK()){ U.msg = null; tras(e, i, true); } else { toque(); toast('Serie anotada.'); }
+    });
   },
   entrena(){ const s = siguiente(nSeries(hoyK()) ? S.ex : null); if(!s){ A.termina(); return; } if(!S.tiempo && !nSeries(hoyK())) S.tiempo = {ac:0, desde:null}; tOn(); S.ses = 'activa'; S.full = 'sesion'; S.ex = s.id; prepara(); cierraToques(); sube(); },
   paso(v){
@@ -1139,10 +1211,12 @@ const A = {
     const k = hoyK(), e = EXI[S.ex], i = sigSerie(k, e), kg = leeKg(U.kg, e), r = leeReps(U.reps, e); U.e = {};
     if(isNaN(kg)) U.e.kg = 'Revisa los kilos: entre 0 y 500.'; else if(!r) U.e.reps = e.tipo === 'seg' ? 'Pon los segundos: entre 1 y 600.' : 'Pon las repeticiones: entre 1 y 100.';
     if(U.e.kg || U.e.reps || i < 0) return;
-    pon(k, e.id, i, {kg, reps:r.reps, extra:r.extra, rir:null}); // el esfuerzo nace vacío y se pregunta en el descanso
-    const ant = ultimaDe(e, k), p = ant && ant.l[i], dif = p ? r.reps + r.extra - reps1(p) : 0, u = e.tipo === 'seg' ? ['segundo','segundos'] : ['repetición','repeticiones'];
-    U.msg = p && kg === p.kg && dif >= 0 ? ['bien', dif ? `+${pl(dif, u[0], u[1])} sobre la última vez` : 'Igualas la última vez'] : null;
-    tras(e, i, false);
+    conLastre(e, kg, null, (kg, x) => {
+      pon(k, e.id, i, Object.assign({kg, reps:r.reps, extra:r.extra, rir:null}, x)); // el esfuerzo nace vacío y se pregunta en el descanso
+      const ant = ultimaDe(e, k), p = ant && ant.l[i], dif = p ? r.reps + r.extra - reps1(p) : 0, u = e.tipo === 'seg' ? ['segundo','segundos'] : ['repetición','repeticiones'];
+      U.msg = p && kg === p.kg && dif >= 0 ? ['bien', dif ? `+${pl(dif, u[0], u[1])} sobre la última vez` : 'Igualas la última vez'] : null;
+      tras(e, i, false);
+    });
   },
   cro(){ audio(); S.cro = Date.now(); U.cp = false; cierraToques(); toque(); }, manual(){ U.manual = !U.manual; cierraToques(); },
   paraCro(){ U.reps = String(Math.max(1, Math.floor((Date.now() - S.cro) / 1000))); S.cro = null; U.manual = true; cierraToques(); toque(); },
@@ -1169,7 +1243,8 @@ const A = {
   guardaSerie(){
     const [id, i] = U.arg.split(':'), e = EXI[id]; U.e = {}; const kg = leeKg(U.f.kg, e), r = leeReps(U.f.reps, e);
     if(isNaN(kg)) U.e.kg = 'Entre 0 y 500.'; if(!r) U.e.reps = e.tipo === 'seg' ? 'Entre 1 y 600.' : 'Entre 1 y 100.'; if(Object.keys(U.e).length) return;
-    pon(hoyK(), id, +i, {kg, reps:r.reps, extra:r.extra, rir:U.f.rir == null ? null : U.f.rir}); U.hoja = null; U.msg = null; toast('Serie corregida.');
+    const rir = U.f.rir == null ? null : U.f.rir;
+    conLastre(e, kg, ser(hoyK(), e)[+i], (kg, x) => { pon(hoyK(), id, +i, Object.assign({kg, reps:r.reps, extra:r.extra, rir}, x)); U.hoja = null; U.msg = null; toast('Serie corregida.'); });
   },
   quitaSerie(){ const [id, i] = U.arg.split(':'); pon(hoyK(), id, +i, null); U.hoja = null; S.desc = null; U.msg = null; S.ses = 'activa'; S.full = 'sesion'; S.ex = id; prepara(); toast('Serie quitada.'); sube(); },
   salta1(v){ S.ex = v; S.desc = null; U.hoja = null; prepara(); sube(); },
@@ -1224,7 +1299,7 @@ const A = {
     const t = String(U.f.copia || '').trim(); if(!t){ U.e.copia = 'Pega primero el texto.'; return; }
     try{ o = JSON.parse(t); }catch(e){} if(!o || o.v !== 3 || !o.log || !o.nut || !o.cfg){ U.e.copia = 'Este texto no es una copia válida.'; return; }
     if(!descarga('sensei-prototipo-antes-de-recuperar.json')){ U.e.copia = 'No se pudo guardar lo de ahora. No se ha cambiado nada.'; return; }
-    S = Object.assign(BASE(), o, {full:null, desc:null, cro:null, run:null}); aplicaFase(); U.hoja = null; limpia(); toast('Copia recuperada. Lo anterior, en Descargas.'); sube();
+    S = Object.assign(completa(o), {full:null, desc:null, cro:null, run:null}); aplicaFase(); U.hoja = null; limpia(); toast('Copia recuperada. Lo anterior, en Descargas.'); sube();
   },
   reintenta(){ U.carga = true; setTimeout(() => { U.carga = false; S.err = false; pinta(); toast('Plan cargado.'); }, 1200); },
   demo(v){
@@ -1238,7 +1313,9 @@ const A = {
     if(v === 'vacio') S = Object.assign(BASE(), {plan:false});
     const [g, x] = v.split(':');
     if(g === 'res') Object.assign(S, JSON.parse(JSON.stringify(DRES[x].s))); // copia: la duración se modifica después
-    aplicaFase(); U.rx = {}; U.preg = false;
+    if(x === 'lastre') S.log['-1:4'].dom.forEach(s => { s.kg = 89; }); // el fallo del historial, tal como está guardado
+    if(S.paron){ S.log = {}; S.runs = {}; }
+    aplicaFase(); U.rx = {}; U.preg = false; U.las = null;
     if(g === 'res'){
       const k = hoyK(), l = DRES[x].l;
       Object.keys(l).forEach(id => l[id].forEach(([kg, reps, rir], i) => pon(k, id, i, {kg, reps, extra:0, rir:rir == null ? null : rir})));
@@ -1342,7 +1419,10 @@ document.addEventListener('change', ev => {
   if(!s || !b) return;
   const kg = b.kg == null ? s.kg : leeKg(b.kg, e), r = b.reps == null ? s : leeReps(b.reps, e);
   if(isNaN(kg) || !r){ toast('Dato no válido. Se queda el anterior.'); delete U.br[id]; ev.target.value = p[2] === 'kg' ? (s.kg > 0 ? s.kg : '') : txReps(s); return; }
-  pon(k, p[0], +p[1], {kg, reps:r.reps, extra:r.extra || 0, rir:'rir' in b ? b.rir : s.rir}); delete U.br[id]; guarda(); toast('Serie corregida.');
+  // Si no cambia los kilos, no se pregunta: un 89 antiguo se queda como está
+  const pone = (kg, x) => { pon(k, p[0], +p[1], Object.assign({kg, reps:r.reps, extra:r.extra || 0, rir:'rir' in b ? b.rir : s.rir}, x)); delete U.br[id]; guarda(); toast('Serie corregida.'); };
+  if(kg === s.kg) pone(kg, s.lok ? {lok:true} : {}); else conLastre(e, kg, s, pone, () => { delete U.br[id]; });
+  if(U.hoja === 'lastre') pinta();
 });
 document.addEventListener('keydown', ev => {
   if(ev.key === 'Escape' && U.hoja && !U.espera){ A.cierra(); pinta(); }

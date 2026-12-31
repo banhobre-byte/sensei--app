@@ -2,7 +2,7 @@
 
 **Para verlo:** abre `prototipo.html` en el móvil. Entra directo en Hoy, con datos inventados. En Ajustes › «Estados del prototipo» hay atajos en cinco grupos: general, final de sesión y resumen, semáforo, «Hoy toca running» y fase 1 de 10 km.
 
-**Lo último:** final de sesión y pantalla resumen. Punto por punto y con las dudas abiertas, en `07-cambios-revision.md`, apartado 7.
+**Lo último:** las respuestas de Sensei sobre el final de sesión. Punto por punto y con las dudas abiertas, en `07-cambios-revision.md`, apartado 8. La pantalla resumen, en el 7.
 
 Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartado 0. Los ocho arreglos y las cuatro decisiones, en el 1.
 
@@ -18,6 +18,9 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 - **Calle:** «Mantenimiento: no cuenta para cerrar la fase». Suma minutos y carga. El terreno se elige con botones: Cinta, Calle u Otro.
 - **Publicar:** la versión de pruebas aislada va antes que nada. Lo que entra en `main` llega solo a tu móvil.
 - **Kcal de los equivalentes:** en un campo aparte de `nutrition.json`. Lo que no se pueda estimar, «sin dato».
+- **«Por encima del plan»:** estado nuevo y neutro. En consolidación, descarga y vuelta se mira primero el plan y después la última vez.
+- **Campos nuevos, opcionales, que rellena Sensei:** `tipoCarga` en cada día, `repsMin` y `repsMax` en cada serie, `cargaFija` en cada ejercicio y `kgPor` en `exercises.json`.
+- **Lastre de 50 kg o más en dominadas y fondos:** es el peso corporal. No cuenta y el historial no se reescribe.
 - **Nutrición se subirá a sensei-data**, agrupada y solo desde el cambio. El texto para Itamae queda como respaldo.
 
 ## Los tres cambios de mayor impacto
@@ -55,7 +58,7 @@ Los cinco retoques, punto por punto, están en `07-cambios-revision.md`, apartad
 
 ## Confirmado
 
-Ya no quedan preguntas abiertas de la revisión anterior. Las del final de sesión están en `07`, apartado 7.
+Ya no quedan preguntas abiertas de la revisión anterior. Las del final de sesión están en `07`, punto 8.6.
 
 - **Mínimo de tres datos para el verde.** Si un día no escribes VFC o temperatura, la app te desaconsejará correr aunque te encuentres bien.
 - **Fase 1 solo en cinta.** Una carrera de 8 rondas en la calle no la cierra.

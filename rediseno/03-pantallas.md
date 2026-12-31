@@ -76,6 +76,9 @@ Remo unilateral con apoyo
 - **Sin esfuerzo en esta pantalla.** Se pregunta al descansar.
 - **⏸** Pausar o terminar · **▾** ir a otro ejercicio y ordenar · **?** duda · **···** rest-pause, corregir, orden y saltar.
 - **Validación:** kilos de 0 a 500; repeticiones de 1 a 100, admite «7+2»; segundos de 1 a 600.
+- **Rango de repeticiones:** «Objetivo: 3 series de 10 a 12, con 90 kg». En Rutinas, «obj. 10-12».
+- **Carga fija:** «Carga fija. No sube ninguna semana.», bajo el objetivo, aquí y en Rutinas.
+- **Lastre de 50 kg o más:** hoja «¿Es lastre o tu peso?», con «Es mi peso: guardar sin lastre» (principal) y «Es lastre: guardar 89 kg». Solo en dominadas y fondos; también en Rutinas y al corregir una serie.
 - **Por segundos:** crono hacia arriba. Pita al llegar al objetivo y sigue hasta «Parar».
 
 ### Descanso
@@ -113,8 +116,11 @@ Tracción · Viernes, 8 de enero
 │ 18 de 18      │ │ 64 min        │
 └───────────────┘ └───────────────┘
 ┌ Kilos movidos ┐ ┌ RIR medio ────┐
-│ 7.037         │ │ 1,5           │
+│ 7.471         │ │ 1,5           │
 │ Sin tu peso   │ │ Plan: 1,3     │
+│ Falta confir- │ │               │
+│ mar cómo se   │ │               │
+│ anota: Remo…  │ │               │
 └───────────────┘ └───────────────┘
 ┌ Lo mejor del día ───────────────┐
 │ Dominadas neutras: 34, tu récord│
@@ -134,11 +140,24 @@ Tracción · Viernes, 8 de enero
 Es el estado «Completa con mejora» del prototipo, con las cifras calculadas a mano.
 
 - **Titular:** «Sesión completa» o «Sesión parcial: 5 de 6 ejercicios». Un ejercicio cuenta si tiene todas sus series. Debajo, qué quedó sin hacer.
-- **Semana de descarga o consolidación:** «Repetir cargas es cumplir», bajo el titular.
+- **Día de consolidación o descarga:** «Repetir cargas es cumplir», bajo el titular. En vuelta, «Hacer lo previsto es cumplir». Sale del `tipoCarga` del día.
+- **Kilos movidos:** los ejercicios anotados por lado cuentan doble. Si falta saber cómo se anota uno, cuenta una vez y lo dice debajo.
 - **Duración:** desde «Empezar sesión», sin pausas. Si marcó la primera serie desde la lista, «Sin dato»: no consta el inicio.
 - **RIR medio:** solo series con RIR real, y dice cuántas. El del plan se promedia sobre esas mismas series.
 - **Tabla:** a la vista, hoy y la última vez. Al tocar, hace 6 meses, hace 1 año, el motivo del estado y las series para corregirlas.
 - **Estados:** icono y palabra. Verde para «Mejora» y «Según el plan»; gris para el resto. Ninguno en rojo.
+- **«Por encima del plan»:** gris, con una flecha sobre una línea. Debajo, siempre a la vista:
+
+```
+│ Remo unilateral con apoyo     ▾ │
+│ ↥ Por encima del plan           │
+│ Hecho: 95 kg × 12-12-12         │
+│ Plan: 90 kg × 12-12-12          │
+│ RIR 2 · plan 3 (por debajo en   │
+│ 1 de 3 series)                  │
+```
+
+- **Lastre antiguo de 50 kg o más:** «La última vez hay 89 kg en el lastre: es tu peso, no cuenta.»
 - **Molestias:** Ninguna, o una o varias zonas con dolor de 0 a 10. Otro toque lo quita. Sin tocar, vacío.
 - **Botones:** fijos abajo, de 56 px. Las series se guardan antes: cerrar la app aquí no pierde nada.
 - **Sin ninguna serie:** «Sesión sin registros» y «Volver a Hoy».

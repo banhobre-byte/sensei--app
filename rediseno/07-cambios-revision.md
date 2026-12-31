@@ -4,7 +4,7 @@
 
 **Hecho** · **Simulado**: se ve, pero no hace lo real · **Parcial**: falta algo, y digo qué · **No hecho**
 
-Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado · **7, final de sesión y resumen (lo último, 31 de diciembre)**.
+Índice: 0, los cinco retoques · 1, los ocho arreglos y las cuatro decisiones · 2, la revisión anterior · 3, solo aspecto · 4, navegación · 5, cambia datos o funcionamiento · 6, orden recomendado · 7, final de sesión y resumen · **8, respuestas de Sensei (lo último, 31 de diciembre)**.
 
 ## 0. Cinco retoques
 
@@ -342,6 +342,8 @@ La fase 8 va casi al final porque toca el historial de fuerza, el más valioso. 
 
 ## 7. Final de sesión y pantalla resumen
 
+> El apartado 8 corrige partes de este: estados frente al plan, kilos totales, `tipoSemana` y dudas. Donde no coincidan, vale el 8.
+
 Encargo del 31 de diciembre. «Hecho» es hecho en el prototipo, con datos inventados. **Sin ejecutar:** el entorno pedía un permiso para lanzar Node que no tuve, y no hay navegador. Lo he revisado leyéndolo.
 
 Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen».
@@ -377,7 +379,7 @@ Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen»
 
 - **Saltar un ejercicio también lo deja sin hacer.** Por eso al final pregunta por él.
 - **Menos kilos con las mismas repeticiones o menos:** «Por debajo». Menos kilos y más repeticiones: «No comparable». El encargo no lo decía.
-- **En descarga hay menos series**, así que saldría «No comparable». Si hiciste lo que pedía el plan, sale «Según el plan».
+- **En descarga hay menos series**, así que saldría «No comparable». Ahora se mira primero el plan: 8.2.
 - **Récord:** solo contra sesiones con el mismo número de series y con al menos dos anteriores. Sin rehabilitación ni repeticiones fijas.
 - **Rest-pause:** «7+2» cuenta como 9 repeticiones, como ya hace Progreso (3778).
 - **RIR medio del plan:** solo sobre las series en las que marcaste el tuyo.
@@ -396,8 +398,7 @@ Tarjetas, iconos de estado, botones fijos y colores de la pantalla. Por sí solo
 | **Molestias de fuerza** | `sensei_session_FECHA`: `molestiasEstado` («ninguna», «si» o ausente) y `molestias`, lista de zona y dolor. El dolor puede ir vacío. Para subirlas hay que ampliar `buildDayLog` (3011) | No. Ausente = sin anotar |
 | **RIR real** | `rir` en `sensei_history`. Hasta la fase 8 no se distingue del que puso el plan | **No es posible limpiar lo antiguo.** Antes de la fecha del cambio, «RIR sin dato» |
 | **Mismo ejercicio** | `sensei_history` busca por nombre exacto (1168). Si cambia el nombre, sale «Primera vez» | No reescribir. Buscar por el identificador y los alias de `exercises.json`, como hace Progreso (3839) |
-| **Tipo de semana** | Campo nuevo en `week.json`, por ejemplo `tipoSemana`. Hoy va en un texto libre, `warn`, y con fecha fija en el código (3736) | No. Sin el campo, se compara como una semana normal |
-| **Repeticiones previstas** | Campo nuevo en cada serie de `week.json`. En las que he mirado, van en un texto: «Sugerido 95kg · 4x12» | No. Sin él, «Según el plan» solo sale al igualar la última vez |
+| **Tipo de semana y repeticiones previstas** | Sustituidos por `tipoCarga`, `repsMin` y `repsMax`: 8.4 | No |
 
 **Las series antiguas también tienen un límite:** una con repeticiones escritas contaba como hecha aunque no se marcara (5.2). La «última vez» puede arrastrar ese error.
 
@@ -411,6 +412,91 @@ Tarjetas, iconos de estado, botones fijos y colores de la pantalla. Por sí solo
 
 ### 7.6 Dudas
 
-1. **Para Sensei: ¿puedes marcar en el plan el tipo de semana y las repeticiones previstas?** Sin eso, la app no sabe cuándo decir «Según el plan».
-2. **Para Sensei: en consolidación o descarga, si Fernando sube kilos, ¿qué debe salir?** Ahora sale «Mejora», por la regla del punto 3. Pero el plan de esa semana pide no subir.
-3. **Para Fernando: en los ejercicios a una mano, ¿los kilos cuentan una vez o por los dos lados?** Ahora cuentan una vez, como en la app. Si haces los dos lados, el total real es el doble.
+1. **Tipo de semana y repeticiones previstas.** Respondida: campos nuevos en el plan (8.1).
+2. **Subir kilos en consolidación o descarga.** Respondida: «Por encima del plan» (8.2).
+3. **Kilos en los ejercicios a una mano.** Respondida en parte: `kgPor` (8.1). Quedan tres ejercicios por confirmar (8.6).
+
+---
+
+## 8. Respuestas de Sensei
+
+Encargo del 31 de diciembre, sobre las dudas de 7.6. «Hecho» es hecho en el prototipo, con datos inventados, y en los documentos.
+
+**Sin ejecutar.** Comprobar la sintaxis con Node pedía un permiso que no tuve, y no hay navegador. Los resultados que doy salen de seguir el código a mano.
+
+Para verlo: Ajustes › Estados del prototipo › «Final de sesión y resumen», los cinco últimos.
+
+### 8.1 Punto por punto
+
+| Punto | Estado | Detalle |
+|---|---|---|
+| **1. `tipoCarga` en cada día** | Hecho | Cuatro valores. Sin él, comparación normal. Sustituye a `tipoSemana` |
+| `repsMin` y `repsMax` en cada serie | Hecho | Si faltan, regla anterior |
+| `cargaFija` en cada ejercicio | Hecho | Aviso en Sesión y Rutinas. En el ejemplo, extensión de cuádriceps |
+| Kilos y RIR previstos, del plan original | Hecho | El prototipo ya los tiene separados. Para la app, 8.4 |
+| RIR «-» = sin RIR | Hecho | No se pregunta ni se compara |
+| `reps` sigue vacío | Hecho en documento | Nunca se rellena con el objetivo: la app daría la serie por hecha (1496) |
+| Rellenar los campos en el plan real | No hecho | Los rellena Sensei. Están en sensei-data, fuera de esta carpeta |
+| **2. «Por encima del plan»** | Hecho | Reglas a, b, c y d en ese orden. Tabla en `02`, paso 6 bis |
+| Neutro, con lo hecho y lo previsto a la vista | Hecho | Gris, icono propio |
+| No compite por récord ni por «Lo mejor del día» | Hecho | |
+| «RIR 2 · plan 3» | Hecho | |
+| **3. `kgPor`** | Hecho | Laterales y curl martillo, lado. Curl femoral de pie, total |
+| «Falta confirmar cómo se anota» | Hecho | Bajo el total y en el texto copiado. Se ve con el remo unilateral |
+| Remo convergente y press inclinado con mancuernas | No hecho | No están en el ejemplo. Con la misma regla, saldría el mismo aviso |
+| Campo en `exercises.json` | No hecho | Lo rellena Sensei. El archivo no está en esta copia |
+| **4. Lastre de 50 kg o más = sin lastre** | Hecho | Se corrige al leer. Lo guardado no cambia |
+| Pregunta «¿Es lastre o tu peso?» | Hecho | Sale al marcar o corregir la serie, antes de guardar. No mientras escribe |
+| **5. Los cuatro ejemplos** | Hecho | Y uno más, con carga fija |
+
+**Lo que debe salir en cada ejemplo**
+
+| Estado del prototipo | Ejercicio | Resultado |
+|---|---|---|
+| Descarga, más kilos | Remo: 95 kg, plan 90 | Por encima del plan |
+| Consolidación, más reps con su RIR | Jalón: 38 repeticiones, plan de 30 a 36; RIR 2-1-1, plan 1 | Según el plan |
+| Vuelta, más reps y RIR bajo | Remo: 38 repeticiones, plan de 30 a 36; RIR 2-2-1, plan 3 | Por encima del plan |
+| Dominadas con 89 en el historial | 34 repeticiones hoy, 32 la última vez | Mejora, +2 repeticiones. Los 89 kg no cuentan |
+| Carga fija, más kilos | Curl martillo: 16 kg, plan 14, día normal | Por encima del plan |
+
+### 8.2 Lo que he interpretado
+
+- **Los kilos y las series se miran aunque falten `repsMin` y `repsMax`**, porque el plan ya los trae. Lo que se queda con la regla anterior son las repeticiones.
+- **«Según el plan» tampoco compite por «Lo mejor del día».** Si no, el estado diría una cosa y el titular otra.
+- **«RIR 2 · plan 3» sale en cuanto una serie queda por debajo**, y enseña la más baja. Con la media, una serie dura quedaría escondida. Sale en los días de consolidación, descarga y vuelta, sea cual sea el estado.
+- **Con un rango, la casilla propone el mínimo.** Proponer el máximo empujaría a llegar a él.
+- **Si responde «Es lastre», se guarda una marca.** Sin ella, la regla de los 50 kg lo borraría de los cálculos.
+- **Los avisos dicen «Sesión de…»**, no «Semana de…», porque el campo va en el día.
+
+### 8.3 Solo aspecto
+
+Icono y color de «Por encima del plan», y dónde van las líneas nuevas. No se puede publicar solo: depende de 8.4.
+
+### 8.4 Cambia datos o funcionamiento
+
+| Cambio | Dato afectado | ¿Migración? |
+|---|---|---|
+| **`tipoCarga`** | Campo nuevo en cada día del plan. `applyCloudPlan` (2955-2959) copia los días enteros, así que llega sin tocar esa función | No. Ausente = normal |
+| **`repsMin`, `repsMax`** | Campos nuevos en cada serie. Enteros. `reps` sigue vacío | No. Ausentes = regla anterior |
+| **`cargaFija`** | Campo nuevo en cada ejercicio del plan | No. Ausente = no es fija |
+| **Leer lo previsto** | `kg` y `rir` de cada serie, en `weekDataGlobal.overrides`. Ahí siguen intactos: lo guardado se mezcla sobre una copia (1352-1373). No leerlos de esa copia ni de las casillas | No |
+| **`kgPor`** | Campo nuevo en `exercises.json`, «total» o «lado». La app ya descarga y guarda ese archivo (2971-2974). El ejercicio del plan se busca ahí por nombre y alias (3839) | No. Ausente en uno unilateral o con mancuernas = una vez y aviso |
+| **Saber cuál es unilateral o con mancuernas** | El campo unilateral del catálogo, según Sensei. **El de mancuernas no sé si existe:** no tengo el archivo | Por comprobar |
+| **Lastre de 50 kg o más** | `kg` en `sensei_history`, solo dominadas y fondos. Hay que corregirlo en cada lector: 1182-1202 (volumen y mejor serie), 1205-1229 (comparación por serie), 2888 (objetivos) y 3871 (Progreso) | **No reescribir.** Se corrige al leer |
+| **Límite que ya existía** | Progreso ya descarta 60 kg o más, solo en fondos (3871). Pasa a 50, para que haya una sola regla | No |
+| **Pregunta del lastre** | Marca nueva y opcional en la serie, por ejemplo `lastreOk`. `logStrengthHistory` (2063) monta la serie desde la pantalla y hoy la perdería | No. Ausente = se aplica la regla de los 50 kg |
+
+### 8.5 Cuándo publicarlo
+
+| Parte | Cuándo |
+|---|---|
+| Sensei rellena los campos del plan y `kgPor` | Cuando quiera: en lo que he leído, la app actual no usa esos campos |
+| Leer el lastre de 50 kg o más como «sin lastre» | Fase 4: no cambia lo guardado |
+| Pregunta del lastre | Fase 8, con las series de fuerza |
+| Estados frente al plan y kilos totales | Con la pantalla resumen, después de la fase 8 |
+
+### 8.6 Dudas
+
+1. **Para Sensei: ¿menos kilos que el plan, pero más repeticiones que `repsMax`?** Tu regla b va antes que la c, así que ahora sale «Por encima del plan»: por ejemplo, 80 kg × 15 con un plan de 90 kg × 10 a 12. Con RIR alto saldría «Según el plan», y no hizo esos kilos. Propongo exigir en b los kilos del plan y, si no llegó, comparar con la última vez.
+2. **Para Sensei: ¿repetir la última vez sin llegar al plan es «Según el plan»?** He dejado mi regla anterior, como pide tu punto d. Pero ahora la app sabe que no llegó. Se ve en «Consolidación, sin récord»: 32 dominadas, plan 34. Propongo que salga «Igual».
+3. **Para Fernando: ¿cómo anotas los kilos en remo unilateral, remo convergente y press inclinado con mancuernas?** ¿Los de un lado o la suma de los dos? Hasta saberlo, cuentan una vez y sale el aviso.

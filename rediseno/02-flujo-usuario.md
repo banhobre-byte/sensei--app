@@ -88,6 +88,8 @@ Dos toques seguidos **en el mismo sitio de la pantalla**, en menos de 1,2 segund
 - **Ve:** nota del ejercicio (objetivo, tempo, «si molesta, para»), los kilos y repeticiones **del plan**, y «Hecha: 100 kg × 12».
 - **Hace:** corrige si hizo otra cosa y pulsa. Hasta entonces no hay nada hecho.
 - **Por segundos:** «Empezar cronómetro» → «Parar» → «Hecha: 27 s», con lo medido. También puede escribirlo.
+- **Si el plan da un rango** («3 series de 10 a 12»), la casilla propone el mínimo.
+- **Lastre de 50 kg o más en dominadas o fondos:** antes de guardar pregunta «¿Es lastre o tu peso?». «Es mi peso» guarda la serie sin lastre. Si cierra sin responder, no se guarda nada.
 - **Se iría si:** guardara algo que no hizo. Toda serie marcada se corrige tocándola.
 
 ### Paso 5 · Descanso
@@ -143,13 +145,41 @@ Cada ejercicio, con la última sesión en que hizo **ese mismo ejercicio**. Nunc
 | Faltan los kilos en una de las dos | No comparable |
 | No hay sesión anterior | Primera vez |
 
-- **Repeticiones:** el total del ejercicio. Los kilos, serie a serie.
+Esta tabla vale para los días normales y para los que no traen `tipoCarga`. La app no lo deduce del texto ni de la fecha.
+
+**En consolidación, descarga y vuelta manda el plan.** Se mira por este orden y se para en lo primero que se cumpla:
+
+| Orden | Hoy frente al plan | Estado |
+|---|---|---|
+| a | Más kilos en alguna serie, o más series | Por encima del plan |
+| b | Más repeticiones en total que la suma de `repsMax` | Por encima del plan |
+| b, excepción | Lo mismo, pero todas las series tienen RIR real y ninguno es menor que el previsto | Según el plan |
+| c | Hizo las series y los kilos, y llegó a la suma de `repsMin` | Según el plan. Solo en consolidación, si mejora la última vez, «Mejora» |
+| d | No llegó, o el plan no trae repeticiones | La tabla de arriba, y «Igual» pasa a «Según el plan» |
+
+- **La excepción de b no vale** si falta algún RIR o si las repeticiones son fijas (`repsMin` igual a `repsMax`).
+- **RIR real menor que el previsto:** se enseñan los dos, «RIR 2 · plan 3», sin cambiar el estado. Si solo pasa en algunas series, dice en cuántas.
+- **`cargaFija`:** subir kilos es «Por encima del plan» también en un día normal.
+- **«Por encima del plan»** es neutro. Enseña lo hecho y lo previsto sin tener que tocar.
+- **Lo previsto se lee del plan**, no de la pantalla, donde se mezcla con lo que escribe Fernando.
+
+**Reglas comunes**
+- **Repeticiones:** el total del ejercicio. Los kilos, serie a serie, tal como se anotaron.
 - **Peso corporal:** se comparan repeticiones. Si hay lastre, cuenta como kilos.
-- **Descarga o consolidación:** «Igual» pasa a «Según el plan». «Por debajo» y «No comparable» también, si hizo las series, kilos y repeticiones del plan.
-- **RIR distinto:** sale en las dos columnas. No cambia el estado. Si falta uno, «RIR sin dato».
+- **Lastre de 50 kg o más en dominadas y fondos:** es su peso corporal. Se lee como «sin lastre» en totales, récords y comparaciones. El historial no se reescribe.
+- **RIR distinto al de la última vez:** sale en las dos columnas. No cambia el estado. Si falta uno, «RIR sin dato».
 - **Hace 6 meses y 1 año:** la sesión más cercana, con 3 semanas de margen y su fecha real. Fuera del margen, «Sin dato».
-- **Récord:** mejor que todas las anteriores con el mismo número de series, y hacen falta al menos dos. Si no hay, la primera mejora del día. Si tampoco hay, no sale nada.
-- **Los kilos totales no deciden nada.** No incluyen el peso corporal.
+- **Récord:** mejor que todas las anteriores con el mismo número de series, y hacen falta al menos dos. Si no hay, la primera mejora del día. Si tampoco hay, no sale nada. Lo que sale «Por encima del plan» o «Según el plan» no compite.
+
+**Kilos totales.** No deciden ningún estado ni incluyen el peso corporal. El lastre sí cuenta.
+
+| Ejercicio | Cuenta |
+|---|---|
+| `kgPor` = «lado» (laterales, curl martillo con mancuernas) | Doble |
+| `kgPor` = «total» (curl femoral de pie) | Una vez |
+| Unilateral o con mancuernas, sin `kgPor` | Una vez, con el aviso «Falta confirmar cómo se anota: {ejercicio}» |
+| Máquina, barra o polea a dos manos | Una vez |
+| Sin peso externo | No suma |
 
 ### Paso 7 · Comer
 

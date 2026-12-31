@@ -38,7 +38,12 @@
 | Continuar sesión | Seguir donde ibas |
 | Serie hecha | Hecha: {100 kg × 12} |
 | *(sin repeticiones)* | Escribe lo que has hecho |
-| ant. {12} *(dentro de la casilla)* | obj. {12} |
+| ant. {12} *(dentro de la casilla)* | obj. {12} / obj. {10-12} |
+| — | Objetivo: {3} series de {10} a {12}, con {90} kg |
+| — | Carga fija. No sube ninguna semana. |
+| — *(50 kg o más de lastre)* | ¿Es lastre o tu peso? |
+| — | Has puesto {89} kg en el lastre de {dominadas neutras}. Aún no se ha guardado. |
+| — | Es mi peso: guardar sin lastre / Es lastre: guardar {89} kg |
 | ▲ Subir / ▼ Bajar | Subir / Bajar / Hacer ahora |
 | — | Es el siguiente. |
 | ✕ *(cerrar el descanso)* | Empezar ya |
@@ -72,7 +77,15 @@
 | Resumen de la sesión | Sesión completa / Sesión parcial: {5} de {6} ejercicios *(también por voz)* |
 | Sesión finalizada. Sin hacer: {…} | Sin hacer: {2 series de curl martillo}. |
 | (sin series registradas todavía) | Sesión sin registros |
-| — | Semana de descarga: repetir cargas es cumplir. |
+| — | Sesión de {descarga / consolidación}: repetir cargas es cumplir. |
+| — | Sesión de vuelta: hacer lo previsto es cumplir. |
+| — | Hecho: {95 kg × 12-12-12} / Plan: {90 kg × 12-12-12} |
+| — | Más kilos que el plan. / Más series que el plan. / {38} repeticiones. El plan llegaba a {36}. |
+| — | RIR {2} · plan {3} (por debajo en {1} de {3} series) |
+| — | {38} repeticiones, más que las {36} del plan, pero con el RIR previsto. |
+| — | Has repetido la última vez. El plan pedía {34} repeticiones; hiciste {32}. |
+| — *(sin `kgPor`, bajo el total)* | Falta confirmar cómo se anota: {Remo unilateral con apoyo} |
+| — *(89 kg en el historial)* | La última vez hay {89} kg en el lastre: es tu peso, no cuenta. |
 | — | Series · Duración · Kilos movidos · RIR medio |
 | — *(no consta el inicio)* | Sin dato · No consta el inicio |
 | — | Plan: {1,3} · en {13} de {14} series |
@@ -88,7 +101,7 @@
 | Copiar | Copiar resumen |
 | Cerrar | Guardar y cerrar |
 
-**Estados.** «Mejora», «Igual», «Por debajo», «No comparable», «Primera vez» y «Según el plan». «Sin hacer» si hoy no hay ninguna serie. Siempre con icono.
+**Estados.** «Mejora», «Igual», «Por debajo», «No comparable», «Primera vez», «Según el plan» y «Por encima del plan». «Sin hacer» si hoy no hay ninguna serie. Siempre con icono.
 
 **No se escribe:** «¡a por más!», «te faltan 2 para igualar», «sube peso» ni nada que empuje al fallo. La progresión la decide Sensei.
 
