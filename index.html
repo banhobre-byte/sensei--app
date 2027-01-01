@@ -782,9 +782,9 @@
   <div class="modal-card">
     <div class="modal-title">Check-in matutino</div>
 
-    <div class="ci-field" id="ciIcuBox" hidden>
-      <button type="button" class="modal-btn close" style="width:100%;" onclick="fetchIcuWellness()">⌚ Ver datos del Suunto (intervals.icu)</button>
-      <div class="ci-hint" id="ciIcuStatus">Comparación con el Suunto hasta el 10/01: sus datos se guardan aparte y no cuentan para el semáforo. Los del anillo y el TSB del Suunto, a mano.</div>
+    <div class="ci-field" id="ciIcuBox">
+      <button type="button" class="modal-btn close" style="width:100%;" id="ciIcuBtn" onclick="fetchIcuWellness(true)">⬇ Traer datos del anillo (intervals.icu)</button>
+      <div class="ci-hint" id="ciIcuStatus">Trae del anillo (vía intervals.icu) la VFC, la FC en reposo y el sueño. La temperatura y el TSB del Suunto, a mano.</div>
     </div>
 
     <div class="ci-field">
@@ -2198,7 +2198,11 @@
     input.value = v.startsWith('-') ? v.slice(1) : `-${v}`;
   }
 
-  function calcCheckin(){
+  async function calcCheckin(){
+    if(icuPending){
+      document.getElementById('ciIcuStatus').textContent = 'Esperando los datos del anillo…';
+      await Promise.race([icuPending, new Promise(r => setTimeout(r, 8000))]);
+    }
     const vfcRaw = document.getElementById('ciVfc').value.trim();
     const fcRaw = document.getElementById('ciFc').value.trim();
     const tempRaw = document.getElementById('ciTemp').value.trim();
@@ -2234,7 +2238,11 @@
     document.getElementById('ciResultTitle').textContent = titulo;
     document.getElementById('ciResultJust').textContent = justificacion;
 
-    saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, suunto: icuSuunto, ts: Date.now() });
+    // Origen: «auto» si el campo conserva el valor que trajo intervals.icu sin tocar.
+    const auto = [['ciVfc','vfc'],['ciFc','fc'],['ciSueno','sueno']]
+      .filter(([id]) => icuFilled[id] !== undefined && document.getElementById(id).value.trim() === icuFilled[id])
+      .map(([, k]) => k);
+    saveCheckin(iso, { vfc, fc, temp, sueno, tsb, sensacion, semaforo, justificacion, peso, grasa, auto, ts: Date.now() });
 
     updateCheckinHeader();
     renderCheckinHistory();
@@ -2276,32 +2284,41 @@
     return { vfc, fc, sueno, tsb };
   }
 
-  // Comparación anillo frente a Suunto hasta la revisión del semáforo del 10/01/2027.
-  // Lo que trae intervals.icu (VFC, FC reposo y sueño del Suunto) se guarda en «suunto» y NO cuenta para el semáforo.
-  let icuSuunto = null;
+  // Datos del anillo (RingConn → Health Connect → Health Sync → intervals.icu), D20/D21.
+  // Rellenan VFC, FC en reposo y sueño. El check-in guarda una foto de los valores al pulsar Calcular:
+  // si intervals.icu cambia el dato más tarde, el check-in ya hecho no se toca.
+  let icuFilled = {};     // id del campo → valor que puso intervals.icu (para la marca ⚡)
+  let icuPending = null;  // petición en curso; Calcular la espera
 
-  function fmtSuunto(x){
-    if(!x) return '';
-    const p = [];
-    if(x.vfc !== null && x.vfc !== undefined) p.push(`${x.vfc} ms`);
-    if(x.fc !== null && x.fc !== undefined) p.push(`${x.fc} lpm`);
-    if(x.sueno !== null && x.sueno !== undefined) p.push(`${fmtDec(x.sueno)} h`);
-    return p.join(' · ');
-  }
-
-  async function fetchIcuWellness(){
+  function fetchIcuWellness(manual){
     const status = document.getElementById('ciIcuStatus');
-    if(!icuConfigured()){ status.textContent = 'Configura intervals.icu en Sincronización.'; return; }
+    if(!icuConfigured()){
+      status.textContent = '⚠️ Falta la clave de intervals.icu en esta app: ponla en Rutinas → ⚙️. Mientras, todo a mano.';
+      return Promise.resolve();
+    }
     const { athlete, key } = icuConfig();
-    status.textContent = 'Trayendo los datos del Suunto…';
-    try{
-      const d = await icuWellness(todayISO(), athlete, key);
-      icuSuunto = { vfc: d.vfc, fc: d.fc, sueno: d.sueno };
-      const txt = fmtSuunto(icuSuunto);
-      status.textContent = txt
-        ? `⌚ Suunto hoy: ${txt}. Se guarda al pulsar Calcular; no cuenta para el semáforo.`
-        : '⌚ El Suunto aún no tiene datos de hoy.';
-    }catch(e){ status.textContent = e.message; }
+    status.textContent = 'Trayendo los datos del anillo…';
+    icuPending = (async () => {
+      try{
+        const d = await icuWellness(todayISO(), athlete, key);
+        const filled = [], missing = [];
+        const put = (id, v, label) => {
+          if(v === null){ missing.push(label); return; }
+          if(!manual && document.getElementById(id).value.trim() !== '') return;
+          document.getElementById(id).value = v; filled.push(label); icuFilled[id] = String(v);
+        };
+        put('ciVfc', d.vfc, 'VFC');
+        put('ciFc', d.fc, 'FC reposo');
+        put('ciSueno', d.sueno, 'sueño');
+        const parts = [];
+        if(filled.length) parts.push(`Rellenado: ${filled.join(', ')}.`);
+        if(missing.length) parts.push(`Sin dato todavía: ${missing.join(', ')} (a mano).`);
+        parts.push('La temperatura y el TSB del Suunto, a mano.');
+        status.textContent = parts.join(' ');
+      }catch(e){ status.textContent = e.message + ' Rellena a mano.'; }
+      finally{ icuPending = null; }
+    })();
+    return icuPending;
   }
 
   function updateIcuStatus(msg){
@@ -4312,13 +4329,15 @@
       document.getElementById('ciResult').className = 'ci-result';
     }
     document.getElementById('ciCorporal').hidden = !isFridayISO(iso);
-    document.getElementById('ciIcuBox').hidden = !icuConfigured();
-    document.getElementById('ciIcuStatus').textContent = 'Comparación con el Suunto hasta el 10/01: sus datos se guardan aparte y no cuentan para el semáforo. Los del anillo y el TSB del Suunto, a mano.';
-    icuSuunto = existing && existing.suunto ? existing.suunto : null;
-    if(icuConfigured()){
-      if(icuSuunto) document.getElementById('ciIcuStatus').textContent = `⌚ Suunto hoy: ${fmtSuunto(icuSuunto) || 'sin datos'}. No cuenta para el semáforo.`;
-      else fetchIcuWellness();
+    document.getElementById('ciIcuStatus').textContent = 'Trae del anillo (vía intervals.icu) la VFC, la FC en reposo y el sueño. La temperatura y el TSB del Suunto, a mano.';
+    // Un check-in ya guardado no se vuelve a pedir: se enseña tal cual se guardó.
+    icuFilled = {};
+    if(existing && Array.isArray(existing.auto)){
+      const ids = { vfc: 'ciVfc', fc: 'ciFc', sueno: 'ciSueno' };
+      existing.auto.forEach(k => { if(ids[k] && existing[k] !== null && existing[k] !== undefined) icuFilled[ids[k]] = String(existing[k]); });
     }
+    if(!icuConfigured()) document.getElementById('ciIcuStatus').textContent = '⚠️ Falta la clave de intervals.icu en esta app: ponla en Rutinas → ⚙️. Mientras, todo a mano.';
+    else if(!existing) fetchIcuWellness(false);
     const ciMsg = document.getElementById('ciCorporalMsg');
     ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
     ciMsg.style.color = '';
@@ -4363,7 +4382,8 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms · FC ${c.fc ?? '-'}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h` : ''} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}${fmtSuunto(c.suunto) ? `<br><span style="opacity:.65">⌚ Suunto: ${fmtSuunto(c.suunto)}</span>` : ''}</div>`;
+        const a = k => (Array.isArray(c.auto) && c.auto.includes(k)) ? '⚡' : '';
+        html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms${a('vfc')} · FC ${c.fc ?? '-'}${a('fc')}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h${a('sueno')}` : ''} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
     if(!any){ html += '<div class="ci-hrow">Todavía no hay check-ins registrados.</div>'; }
@@ -5326,7 +5346,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v74'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v76'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
