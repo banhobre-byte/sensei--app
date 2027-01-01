@@ -2308,13 +2308,13 @@
   // Datos del anillo (RingConn → Health Connect → Health Sync → intervals.icu), D20/D21.
   // Rellenan VFC, FC en reposo y sueño. El check-in guarda una foto de los valores al pulsar Calcular:
   // si intervals.icu cambia el dato más tarde, el check-in ya hecho no se toca.
-  let icuFilled = {};     // id del campo → valor que puso intervals.icu (para la marca ⚡)
+  let icuFilled = {};     // id del campo → valor que puso intervals.icu (para la marca de dato automático)
   let icuPending = null;  // petición en curso; Calcular la espera
 
   function fetchIcuWellness(manual){
     const status = document.getElementById('ciIcuStatus');
     if(!icuConfigured()){
-      status.textContent = '⚠️ Falta la clave de intervals.icu en esta app: ponla en Rutinas → ⚙️. Mientras, todo a mano.';
+      status.innerHTML = `${icono('aviso')} Falta la clave de intervals.icu en esta app: ponla en Rutinas → ${icono('ajustes')}. Mientras, todo a mano.`;
       return Promise.resolve();
     }
     const { athlete, key } = icuConfig();
@@ -4376,7 +4376,7 @@
       const ids = { vfc: 'ciVfc', fc: 'ciFc', sueno: 'ciSueno' };
       existing.auto.forEach(k => { if(ids[k] && existing[k] !== null && existing[k] !== undefined) icuFilled[ids[k]] = String(existing[k]); });
     }
-    if(!icuConfigured()) document.getElementById('ciIcuStatus').textContent = '⚠️ Falta la clave de intervals.icu en esta app: ponla en Rutinas → ⚙️. Mientras, todo a mano.';
+    if(!icuConfigured()) document.getElementById('ciIcuStatus').innerHTML = `${icono('aviso')} Falta la clave de intervals.icu en esta app: ponla en Rutinas → ${icono('ajustes')}. Mientras, todo a mano.`;
     else if(!existing) fetchIcuWellness(false);
     const ciMsg = document.getElementById('ciCorporalMsg');
     ciMsg.textContent = 'Foto: el primer viernes de cada mes, al chat de Itamae';
@@ -4422,7 +4422,7 @@
       const label = d.toLocaleDateString('es-ES', {weekday:'short', day:'numeric'});
       if(c){
         any = true;
-        const a = k => (Array.isArray(c.auto) && c.auto.includes(k)) ? '⚡' : '';
+        const a = k => (Array.isArray(c.auto) && c.auto.includes(k)) ? icono('repite') : '';
         html += `<div class="ci-hrow"><span class="ci-dot ${c.semaforo}"></span><b>${label}</b> — VFC ${c.vfc ?? '-'}ms${a('vfc')} · FC ${c.fc ?? '-'}${a('fc')}${typeof c.sueno === 'number' ? ` · ${fmtDec(c.sueno)} h${a('sueno')}` : ''} · TSB ${c.tsb ?? '-'}${typeof c.peso === 'number' ? ` · ${fmtDec(c.peso)} kg` : ''}</div>`;
       }
     }
