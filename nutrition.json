@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-07",
-  "semana": "7-13 diciembre 2026 · Consolidación",
-  "notas_generales": "Mantenimiento ~2.850 kcal, proteína 191 g, grasa ~80 g, hidratos ~345 g. Se come de 15:00 a 21:00. Con entreno entre 11:00 y 18:00, C1 3 h antes; antes de las 11:00, en ayunas y C1 después. C2 siempre a las 21:00. Proteínas de C2 intercambiables 1 a 1 por peso de etiqueta.",
+  "updated": "2027-01-01",
+  "semana": "Plantilla de consolidación · cena de casa",
+  "notas_generales": "Mantenimiento ~2.850 kcal, proteína 191 g. C1 y ½ l de leche, fijas. La cena es la de casa: carne o pescado del tamaño de la mano, 2 puños de guarnición (3 con fuerza), sin aceite extra y comodín de proteína si la cena trae poca. Se come de 15:00 a 21:00.",
   "targetDiario": {
     "kcal": 2850,
     "proteina": 191,
@@ -58,71 +58,65 @@
         ],
         "comida2": [
           {
-            "id": "c2-pollo",
-            "texto": "1 táper de pollo (⅓ kg)",
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
             "categoria": "proteina",
-            "kcal_aprox": 365,
+            "kcal_aprox": 350,
             "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero",
-              "rollitos de avena con pollo y queso",
-              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
             ]
           },
           {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
             "categoria": "carbohidrato",
-            "kcal_aprox": 900,
+            "kcal_aprox": 450,
             "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
             ]
           },
           {
             "id": "c2-verdura",
-            "texto": "Verdura libre",
+            "texto": "Verdura o ensalada, libre",
             "categoria": "verdura",
             "kcal_aprox": 50,
             "equivalentes": [
-              "ensalada de bolsa"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
             ]
           }
         ]
-      }
+      },
+      "notas": "Si hoy cocinas tú (Thermomix: arroz con pollo o pollo al curry), guarda 2-3 táperes para las comidas de los días en casa."
     },
     "1": {
       "hora_entreno": null,
@@ -148,7 +142,7 @@
           },
           {
             "id": "c1-avena",
-            "texto": "1 vaso de avena (~90 g), en táper con leche",
+            "texto": "1 vaso de avena (~90 g), seca en un táper; se mezcla allí con un batido",
             "categoria": "carbohidrato",
             "kcal_aprox": 340
           },
@@ -164,72 +158,65 @@
         ],
         "comida2": [
           {
-            "id": "c2-pollo",
-            "texto": "1 táper de pollo (⅓ kg)",
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
             "categoria": "proteina",
-            "kcal_aprox": 365,
+            "kcal_aprox": 350,
             "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero",
-              "rollitos de avena con pollo y queso",
-              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
             ]
           },
           {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
             "categoria": "carbohidrato",
-            "kcal_aprox": 900,
+            "kcal_aprox": 450,
             "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
             ]
           },
           {
             "id": "c2-verdura",
-            "texto": "Verdura libre",
+            "texto": "Verdura o ensalada, libre",
             "categoria": "verdura",
             "kcal_aprox": 50,
             "equivalentes": [
-              "ensalada de bolsa"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
             ]
           }
         ]
       },
-      "notas": "Día de oficina: C1 para llevar."
+      "notas": "Día de oficina: C1 para llevar (sin nevera)."
     },
     "2": {
       "hora_entreno": null,
@@ -280,71 +267,166 @@
         ],
         "comida2": [
           {
-            "id": "c2-atun",
-            "texto": "Atún: ⅓ kg (fresco, o en lata contando el peso escurrido)",
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
             "categoria": "proteina",
-            "kcal_aprox": 330,
+            "kcal_aprox": 350,
             "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero"
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
             ]
           },
           {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
             "categoria": "carbohidrato",
-            "kcal_aprox": 900,
+            "kcal_aprox": 450,
             "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
             ]
           },
           {
             "id": "c2-verdura",
-            "texto": "Verdura libre",
+            "texto": "Verdura o ensalada, libre",
             "categoria": "verdura",
             "kcal_aprox": 50,
             "equivalentes": [
-              "ensalada de bolsa"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
             ]
           }
         ]
       }
     },
     "3": {
+      "hora_entreno": null,
+      "comidas": {
+        "comida1": [
+          {
+            "id": "c1-batidos",
+            "texto": "2 batidos del Alcampo de 330 ml",
+            "categoria": "proteina",
+            "kcal_aprox": 450,
+            "equivalentes": [
+              "2 cacitos de whey"
+            ]
+          },
+          {
+            "id": "c1-platano",
+            "texto": "2 plátanos",
+            "categoria": "fruta",
+            "kcal_aprox": 210,
+            "equivalentes": [
+              "1 plátano + 1 vaso de leche"
+            ]
+          },
+          {
+            "id": "c1-avena",
+            "texto": "1 vaso de avena (~90 g), seca en un táper; se mezcla allí con un batido",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 340
+          },
+          {
+            "id": "c1-leche",
+            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
+            "categoria": "proteina",
+            "kcal_aprox": 175,
+            "equivalentes": [
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ],
+        "comida2": [
+          {
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
+            "categoria": "proteina",
+            "kcal_aprox": 350,
+            "equivalentes": [
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
+            ]
+          },
+          {
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
+            "categoria": "carbohidrato",
+            "kcal_aprox": 450,
+            "equivalentes": [
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
+            ]
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura o ensalada, libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
+            "equivalentes": [
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
+            ]
+          }
+        ]
+      },
+      "notas": "Día de oficina: C1 para llevar (sin nevera)."
+    },
+    "4": {
       "hora_entreno": null,
       "comidas": {
         "comida1": [
@@ -393,124 +475,10 @@
         ],
         "comida2": [
           {
-            "id": "c2-pollo",
-            "texto": "1 táper de pollo (⅓ kg)",
+            "id": "c2-tacos",
+            "texto": "Noche de tacos familiar (la cocinas tú): ⅓ kg de carne picada 5 % para ti",
             "categoria": "proteina",
-            "kcal_aprox": 365,
-            "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero",
-              "rollitos de avena con pollo y queso",
-              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
-            ]
-          },
-          {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
-            "categoria": "carbohidrato",
-            "kcal_aprox": 900,
-            "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
-            ]
-          },
-          {
-            "id": "c2-verdura",
-            "texto": "Verdura libre",
-            "categoria": "verdura",
-            "kcal_aprox": 50,
-            "equivalentes": [
-              "ensalada de bolsa"
-            ]
-          }
-        ]
-      }
-    },
-    "4": {
-      "hora_entreno": null,
-      "comidas": {
-        "comida1": [
-          {
-            "id": "c1-batidos",
-            "texto": "2 batidos del Alcampo de 330 ml",
-            "categoria": "proteina",
-            "kcal_aprox": 450,
-            "equivalentes": [
-              "2 cacitos de whey"
-            ]
-          },
-          {
-            "id": "c1-platano",
-            "texto": "2 plátanos",
-            "categoria": "fruta",
-            "kcal_aprox": 210,
-            "equivalentes": [
-              "1 plátano + 1 vaso de leche"
-            ]
-          },
-          {
-            "id": "c1-avena",
-            "texto": "1 vaso de avena (~90 g), en táper con leche",
-            "categoria": "carbohidrato",
-            "kcal_aprox": 340
-          },
-          {
-            "id": "c1-leche",
-            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
-            "categoria": "proteina",
-            "kcal_aprox": 175,
-            "equivalentes": [
-              "1 skyr o queso batido 0 %"
-            ]
-          }
-        ],
-        "comida2": [
-          {
-            "id": "c2-picada",
-            "texto": "Tacos: ⅓ kg de carne picada 5 % marinada",
-            "categoria": "proteina",
-            "kcal_aprox": 430,
-            "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero"
-            ]
+            "kcal_aprox": 430
           },
           {
             "id": "c2-tortillas",
@@ -522,42 +490,33 @@
             ]
           },
           {
-            "id": "c2-aceite1",
-            "texto": "1 cucharada de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 90
-          },
-          {
             "id": "c2-huevos",
             "texto": "2 huevos",
             "categoria": "proteina",
-            "kcal_aprox": 140,
+            "kcal_aprox": 140
+          },
+          {
+            "id": "c2-verdura",
+            "texto": "Verdura o ensalada, libre",
+            "categoria": "verdura",
+            "kcal_aprox": 50,
             "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
             ]
           },
           {
             "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
             "categoria": "grasa",
             "kcal_aprox": 180,
             "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
-            ]
-          },
-          {
-            "id": "c2-verdura",
-            "texto": "Verdura libre",
-            "categoria": "verdura",
-            "kcal_aprox": 50,
-            "equivalentes": [
-              "ensalada de bolsa"
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
             ]
           }
         ]
-      },
-      "notas": "Día de oficina: C1 para llevar."
+      }
     },
     "5": {
       "hora_entreno": null,
@@ -608,60 +567,65 @@
         ],
         "comida2": [
           {
-            "id": "c2-salmon",
-            "texto": "Poke: 1 lomo de salmón (~250 g) + 1 lata de atún",
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
             "categoria": "proteina",
-            "kcal_aprox": 620,
+            "kcal_aprox": 350,
             "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero"
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
             ]
           },
           {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
             "categoria": "carbohidrato",
-            "kcal_aprox": 900,
+            "kcal_aprox": 450,
             "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
             ]
           },
           {
             "id": "c2-verdura",
-            "texto": "Verdura libre",
+            "texto": "Verdura o ensalada, libre",
             "categoria": "verdura",
             "kcal_aprox": 50,
             "equivalentes": [
-              "ensalada de bolsa"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
             ]
           }
         ]
-      }
+      },
+      "notas": "Viernes de oficina (uno de cada dos): C1 portátil a las 12:00 y entreno hacia las 15:00."
     },
     "6": {
       "hora_entreno": null,
@@ -712,264 +676,65 @@
         ],
         "comida2": [
           {
-            "id": "c2-boquerones",
-            "texto": "Boquerones (~250 g escurridos) + 1 lata de anchoas",
+            "id": "c2-casa-proteina",
+            "texto": "Cena de casa: carne o pescado del tamaño de tu mano entera",
             "categoria": "proteina",
-            "kcal_aprox": 410,
+            "kcal_aprox": 350,
             "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero"
+              "tortilla de 3 huevos",
+              "legumbre + comodín de proteína"
             ]
           },
           {
-            "id": "c2-pan",
-            "texto": "1 barra de pan de 250 g, con tomate, ajo y pimienta",
+            "id": "c2-casa-guarnicion",
+            "texto": "Guarnición de la cena: 2 puños (3 si hoy hay fuerza)",
             "categoria": "carbohidrato",
-            "kcal_aprox": 650,
+            "kcal_aprox": 450,
             "equivalentes": [
-              "1 táper de arroz"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
+              "pan: 2-3 rebanadas",
+              "patata o boniato"
             ]
           },
           {
             "id": "c2-verdura",
-            "texto": "Verdura libre",
+            "texto": "Verdura o ensalada, libre",
             "categoria": "verdura",
             "kcal_aprox": 50,
             "equivalentes": [
-              "ensalada de bolsa"
+              "ensalada de bolsa",
+              "salmorejo (1 cuenco)"
+            ]
+          },
+          {
+            "id": "c2-sin-aceite",
+            "texto": "Sin añadir aceite (la cocina de casa ya lo lleva)",
+            "categoria": "grasa",
+            "kcal_aprox": 0
+          },
+          {
+            "id": "c2-frutos",
+            "texto": "1 puñado de frutos secos o 2 onzas de chocolate negro ≥85 %",
+            "categoria": "grasa",
+            "kcal_aprox": 180,
+            "equivalentes": [
+              "2 onzas de chocolate negro ≥85 %",
+              "7 nueces"
+            ]
+          },
+          {
+            "id": "c2-comodin",
+            "texto": "Comodín si la cena trae poca carne o pescado: 1 lata de atún, 2 huevos o 1 skyr",
+            "categoria": "proteina",
+            "kcal_aprox": 150,
+            "equivalentes": [
+              "1 lata de atún",
+              "2 huevos",
+              "1 skyr o queso batido 0 %"
             ]
           }
         ]
       }
     }
   },
-  "overrides": {
-    "2026-12-07": {
-      "hora_entreno": null,
-      "comidas": {
-        "comida1": [
-          {
-            "id": "c1-whey",
-            "texto": "2 cacitos de whey",
-            "categoria": "proteina",
-            "kcal_aprox": 240,
-            "equivalentes": [
-              "2 batidos del Alcampo 330 ml"
-            ]
-          },
-          {
-            "id": "c1-platano",
-            "texto": "2 plátanos",
-            "categoria": "fruta",
-            "kcal_aprox": 210,
-            "equivalentes": [
-              "1 plátano + 1 vaso de leche"
-            ]
-          },
-          {
-            "id": "c1-avena",
-            "texto": "1 vaso de avena (~90 g)",
-            "categoria": "carbohidrato",
-            "kcal_aprox": 340
-          },
-          {
-            "id": "c1-cacahuete",
-            "texto": "1 cucharada de mantequilla de cacahuete",
-            "categoria": "grasa",
-            "kcal_aprox": 95,
-            "equivalentes": [
-              "1 puñado pequeño de cacahuetes"
-            ]
-          },
-          {
-            "id": "c1-leche",
-            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
-            "categoria": "proteina",
-            "kcal_aprox": 175,
-            "equivalentes": [
-              "1 skyr o queso batido 0 %"
-            ]
-          }
-        ],
-        "comida2": [
-          {
-            "id": "c2-pollo",
-            "texto": "1 táper de pollo (⅓ kg)",
-            "categoria": "proteina",
-            "kcal_aprox": 365,
-            "equivalentes": [
-              "pollo",
-              "pavo",
-              "merluza",
-              "atún",
-              "tartar de atún o de ternera",
-              "pulled pork casero",
-              "rollitos de avena con pollo y queso",
-              "pollo + curry de La Sirena (¾ de táper de arroz y 1 cda de aceite)"
-            ]
-          },
-          {
-            "id": "c2-arroz",
-            "texto": "1 táper de arroz (¼ kg en crudo)",
-            "categoria": "carbohidrato",
-            "kcal_aprox": 900,
-            "equivalentes": [
-              "1 barra de pan de 250 g",
-              "5 tortillas de avena",
-              "1 kg de patata o boniato"
-            ]
-          },
-          {
-            "id": "c2-aceite3",
-            "texto": "3 cucharadas de aceite de oliva",
-            "categoria": "grasa",
-            "kcal_aprox": 270,
-            "equivalentes": [
-              "½ aguacate + 1 cucharada de aceite"
-            ]
-          },
-          {
-            "id": "c2-huevos",
-            "texto": "2 huevos",
-            "categoria": "proteina",
-            "kcal_aprox": 140,
-            "equivalentes": [
-              "queso: 2 lonchas o 1 puñado de rallado",
-              "carpaccio de entrante"
-            ]
-          },
-          {
-            "id": "c2-frutos",
-            "texto": "1 puñado de frutos secos",
-            "categoria": "grasa",
-            "kcal_aprox": 180,
-            "equivalentes": [
-              "2 onzas de chocolate negro ≥85 %"
-            ]
-          },
-          {
-            "id": "c2-verdura",
-            "texto": "Verdura libre",
-            "categoria": "verdura",
-            "kcal_aprox": 50,
-            "equivalentes": [
-              "ensalada de bolsa"
-            ]
-          }
-        ]
-      }
-    },
-    "2026-12-10": {
-      "hora_entreno": null,
-      "comidas": {
-        "comida1": [
-          {
-            "id": "c1-batidos",
-            "texto": "2 batidos del Alcampo de 330 ml",
-            "categoria": "proteina",
-            "kcal_aprox": 450,
-            "equivalentes": [
-              "2 cacitos de whey"
-            ]
-          },
-          {
-            "id": "c1-platano",
-            "texto": "2 plátanos",
-            "categoria": "fruta",
-            "kcal_aprox": 210,
-            "equivalentes": [
-              "1 plátano + 1 vaso de leche"
-            ]
-          },
-          {
-            "id": "c1-avena",
-            "texto": "1 vaso de avena (~90 g), en táper con leche",
-            "categoria": "carbohidrato",
-            "kcal_aprox": 340
-          },
-          {
-            "id": "c1-leche",
-            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
-            "categoria": "proteina",
-            "kcal_aprox": 175,
-            "equivalentes": [
-              "1 skyr o queso batido 0 %"
-            ]
-          }
-        ],
-        "comida2": [
-          {
-            "id": "c2-cenafuera",
-            "texto": "Cena fuera (21:00): plato de proteína + guarnición, sin culpa",
-            "categoria": "proteina",
-            "kcal_aprox": null
-          }
-        ]
-      },
-      "notas": "Cena fuera sustituye a los tacos."
-    },
-    "2026-12-11": {
-      "hora_entreno": null,
-      "comidas": {
-        "comida1": [
-          {
-            "id": "c1-navidad",
-            "texto": "Comida de Navidad de la empresa (14:00): libre, sin compensar",
-            "categoria": "proteina",
-            "kcal_aprox": null
-          }
-        ],
-        "comida2": [
-          {
-            "id": "c2-ligera",
-            "texto": "Después de la Tracción: carne o pescado + verdura",
-            "categoria": "proteina",
-            "kcal_aprox": 400
-          },
-          {
-            "id": "c1-leche",
-            "texto": "½ litro de leche desnatada (en el batido o en vasos)",
-            "categoria": "proteina",
-            "kcal_aprox": 175,
-            "equivalentes": [
-              "1 skyr o queso batido 0 %"
-            ]
-          }
-        ]
-      },
-      "notas": "Día libre parcial: el sábado no se compensa."
-    }
-  }
+  "overrides": {}
 }
