@@ -184,6 +184,10 @@
   .warn-box{background:#1e1611; border:1px solid #4a3620; border-radius:10px;
     padding:10px 12px; margin-bottom:16px; font-size:12.5px; color:#d9b98a; line-height:1.5;}
   .warn-box b{color:var(--gold);}
+  /* El porqué de la sesión: una línea que escribe el entrenador en el plan (campo «porque») */
+  .porque{margin:0; font-size:15px; line-height:1.45; color:var(--text);}
+  .porque b{color:var(--gold); font-weight:700;}
+  #main > .porque{margin-bottom:16px;}
 
   .rest-day{background:var(--bg-card); border:1px solid var(--line); border-radius:12px;
     padding:18px; font-size:13.5px; line-height:1.6; color:var(--text-dim);}
@@ -322,6 +326,11 @@
   .checkin-btn .ci-chev{color:var(--text-dim); font-size:11px;}
 
   .ci-field{margin-bottom:12px;}
+  .av-row{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; margin-bottom:6px;}
+  .av-row label{display:flex; align-items:center; gap:10px; min-height:48px; font-size:14px; color:var(--text);}
+  .av-row input[type=checkbox]{width:22px; height:22px; flex:none; accent-color:var(--gold);}
+  .av-row input[type=time], .av-row select{min-height:44px; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:0 10px; font-size:15px; color-scheme:dark;}
+  .av-row :disabled{opacity:.4;}
 
   /* ---- Ítems de nutrición tocables ---- */
   .nu-item{background:var(--bg-card-2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-bottom:8px;}
@@ -564,6 +573,7 @@
       <h2 class="hoy-session-title" id="hoySessionTitle">—</h2>
       <span class="hoy-session-meta" id="hoySessionMeta"></span>
     </div>
+    <p class="porque" id="hoyPorque" hidden></p>
     <p class="hoy-session-detail" id="hoySessionDetail"></p>
     <ol class="hoy-exlist" id="hoyExList" hidden></ol>
     <p class="hoy-rehab" id="hoyRehab" hidden></p>
@@ -952,6 +962,23 @@
     <div class="modal-actions" style="margin-bottom:18px;">
       <button class="modal-btn close" style="flex:1;" onclick="syncAllHistory()">Subir todo mi historial</button>
     </div>
+    <div class="modal-title">Avisos en el móvil</div>
+    <div id="avisosConfig">
+      <div class="av-row">
+        <label><input type="checkbox" id="avCheckin" onchange="saveAvisosConfig()"> Check-in por la mañana</label>
+        <input type="time" id="avCheckinHora" aria-label="Hora del aviso del check-in" onchange="saveAvisosConfig()">
+      </div>
+      <div class="av-row">
+        <label><input type="checkbox" id="avSesion" onchange="saveAvisosConfig()"> Antes de la sesión</label>
+        <select id="avSesionAntes" aria-label="Cuánto antes avisa" onchange="saveAvisosConfig()">
+          <option value="30">30 min</option><option value="60">1 hora</option><option value="90">1 h 30</option><option value="120">2 horas</option>
+        </select>
+      </div>
+      <div class="modal-actions" style="margin-bottom:6px;">
+        <button class="modal-btn close" style="flex:1;" id="avProbar" onclick="probarAviso()">Probar un aviso</button>
+      </div>
+    </div>
+    <div class="ci-hint" id="avisosStatus" aria-live="polite" style="margin-bottom:18px; font-weight:600;"></div>
     <div class="modal-title">Dudas durante la sesión</div>
     <label for="dudasUrlInput" class="ci-hint" style="display:block; margin-bottom:6px;">Enlace de tu proyecto de Claude. El botón 💬 lo abre y copia dónde vas de la sesión para pegarlo (se guarda solo en este móvil)</label>
     <input id="dudasUrlInput" type="url" autocomplete="off" autocapitalize="off" placeholder="https://claude.ai/…" style="width:100%; background:var(--bg-card-2); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:12px; font-size:14px; margin-bottom:10px;">
@@ -1441,6 +1468,7 @@
     if(!syncToken() && !(data.overrides && data.overrides[iso])){
       html += `<button type="button" class="sin-plan" onclick="openImport()"><b>⚠️ Esta no es tu sesión.</b> Es una rutina de ejemplo, porque falta conectar tu plan. Toca aquí y mete el token de GitHub.</button>`;
     }
+    html += porqueHTML(day);
     if(day.warn){
       html += `<div class="warn-box"><b>⚠️</b> ${day.warn}</div>`;
     }
@@ -2335,6 +2363,7 @@
   function openImport(){
     updateSyncStatus();
     updateIcuStatus();
+    renderAvisosConfig();
     document.getElementById('icuAthleteInput').value = icuConfig().athlete;
     document.getElementById('dudasUrlInput').value = dudasUrl();
     document.getElementById('dudasStatus').textContent = '';
@@ -2546,7 +2575,8 @@
     const meta = exDiv.querySelector('.ex-meta').textContent;
     const noteEl = exDiv.querySelector('.ex-note');
     const allDone = exs.every(e => !smPendingRow(e));
-    let html = `<h1 class="sm-name">${escapeHtml(name)}</h1>`;
+    const porque = smExIndex === 0 && document.querySelector('#main > .porque');
+    let html = (porque ? porque.outerHTML : '') + `<h1 class="sm-name">${escapeHtml(name)}</h1>`;
     if(noteEl) html += `<p class="sm-warn">${escapeHtml(noteEl.textContent)}</p>`;
     if(meta) html += `<p class="sm-meta">${escapeHtml(meta)}</p>`;
 
@@ -2750,9 +2780,23 @@
     return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
+  // Una línea con el motivo de la sesión. Si el plan no la trae, no se enseña nada.
+  function porqueText(day){ return day && typeof day.porque === 'string' ? day.porque.trim() : ''; }
+  function porqueHTML(day){
+    const t = porqueText(day);
+    return t ? `<p class="porque"><b>Por qué:</b> ${escapeHtml(t)}</p>` : '';
+  }
+
+  // Hora prevista, del subtítulo del plan ("Viernes 13 nov · bloque volumen · 18:00 · orden fijo")
+  function planHora(day){
+    const m = ((day && day.subtitle) || '').match(/\b\d{1,2}:\d{2}\b/);
+    return m ? m[0] : '';
+  }
+
   function renderHoy(){
     const dateEl = document.getElementById('hoyDate');
     if(!dateEl) return;
+    updateAvisosSoon(); // el check-in, la sesión o el plan pueden haber cambiado
     const now = new Date();
     dateEl.textContent = now.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
     const day = todayPlan();
@@ -2782,6 +2826,9 @@
     const sDetail = document.getElementById('hoySessionDetail');
     const sWarn = document.getElementById('hoySessionWarn');
     const btn = document.getElementById('hoyStart');
+    const porque = document.getElementById('hoyPorque');
+    porque.hidden = !porqueText(day);
+    porque.innerHTML = porque.hidden ? '' : `<b>Por qué:</b> ${escapeHtml(porqueText(day))}`;
     if(!day){
       titleEl.textContent = 'Sensei';
       sTitle.textContent = 'Sin plan cargado';
@@ -2792,11 +2839,10 @@
     const isRest = day.type === 'descanso';
     titleEl.textContent = isRest ? 'Hoy, descanso' : `Hoy toca ${day.title}`;
     sTitle.textContent = day.title;
-    // Del subtítulo ("Viernes 13 nov · bloque volumen · 18:00 · orden fijo") interesa la hora
-    const hora = (day.subtitle || '').match(/\b\d{1,2}:\d{2}\b/);
+    const hora = planHora(day);
     const exs = (day.exercises || []).filter(e => e && e.name);
     const partes = [];
-    if(hora) partes.push(hora[0]);
+    if(hora) partes.push(hora);
     const nPrin = exs.filter(e => !REHAB_RE.test(e.name)).length;
     if(nPrin && !isRest && !day.runningPlan) partes.push(`${nPrin} ejercicio${nPrin === 1 ? '' : 's'}`);
     sMeta.textContent = partes.join(' · ');
@@ -2953,9 +2999,10 @@
   }
 
   // Identificador de semana ISO (2026-W46) de la semana que se está viendo
-  function viewedWeekId(){
-    const monday = dateForWeekday(1);
-    const thursday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3);
+  function viewedWeekId(){ return weekIdOf(dateForWeekday(1)); }
+
+  function weekIdOf(date){
+    const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 3 - (date.getDay() + 6) % 7);
     const jan1 = new Date(thursday.getFullYear(), 0, 1);
     const week = Math.floor(Math.round((thursday - jan1) / 86400000) / 7) + 1;
     return `${thursday.getFullYear()}-W${String(week).padStart(2, '0')}`;
@@ -4551,6 +4598,7 @@
     pushHistory(entry);
     if(entry.date) queueDaySync(entry.date);
     closeRunningLogForm();
+    updateAvisosSoon();
     const t = document.getElementById('toast');
     t.textContent = 'Sesión de running registrada.';
     t.classList.add('show');
@@ -5268,6 +5316,151 @@
     showToast('En Chrome: menú ⋮ (arriba a la derecha) → «Añadir a pantalla de inicio» → «Instalar».');
   }
 
+  // ============ AVISOS EN EL MÓVIL (check-in y sesión) ============
+  // Los enseña Android con Sensei cerrada (android-app/, plugin SenseiAvisos). Aquí se escribe la lista de los
+  // próximos días y se renueva cada vez que se abre la app o cambia algo. Solo usa el plan real de sensei-data:
+  // una sesión sin plan o sin hora no tiene aviso.
+  const AVISOS_KEY = 'senseicfg_avisos';
+  const AVISOS_DIAS = 14;
+  const avisosApp = androidApp && window.Capacitor.PluginHeaders.some(h => h.name === 'SenseiAvisos');
+  let avisosPermitidos = null; // null: aún no lo ha dicho Android
+  let avisosTimer = null, avisosPlanAt = 0;
+
+  function avisosAndroid(method, options){ return window.Capacitor.nativePromise('SenseiAvisos', method, options || {}); }
+
+  function avisosConfig(){
+    let c = {};
+    try{ c = JSON.parse(localStorage.getItem(AVISOS_KEY)) || {}; }catch(e){ /* valores por defecto */ }
+    return Object.assign({ checkin: true, hora: '08:00', sesion: true, antes: 60 }, c);
+  }
+
+  function buildAvisos(ahora){
+    const c = avisosConfig();
+    const avisos = [];
+    const planes = {};
+    for(let d = 0; d < AVISOS_DIAS; d++){
+      const fecha = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + d);
+      const a = hhmm => { const [h, m] = hhmm.split(':').map(Number); return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), h, m).getTime(); };
+      const iso = isoFromDate(fecha);
+      const semana = weekIdOf(fecha);
+      if(!(semana in planes)) planes[semana] = pgCache('plan_' + semana).days || {};
+      const day = planes[semana][iso];
+      const entreno = day && day.type !== 'descanso';
+      const hora = entreno ? planHora(day) : '';
+      const ci = loadCheckin(iso);
+
+      if(c.checkin && !ci){
+        const cuando = a(c.hora);
+        const texto = !day ? 'Regístralo para saber cómo entrenar hoy.'
+          : entreno ? `Hoy toca ${day.title}${hora ? ` a las ${hora}` : ''}.` : 'Hoy toca descanso.';
+        avisos.push({ tipo: 'checkin', cuando, caduca: cuando + 4 * 3600000, titulo: 'Haz el check-in', texto });
+      }
+
+      const empezada = loadSessionState(iso) || loadHistory().some(h => h.date === iso);
+      if(c.sesion && hora && !empezada){
+        const inicio = a(hora);
+        let titulo = `${day.title} a las ${hora}`;
+        const rp = (withRunningPlan(day) || {}).runningPlan;
+        const n = (day.exercises || []).filter(e => e && e.name && !REHAB_RE.test(e.name)).length; // como en la portada
+        const detalle = rp ? rp.titulo : n ? `${n} ejercicio${n === 1 ? '' : 's'}` : '';
+        let texto = [detalle ? detalle.replace(/\.$/, '') + '.' : '', porqueText(day)].filter(Boolean).join(' ');
+        if(!ci) texto = [texto, 'Falta el check-in: hazlo antes de empezar.'].filter(Boolean).join(' ');
+        else if(ci.semaforo === 'rojo'){
+          titulo = 'Hoy, descanso';
+          texto = `Semáforo rojo: movilidad y rehabilitación en vez de ${day.title}.`;
+        } else if(ci.semaforo === 'amarillo' && day.type === 'cardio'){
+          titulo = 'Hoy no se corre';
+          texto = 'Semáforo amarillo: paseo de 30\' en llano.';
+        } else if(ci.semaforo === 'amarillo') texto = ['Semáforo amarillo: sin subir cargas.', texto].filter(Boolean).join(' ');
+        avisos.push({ tipo: 'sesion', cuando: inicio - c.antes * 60000, caduca: inicio, titulo, texto });
+      }
+    }
+    return avisos.filter(x => x.cuando > ahora.getTime());
+  }
+
+  // Esta semana y la siguiente, para que los avisos sigan al plan aunque no se abra Rutinas. Como mucho, cada media hora.
+  async function refreshAvisosPlan(){
+    if(!syncToken() || Date.now() - avisosPlanAt < 30 * 60000) return;
+    const hoy = new Date();
+    const semanas = [hoy, new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 7)].map(weekIdOf);
+    try{
+      const planes = await Promise.all(semanas.map(w => syncFetchJson(`plan/${w}.json`)));
+      planes.forEach((p, i) => { if(p) localStorage.setItem('senseicache_plan_' + semanas[i], JSON.stringify(p)); });
+      avisosPlanAt = Date.now();
+    }catch(e){ /* sin red: valen las copias guardadas */ }
+  }
+
+  function updateAvisosSoon(){
+    if(!avisosApp) return;
+    clearTimeout(avisosTimer);
+    avisosTimer = setTimeout(updateAvisos, 1500);
+  }
+
+  async function updateAvisos(){
+    await refreshAvisosPlan();
+    try{
+      avisosPermitidos = (await avisosAndroid('programar', { avisos: buildAvisos(new Date()) })).permitidos;
+    }catch(e){ avisosPermitidos = null; }
+    renderAvisosStatus();
+  }
+
+  function renderAvisosConfig(){
+    const c = avisosConfig();
+    document.getElementById('avisosConfig').hidden = !avisosApp;
+    document.getElementById('avCheckin').checked = c.checkin;
+    document.getElementById('avCheckinHora').value = c.hora;
+    document.getElementById('avCheckinHora').disabled = !c.checkin;
+    document.getElementById('avSesion').checked = c.sesion;
+    document.getElementById('avSesionAntes').value = String(c.antes);
+    document.getElementById('avSesionAntes').disabled = !c.sesion;
+    renderAvisosStatus();
+  }
+
+  function renderAvisosStatus(){
+    const el = document.getElementById('avisosStatus');
+    if(!androidApp){ el.textContent = 'Solo funcionan en la app de Android.'; return; }
+    if(!avisosApp){
+      el.innerHTML = 'Necesitan la versión nueva de la app. <a href="https://github.com/banhobre-byte/sensei--app/releases/latest/download/Sensei.apk" style="color:var(--gold);">Descárgala</a> e instálala encima: no pierdes datos.';
+      return;
+    }
+    if(avisosPermitidos === false){
+      el.innerHTML = '⚠️ Android tiene bloqueados los avisos de Sensei. <button type="button" class="sm-sec" style="padding:0 14px; margin-top:8px;" onclick="avisosAndroid(\'abrirAjustes\')">Permitirlos</button>';
+      return;
+    }
+    const sig = buildAvisos(new Date()).sort((x, y) => x.cuando - y.cuando)[0];
+    el.textContent = sig ? `Próximo: ${new Date(sig.cuando).toLocaleString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' })} · ${sig.titulo}` : 'No hay ningún aviso puesto.';
+  }
+
+  function saveAvisosConfig(){
+    const c = avisosConfig();
+    c.checkin = document.getElementById('avCheckin').checked;
+    c.hora = document.getElementById('avCheckinHora').value || c.hora;
+    c.sesion = document.getElementById('avSesion').checked;
+    c.antes = Number(document.getElementById('avSesionAntes').value);
+    try{ localStorage.setItem(AVISOS_KEY, JSON.stringify(c)); }catch(e){}
+    renderAvisosConfig();
+    updateAvisosSoon();
+  }
+
+  async function probarAviso(){
+    try{
+      avisosPermitidos = (await avisosAndroid('probar')).permitidos;
+      renderAvisosStatus();
+    }catch(e){ showToast('Android no ha podido enseñar el aviso.'); }
+  }
+
+  // Al tocar un aviso: el del check-in abre el check-in; el de la sesión, la portada con lo que toca
+  async function openTappedAviso(){
+    if(!avisosApp) return;
+    let tipo = '';
+    try{ tipo = (await avisosAndroid('tocado')).tipo; }catch(e){ return; }
+    if(!tipo) return;
+    showView('home');
+    if(tipo === 'checkin' && !loadCheckin(todayISO())) openCheckin();
+  }
+  window.addEventListener('senseiAviso', openTappedAviso);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') updateAvisosSoon(); });
+
   // ============ DUDAS AL EQUIPO DURANTE LA SESIÓN ============
   // Copia al portapapeles dónde estás de la sesión y abre el proyecto de Claude, para pegarlo y preguntar.
   // El enlace se guarda solo en este móvil (el repositorio de la app es público).
@@ -5326,7 +5519,7 @@
     });
   }
 
-  const APP_VERSION = 'sensei-v74'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
+  const APP_VERSION = 'sensei-v75'; // ⚠️ mantener siempre igual al CACHE_NAME de sw.js
   document.getElementById('appVersionBadge').textContent = APP_VERSION;
   updateInstallButton();
 
@@ -5335,6 +5528,7 @@
   updateCheckinHeader();
   loadAvatarImage();
   renderHoy();
+  openTappedAviso();
 </script>
 
 </body>
