@@ -2252,7 +2252,14 @@
       msg.style.color = '';
     }
 
-    const { semaforo, titulo, justificacion } = computeSemaforo({vfc, fc, temp, sueno, tsb, sensacion});
+    const calc = computeSemaforo({vfc, fc, temp, sueno, tsb, sensacion});
+    const { semaforo, titulo } = calc;
+    // Si falta algún dato de recuperación, el semáforo se calcula con lo que hay pero se avisa.
+    const faltan = [['VFC', vfc], ['FC reposo', fc], ['temperatura', temp], ['sueño', sueno]]
+      .filter(([, v]) => v === null || isNaN(v)).map(([n]) => n);
+    const justificacion = faltan.length
+      ? `${calc.justificacion.replace('Todos los parámetros en rango', 'Lo que hay está en rango')} · Incompleto, faltan: ${faltan.join(', ')}.`
+      : calc.justificacion;
 
     const resultEl = document.getElementById('ciResult');
     resultEl.className = `ci-result show ${semaforo}`;
